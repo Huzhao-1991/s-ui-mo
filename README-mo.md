@@ -315,6 +315,10 @@ SUI_AUTO=1 bash <(curl -Ls https://raw.githubusercontent.com/<你的仓库>/main
   `api/realitySni` 从冷门域名表里挑 ping 最小的填入伪装域名与 handshake 服务器，不需要
   手动点按钮；兜底绝不再把面板地址（IP）当伪装域名——Realitiy 伪装域名填 IP 会导致握手
   失败、客户端超时（这是 mo8 用户实测超时的根因）。存量 SNI 是 IP 的旧节点需删掉重建。
+- **四协议统一「自动选域名」按钮（mo10）**：伪装域名 / SNI 框下的「自动选域名」按钮
+  不再只给 VLESS+Reality 显示，Hysteria2 / Trojan / AnyTLS 同样有——点一下即按本机 IP
+  归属国从冷门域名表测 TCP 443 延迟挑最低的填入。对 hy2/trojan/anytls 该域名作自签证书
+  CN/SAN + 客户端 SNI；对 vless 仍作 Reality 握手伪装域名（且建站时仍自动触发一次）。
 - **alpn 差异**：只给 hysteria2 两侧写死 `alpn=h3`（QUIC 只跑 h3）；
   trojan / anytls / vless 留空不写死，免得跟客户端对不上。
 - **用户凭据**：hy2 / trojan / anytls 按密码认证，`config.<协议>` 写 `{name, password}`；
@@ -451,24 +455,23 @@ zig 方案本身，而是那台机器上的安全策略** —— 换到别的 Wi
 
 ### 4.3 本次构建与验证记录
 
-本次（`1.6.5-mo9`）在 Windows 本机交叉编译，前端与后端一起重出：
+本次（`1.6.5-mo10`）在 Windows 本机交叉编译，前端与后端一起重出：
 
 | 项目 | 结果 |
 |---|---|
 | 工具链 | **Go 1.27.2**（上游 1.6.5 的 `go.mod` 要求，1.6.3 只要求 1.26.7，低版本直接拒绝编译）+ zig 0.14.1（`zig cc -target x86_64-linux-musl`），`CGO_ENABLED=1` |
 | 链接 | `-linkmode external -extldflags '-static -s'`，产出全静态 ELF |
-| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `274a50d03d3ca42e.js`（2 172 222 B）+ `ae79a544b5e575f8.css`（772 141 B）已嵌入 `web/html` |
-| 单测 | 前端 `vitest` **137 passed**（6 个文件，新增 `naming.test.ts` 覆盖 IP 判断）；后端 `go test ./util/` 全过 |
-| amd64 | `s-ui-linux-amd64.tar.gz` **35 918 930 B**（内含 `sui` **102 171 816 B**），sha256 `d4a4693e384382c00ea2c1f2f3745bc6799ef6dd7bcc0c2177458633f686ad07`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo9` |
-| 真机 | 本版在测试 VPS（82.139.242.24，Debian 12）**完成端到端安装验证**：装上新版并重启，面板可访问、内嵌新前端（`274a50d03d3ca42e.js` / `sniAutoDone` 均在）；`api/realitySni?ip=` 自动选出 6ms 的 `www.technik-museum.de`（非 IP），走与「一键节点」页相同的 API 链路建 VLESS+Reality 节点，链接与运行时握手域名全部正确；把该节点导入**软路由（192.168.80.1）sing-box 实测**：经 socks 代理访问 Google → **HTTP 204，1.06 秒**，超时问题解决。测试数据已清理，测试机保留新版面板 |
+| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `6fb73a66d4dd2c31.js`（2 172 175 B）+ `ee151cec7cd777e2.css`（772 141 B）已嵌入 `web/html` |
+| 单测 | 前端 `vitest` **137 passed**（6 个文件）；后端 `go test ./util/` 全过 |
+| amd64 | `s-ui-linux-amd64.tar.gz` **36 543 500 B**（内含 `sui` **104 344 168 B**），sha256 `99e7700613f4a10ee0ffd1ecfee76580117fad2f90465923fa5035c9c9edd3f3`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo10` |
+| 真机 | 本版在测试 VPS（82.139.242.24，Debian 12）**完成端到端验证**：装上 mo10-test 并重启，面板可访问、内嵌新前端（`6fb73a66d4dd2c31.js` 返回 200）；`api/realitySni?ip=` 接口正常（识别出德国 → 5 个候选域名 → 选出 10ms 的 `www.senckenberg.de`）。四协议的「自动选域名」按钮为纯前端展示逻辑（去掉 vless 的 `v-if` 限制），逻辑复用已验证的 `autoPickSni`。测试数据已清理 |
 
-相对 `1.6.5-mo8`，前端 bundle 大了 261 B（2 171 961 → 2 172 222 B，CSS 不变），差值来自
-「一键节点」页 SNI 为空/是 IP 时自动调 `api/realitySni` 选冷门域名的逻辑及 `isIpAddress`
-判断、对应文案与 `naming.test.ts` 单测；后端代码未改动（复用 mo7 的 SNI 接口与链接格式）。
-sui 二进制本次为 102 171 816 B（mo8 为 99 999 464 B，含构建环境差异），功能与 mo9-test
-验证版一致。
+相对 `1.6.5-mo9`，本次改动仅一处：`Quick.vue` 的「自动选域名」按钮去掉 `v-if="form.protocol === 'vless'"`
+限制，四协议通用（hy2/trojan/anytls 用作自签证书 CN + 客户端 SNI，vless 仍作 Reality 伪装域名）。
+前端 bundle 2 172 222 → 2 172 175 B（CSS 不变）；后端代码未改动。sui 二进制本次为
+104 344 168 B（mo9 为 102 171 816 B，含构建环境差异），功能与 mo10-test 验证版一致。
 
-比 1.6.3 基线（102 457 288 B）略小，来自上游 1.6.5 自身的变化。
+比 1.6.3 基线（102 457 288 B）略大，主要是构建环境差异（上游 1.6.5 的变化 + 本版改动）。
 
 早前的 `mo1` / `mo2` 在 Debian 12 / 1 核 / 973 MB 内存 VPS 上用 musl-gcc 构建并做过更完整的功能验证，
 其中后续版本仍然复用的结论：
@@ -621,7 +624,7 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
 | `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选） |
 | `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-| `config/version` | `1.6.5-mo9` |
+| `config/version` | `1.6.5-mo10` |
 
 前端：
 

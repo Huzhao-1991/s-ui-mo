@@ -27,7 +27,7 @@
     后端不需要任何新接口，全部复用：
       - api/keypairs?k=tls&o=<SNI>   现场签自签证书（hy2/trojan/anytls）
       - api/keypairs?k=reality       现场生成 Reality 密钥对（vless）
-      - api/realitySni?ip=<addr>     自动按 IP 归属国挑延迟最低的伪装域名（vless）
+      - api/realitySni?ip=<addr>     自动按 IP 归属国挑延迟最低的域名（四协议通用的手动按钮）
       - api/save object=tls          保存证书 / Reality 配置
       - api/save object=inbounds     建入站
       - api/save object=clients      addbulk 一次建完一个入站上的全部用户
@@ -133,8 +133,8 @@
                 persistent-hint
                 :placeholder="defaultHost"
               />
-              <!-- VLESS+Reality:自动按 IP 归属国挑延迟最低的伪装域名 -->
-              <div v-if="form.protocol === 'vless'" class="d-flex align-center flex-wrap" style="gap: 8px; margin-top: 6px;">
+              <!-- 自动按 IP 归属国挑延迟最低的域名（四协议通用：hy2/trojan/anytls 作自签证书 CN+客户端 SNI，vless 作 Reality 伪装域名） -->
+              <div class="d-flex align-center flex-wrap" style="gap: 8px; margin-top: 6px;">
                 <v-btn
                   size="x-small"
                   variant="tonal"
@@ -290,7 +290,7 @@ export default {
         tlsId: 0,          // 0 = 现场自签；>0 = 复用已有证书配置
         obfs: false,       // salamander 混淆（仅 hysteria2）
       },
-      // 自动选域名（仅 VLESS+Reality）：加载态与结果展示
+      // 自动选域名（四协议通用）：加载态与结果展示
       sniSearching: false,
       sniPicked: <any>null,
       links: {
@@ -405,8 +405,9 @@ export default {
       }
     },
     // -----------------------------------------------------------------
-    // VLESS+Reality 专用：随机数、自动选域名、现场签 Reality 密钥对。
-    // 与中转向导保持同样的参数规范（mo7 对齐 rainbowgag/Reality- 脚本）。
+    // 随机数、自动选域名、现场签 Reality 密钥对。
+    // 自动选域名四协议通用（vless 建站时还会自动触发一次）；Reality 参数规范
+    // 与中转向导一致（mo7 对齐 rainbowgag/Reality- 脚本）。
     // -----------------------------------------------------------------
     randomHex(n: number): string {
       const buf = new Uint8Array(n)
