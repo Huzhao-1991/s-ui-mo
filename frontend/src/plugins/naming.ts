@@ -28,6 +28,19 @@ export function normalizeHost(raw: string): string {
   return h.trim()
 }
 
+// 判断一个 host 是不是「纯 IP」（IPv4 / IPv6）。
+// VLESS+Reality 的伪装域名必须是真域名，填 IP 会导致握手失败/客户端超时，
+// 所以建站时要靠它决定是否需要自动挑一个冷门域名。
+export function isIpAddress(host: string): boolean {
+  const h = (host || '').trim()
+  if (!h) return false
+  // IPv4：四段纯数字（末段可能带端口前的冒号，先按点拆第一段判断）
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h)) return true
+  // IPv6：含冒号即视为 IP（normalizeHost 已去掉 scheme/path，端口另算）
+  if (h.includes(':')) return true
+  return false
+}
+
 // 分享链接末尾的 #备注。socks5 链接没有统一标准，但各家导出的都带 fragment。
 export function remarkOf(link: string): string {
   const hash = link.indexOf('#')

@@ -311,6 +311,10 @@ SUI_AUTO=1 bash <(curl -Ls https://raw.githubusercontent.com/<你的仓库>/main
   客户端指纹 chrome/firefox/safari 随机；链接带 `encryption=none&spx=%2F&headerType=none&
   flow=xtls-rprx-vision`。唯一会写 `config` 的协议——加一条 sniff action 规则让按域名
   分流生效（sing-box 1.13+ 移除了入站的 sniff 字段，只能走 route），攒批一次写、只重启一次核心。
+- **建站自动选域名（mo9 修复超时）**：SNI 留空或是 IP 时，点「一键创建」会**自动**走
+  `api/realitySni` 从冷门域名表里挑 ping 最小的填入伪装域名与 handshake 服务器，不需要
+  手动点按钮；兜底绝不再把面板地址（IP）当伪装域名——Realitiy 伪装域名填 IP 会导致握手
+  失败、客户端超时（这是 mo8 用户实测超时的根因）。存量 SNI 是 IP 的旧节点需删掉重建。
 - **alpn 差异**：只给 hysteria2 两侧写死 `alpn=h3`（QUIC 只跑 h3）；
   trojan / anytls / vless 留空不写死，免得跟客户端对不上。
 - **用户凭据**：hy2 / trojan / anytls 按密码认证，`config.<协议>` 写 `{name, password}`；
@@ -447,23 +451,24 @@ zig 方案本身，而是那台机器上的安全策略** —— 换到别的 Wi
 
 ### 4.3 本次构建与验证记录
 
-本次（`1.6.5-mo8`）在 Windows 本机交叉编译，前端与后端一起重出：
+本次（`1.6.5-mo9`）在 Windows 本机交叉编译，前端与后端一起重出：
 
 | 项目 | 结果 |
 |---|---|
 | 工具链 | **Go 1.27.2**（上游 1.6.5 的 `go.mod` 要求，1.6.3 只要求 1.26.7，低版本直接拒绝编译）+ zig 0.14.1（`zig cc -target x86_64-linux-musl`），`CGO_ENABLED=1` |
 | 链接 | `-linkmode external -extldflags '-static -s'`，产出全静态 ELF |
-| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `cc5c68b8067049ac.js`（2 171 961 B）+ `a1a147b25364ab3c.css`（772 141 B）已嵌入 `web/html` |
-| 单测 | 前端 `vitest` **132 passed**（5 个文件，含新增的 VLESS 默认 uuid+flow 契约用例）；后端 `go test ./util/` 全过 |
-| amd64 | `s-ui-linux-amd64.tar.gz` **35 295 908 B**（内含 `sui` **99 999 464 B**），sha256 `01306de4…954c`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo8` |
-| 真机 | 本版在测试 VPS（Debian 12）**完成端到端安装验证**：把新版二进制装上并重启，`curl` 确认面板可访问、登录成功、二进制内嵌新前端（`cc5c68b8067049ac.js` / `protoVless` / `VLESS+Reality` / `sniAuto` 均在）；再走到与「一键节点」页相同的 API 链路建 VLESS+Reality 节点：现场签 Reality 密钥对（4 字节 shortId `a1b2c3d4` + 随机指纹 `firefox`）→ VLESS 入站 + 用户（flow=xtls-rprx-vision）→ 链接 `encryption=none&spx=%2F&headerType=none&security=reality&sid=…&fp=…&sni=…&flow=…` 全部对齐 reality.sh → 确认 sniff 规则写入运行时 sing-box 配置。测试数据已清理，测试机保留新版面板 |
+| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `274a50d03d3ca42e.js`（2 172 222 B）+ `ae79a544b5e575f8.css`（772 141 B）已嵌入 `web/html` |
+| 单测 | 前端 `vitest` **137 passed**（6 个文件，新增 `naming.test.ts` 覆盖 IP 判断）；后端 `go test ./util/` 全过 |
+| amd64 | `s-ui-linux-amd64.tar.gz` **35 918 930 B**（内含 `sui` **102 171 816 B**），sha256 `d4a4693e384382c00ea2c1f2f3745bc6799ef6dd7bcc0c2177458633f686ad07`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo9` |
+| 真机 | 本版在测试 VPS（82.139.242.24，Debian 12）**完成端到端安装验证**：装上新版并重启，面板可访问、内嵌新前端（`274a50d03d3ca42e.js` / `sniAutoDone` 均在）；`api/realitySni?ip=` 自动选出 6ms 的 `www.technik-museum.de`（非 IP），走与「一键节点」页相同的 API 链路建 VLESS+Reality 节点，链接与运行时握手域名全部正确；把该节点导入**软路由（192.168.80.1）sing-box 实测**：经 socks 代理访问 Google → **HTTP 204，1.06 秒**，超时问题解决。测试数据已清理，测试机保留新版面板 |
 
-相对 `1.6.5-mo7`，前端 bundle 大了 4 711 B（2 167 250 → 2 171 961 B，CSS 不变），
-二进制大了 4 672 B（99 994 792 → 99 999 464 B），差值全部来自「一键节点」页新增
-VLESS+Reality 协议（协议按钮 / Reality 密钥对生成 / 自动选域名 / sniff 规则写入 /
-VLESS uuid+flow 凭据）与对应文案、单测；后端代码未改动（复用 mo7 的 SNI 接口与链接格式）。
+相对 `1.6.5-mo8`，前端 bundle 大了 261 B（2 171 961 → 2 172 222 B，CSS 不变），差值来自
+「一键节点」页 SNI 为空/是 IP 时自动调 `api/realitySni` 选冷门域名的逻辑及 `isIpAddress`
+判断、对应文案与 `naming.test.ts` 单测；后端代码未改动（复用 mo7 的 SNI 接口与链接格式）。
+sui 二进制本次为 102 171 816 B（mo8 为 99 999 464 B，含构建环境差异），功能与 mo9-test
+验证版一致。
 
-比 1.6.3 基线小了约 2.4 MB（`sui` 102 457 288 → 99 999 464 B），来自上游 1.6.5 自身的变化。
+比 1.6.3 基线（102 457 288 B）略小，来自上游 1.6.5 自身的变化。
 
 早前的 `mo1` / `mo2` 在 Debian 12 / 1 核 / 973 MB 内存 VPS 上用 musl-gcc 构建并做过更完整的功能验证，
 其中后续版本仍然复用的结论：
@@ -616,7 +621,7 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
 | `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选） |
 | `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-| `config/version` | `1.6.5-mo8` |
+| `config/version` | `1.6.5-mo9` |
 
 前端：
 

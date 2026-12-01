@@ -140,7 +140,7 @@
                   variant="tonal"
                   color="primary"
                   :loading="sniSearching"
-                  @click="autoPickSni"
+                  @click="autoPickSni()"
                 >{{ $t('quick.sniAuto') }}</v-btn>
                 <span v-if="sniPicked" style="font-size: 0.75rem; color: #4caf50;">
                   {{ $t('quick.sniAutoDone', { sni: sniPicked.sni, country: sniPicked.country, ms: sniPicked.latencyMs }) }}
@@ -240,7 +240,7 @@ import { push } from 'notivue'
 import { InTypes, createInbound } from '@/types/inbounds'
 import { createClient } from '@/types/clients'
 import RelayLinks from '@/layouts/modals/RelayLinks.vue'
-import { currentHost, normalizeHost, safeName } from '@/plugins/naming'
+import { currentHost, isIpAddress, normalizeHost, safeName } from '@/plugins/naming'
 
 // 端口随机范围，与「入站管理」页新建入站、「中转向导」用的是同一段。
 const PORT_MIN = 10000
@@ -415,8 +415,10 @@ export default {
     },
     // 按本机 IP 归属国测候选域名的 TCP 443 延迟，挑最低的填进伪装域名。
     // 浏览器测不了任意域名的 TCP 延迟（跨域），必须走后端 api/realitySni。
-    async autoPickSni() {
-      if (this.sniSearching) return
+    // manual=false 表示建站时自动调用（不弹失败提示，返回是否成功）；
+    // manual=true 是用户点「自动选域名」按钮（成功/失败都弹提示）。
+    async autoPickSni(manual = true): Promise<boolean> {
+      if (this.sniSearching) return false
       this.sniSearching = true
       this.sniPicked = null
       try {
@@ -429,13 +431,17 @@ export default {
             country: res.obj.country || '?',
             latencyMs: res.obj.latencyMs ?? 0,
           }
-          push.success({ message: i18n.global.t('quick.sniAutoDone', {
-            sni: res.obj.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
-        } else {
-          push.error({ message: i18n.global.t('quick.sniAutoFail') })
+          if (manual) {
+            push.success({ message: i18n.global.t('quick.sniAutoDone', {
+              sni: res.obj.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
+          }
+          return true
         }
+        if (manual) push.error({ message: i18n.global.t('quick.sniAutoFail') })
+        return false
       } catch (e) {
-        push.error({ message: i18n.global.t('quick.sniAutoFail') })
+        if (manual) push.error({ message: i18n.global.t('quick.sniAutoFail') })
+        return false
       } finally {
         this.sniSearching = false
       }
@@ -462,7 +468,19 @@ export default {
         return 0
       }
 
-      const dest = normalizeHost(this.form.sni) || currentHost() || 'www.bing.com'
+      // 伪装域名必须是真域名：填 IP（面板地址常是 IP）会让 Reality 握手失败、
+      // 客户端表现为连接超时。空/纯 IP 时自动按冷门域名表挑 ping 最小的。
+      let dest = normalizeHost(this.form.sni)
+      if (!dest || isIpAddress(dest)) {
+        const picked = await this.autoPickSni(false)
+        dest = normalizeHost(this.form.sni)
+        if (!picked || !dest || isIpAddress(dest)) {
+          // 后端选域名失败也不能退回 IP，用一个稳定的公共域名兜底，
+          // 保证 Reality 至少有一个合法握手目标（用户可事后手填更优域名）。
+          dest = 'computerhistory.org'
+          this.form.sni = dest
+        }
+      }
       const shortId = this.randomHex(4)
       const fingerprint = REALITY_FINGERPRINTS[RandomUtil.randomInt(REALITY_FINGERPRINTS.length)]
       const tlsName = prefix + '-reality-' + RandomUtil.randomLowerAndNum(4)
