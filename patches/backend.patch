@@ -149,8 +149,8 @@ diff -ruN
  LABEL org.opencontainers.image.authors="alireza7@gmail.com"
 diff -ruN
 --- a/README-mo.md	1970-01-01 08:00:00.000000000 +0800
-+++ b/README-mo.md	2026-12-01 10:11:09.480487000 +0800
-@@ -0,0 +1,644 @@
++++ b/README-mo.md	2026-12-01 10:22:42.241836200 +0800
+@@ -0,0 +1,656 @@
 +# S-UI 1.6.5 魔改版
 +
 +基于 [alireza0/s-ui](https://github.com/alireza0/s-ui) **v1.6.5**（2026-10-15 发布）的二次开发版本。
@@ -439,7 +439,7 @@ diff -ruN
 +自签证书的链接带 `insecure=1`；如果节点地址填的是真实域名、证书也用真证书
 +（选「复用已有证书」），客户端可以不开 insecure。
 +
-+### 2.11 左侧菜单「一键节点」：Hysteria2 / Trojan / AnyTLS，不建中转直接开
++### 2.11 左侧菜单「一键节点」：Hysteria2 / Trojan / AnyTLS / VLESS+Reality，不建中转直接开
 +
 +中转那一套适合「入口 + 住宅 IP 落地」，但如果只是手上有一台 VPS、想赶紧开几个
 +节点给客户端用，走中转向导要先粘 socks5、再建出站和路由，反而绕。这一版在
@@ -448,18 +448,27 @@ diff -ruN
 +> 选协议、填几个字段 → 在本机生成 N 个入站 + 每个入站上的用户 → 直接把
 +> 节点链接摊出来。
 +
-+- **协议三选一**：`Hysteria2`（QUIC/UDP，自带混淆与暴力提速）/ `Trojan`
-+  （经典 TLS 代理，走 TCP）/ `AnyTLS`（TCP/TLS + padding 流量整形）。
-+  换协议时名称前缀自动跟着换成 `hy2` / `trojan` / `anytls`。
-+- **TLS 三种协议都强制**：hy2 是 QUIC 的固有要求；trojan / anytls 的客户端也按
-+  TLS 语义连接，裸跑的链接客户端认不了（后端链接生成在无 TLS 时不会带
-+  `security=tls`）。字段：节点数量（1-50）、每节点用户数（1-50）、名称前缀、
-+  端口（随机 / 指定起始端口）、节点地址、SNI / 证书域名、TLS 证书（现场自签 /
-+  复用已有）；salamander 混淆只在 hysteria2 下显示。
++- **协议四选一**：`Hysteria2`（QUIC/UDP，自带混淆与暴力提速）/ `Trojan`
++  （经典 TLS 代理，走 TCP）/ `AnyTLS`（TCP/TLS + padding 流量整形）/
++  `VLESS+Reality`（TCP，借用真实站点 TLS 握手伪装，无需自己的域名证书，
++  参数对齐 rainbowgag/Reality- 脚本）。换协议时名称前缀自动跟着换成
++  `hy2` / `trojan` / `anytls` / `vless`。
++- **TLS 都强制**：hy2 是 QUIC 的固有要求；trojan / anytls 的客户端按 TLS 语义连接，
++  裸跑的链接客户端认不了（后端链接生成在无 TLS 时不会带 `security=tls`）；
++  vless 走专属的 Reality 密钥对。字段：节点数量（1-50）、每节点用户数（1-50）、
++  名称前缀、端口（随机 / 指定起始端口）、节点地址、伪装域名 / SNI、TLS 证书
++  （现场自签 / 复用已有；vless 是现场生成 Reality 密钥对 / 复用已有）；
++  salamander 混淆只在 hysteria2 下显示。
++- **VLESS+Reality 对齐脚本规范**（与 §2.12 中转那套一致）：伪装域名框下有「自动选域名」
++  按钮（按本机 IP 归属国测候选站点 TCP 443 延迟挑最低的）；`short_id=['',4字节hex]`、
++  客户端指纹 chrome/firefox/safari 随机；链接带 `encryption=none&spx=%2F&headerType=none&
++  flow=xtls-rprx-vision`。唯一会写 `config` 的协议——加一条 sniff action 规则让按域名
++  分流生效（sing-box 1.13+ 移除了入站的 sniff 字段，只能走 route），攒批一次写、只重启一次核心。
 +- **alpn 差异**：只给 hysteria2 两侧写死 `alpn=h3`（QUIC 只跑 h3）；
-+  trojan / anytls 留空不写死，免得跟客户端对不上。
-+- **用户凭据**：三种协议都按密码认证，`config.hysteria2` / `config.trojan` /
-+  `config.anytls` 写 `{name, password}`，`name` 同时是 sing-box 侧的会话/统计标识。
++  trojan / anytls / vless 留空不写死，免得跟客户端对不上。
++- **用户凭据**：hy2 / trojan / anytls 按密码认证，`config.<协议>` 写 `{name, password}`；
++  vless 走 `config.vless = {name, uuid, flow}`，uuid 与 flow 用 `createClient` 默认值
++  （`flow=xtls-rprx-vision`）。`name` 同时是 sing-box 侧的会话/统计标识。
 +- **命名**：入站 tag 用 `前缀` 或 `前缀-序号`（`hy2` → `hy2` / `hy2-1`、`hy2-2`…），
 +  用户名在每节点多用户时再加 `-序号`；与现有 tag / 用户名冲突会自动补 `-1`、`-2`。
 +- **端口**：默认从 10000-60000 挑没被占用的；关掉「随机分配」后从指定端口往后顺延，
@@ -467,12 +476,14 @@ diff -ruN
 +- **TLS**：一批节点**共用一份**证书（域名相同，签 N 份只会在 TLS 列表里堆垃圾）。
 +  自签那份客户端带 `insecure`，链接里自动出现 `insecure=1`；有真证书就选
 +  「复用已有配置」，链接里就不会有 insecure。
-+- **不碰出站和路由**：这里建的节点就是本机直出，适合独立开号；要落地转发请走「中转管理」。
++- **不碰出站**：这里建的节点就是本机直出，适合独立开号；要落地转发请走「中转管理」。
++  路由规则只有 VLESS+Reality 会写一条 sniff（仅用于让按域名分流生效，不改流量走向）。
 +- **建完直接看链接**：复用中转的「节点链接」弹窗，按用户分组，可单条复制 / 二维码 /
 +  明文或 Base64 整包复制；页面右侧还列着**当前协议已有的全部节点**（tag / 端口 /
 +  用户数 / TLS 是否启用），随时点「链接」重看。
-+- **不重启核心**：入站与用户的增删都是热加载（核心运行时 `AddInbound` / 加用户），
-+  N 个节点也不会触发 N 次重启。
++- **重启核心**：入站与用户的增删都是热加载（核心运行时 `AddInbound` / 加用户），
++  hy2 / trojan / anytls 建 N 个节点也不重启；VLESS+Reality 因要写 sniff 路由规则，
++  会在最后一次性写 `config` 触发**一次**核心重启。
 +
 +### 2.12 中转 VLESS+Reality 对齐 rainbowgag/Reality- 脚本规范
 +
@@ -589,22 +600,23 @@ diff -ruN
 +
 +### 4.3 本次构建与验证记录
 +
-+本次（`1.6.5-mo7`）在 Windows 本机交叉编译，前端与后端一起重出：
++本次（`1.6.5-mo8`）在 Windows 本机交叉编译，前端与后端一起重出：
 +
 +| 项目 | 结果 |
 +|---|---|
 +| 工具链 | **Go 1.27.2**（上游 1.6.5 的 `go.mod` 要求，1.6.3 只要求 1.26.7，低版本直接拒绝编译）+ zig 0.14.1（`zig cc -target x86_64-linux-musl`），`CGO_ENABLED=1` |
 +| 链接 | `-linkmode external -extldflags '-static -s'`，产出全静态 ELF |
-+| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `55b4664b84af8d14.js`（2 167 250 B）+ `a5c8f605a27894dc.css`（772 141 B）已嵌入 `web/html` |
-+| 单测 | 前端 `vitest` **131 passed**（5 个文件）；后端 `go test ./util/` 全过（含新增的 SNI 选择、VLESS Reality 链接格式用例） |
-+| amd64 | `s-ui-linux-amd64.tar.gz` **35 295 554 B**（内含 `sui` **99 994 792 B**），sha256 `54b4af0b…b199f7`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo7` |
-+| 真机 | 本版在测试 VPS（Debian 12）**完成端到端安装验证**：① `api/realitySni` 识别德国 IP（DE），5 个候选小众域名全测通，选中 6 ms 的 `www.technik-museum.de`，返回 `serverNames=[SNI, www.SNI]`；② 现场生成 Reality TLS（4 字节 shortId `a1b2c3d4` + 随机指纹 `firefox`）→ 建 VLESS 入站 + 用户（flow=xtls-rprx-vision）→ 拉链接，`encryption=none&spx=%2F&headerType=none&security=reality&sid=…&fp=…&sni=…&flow=…` 全部对齐 reality.sh；③ 确认 sniff 规则写入运行时 sing-box 配置。测试产生的入站 / 用户 / TLS / 路由规则全部删除，数据库无残留，二进制还原到测试前版本 |
++| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `cc5c68b8067049ac.js`（2 171 961 B）+ `a1a147b25364ab3c.css`（772 141 B）已嵌入 `web/html` |
++| 单测 | 前端 `vitest` **132 passed**（5 个文件，含新增的 VLESS 默认 uuid+flow 契约用例）；后端 `go test ./util/` 全过 |
++| amd64 | `s-ui-linux-amd64.tar.gz` **35 295 908 B**（内含 `sui` **99 999 464 B**），sha256 `01306de4…954c`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo8` |
++| 真机 | 本版在测试 VPS（Debian 12）**完成端到端安装验证**：把新版二进制装上并重启，`curl` 确认面板可访问、登录成功、二进制内嵌新前端（`cc5c68b8067049ac.js` / `protoVless` / `VLESS+Reality` / `sniAuto` 均在）；再走到与「一键节点」页相同的 API 链路建 VLESS+Reality 节点：现场签 Reality 密钥对（4 字节 shortId `a1b2c3d4` + 随机指纹 `firefox`）→ VLESS 入站 + 用户（flow=xtls-rprx-vision）→ 链接 `encryption=none&spx=%2F&headerType=none&security=reality&sid=…&fp=…&sni=…&flow=…` 全部对齐 reality.sh → 确认 sniff 规则写入运行时 sing-box 配置。测试数据已清理，测试机保留新版面板 |
 +
-+相对 `1.6.5-mo6`，前端 bundle 大了 2 196 B（2 165 054 → 2 167 250 B，CSS 不变），
-+二进制大了 14 592 B（99 980 200 → 99 994 792 B），差值来自「自动选域名」按钮、
-+Reality 参数对齐（4 字节 shortId / 随机指纹 / sniff 规则）及新增的后端 SNI 接口与链接参数。
++相对 `1.6.5-mo7`，前端 bundle 大了 4 711 B（2 167 250 → 2 171 961 B，CSS 不变），
++二进制大了 4 672 B（99 994 792 → 99 999 464 B），差值全部来自「一键节点」页新增
++VLESS+Reality 协议（协议按钮 / Reality 密钥对生成 / 自动选域名 / sniff 规则写入 /
++VLESS uuid+flow 凭据）与对应文案、单测；后端代码未改动（复用 mo7 的 SNI 接口与链接格式）。
 +
-+比 1.6.3 基线小了约 2.4 MB（`sui` 102 457 288 → 99 994 792 B），来自上游 1.6.5 自身的变化。
++比 1.6.3 基线小了约 2.4 MB（`sui` 102 457 288 → 99 999 464 B），来自上游 1.6.5 自身的变化。
 +
 +早前的 `mo1` / `mo2` 在 Debian 12 / 1 核 / 973 MB 内存 VPS 上用 musl-gcc 构建并做过更完整的功能验证，
 +其中后续版本仍然复用的结论：
@@ -757,7 +769,7 @@ diff -ruN
 +| `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
 +| `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选） |
 +| `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-+| `config/version` | `1.6.5-mo7` |
++| `config/version` | `1.6.5-mo8` |
 +
 +前端：
 +
@@ -777,7 +789,7 @@ diff -ruN
 +| `src/store/modules/data.ts` | servers / currentServer / loadServers / switchServer |
 +| `src/types/servers.ts` | 新增：Server 类型 |
 +| `src/views/Relay.vue` | 新增：中转管理页（每张卡片带测速 / 用户管理 / 节点链接） |
-+| `src/views/Quick.vue` | 新增：一键节点页（hysteria2 / trojan / anytls 三选一，批量建本机入站 + 用户，摊链接；右侧列当前协议已有节点） |
++| `src/views/Quick.vue` | 新增：一键节点页（hysteria2 / trojan / anytls / vless+reality 四选一，批量建本机入站 + 用户，摊链接；右侧列当前协议已有节点）。VLESS+Reality 复用 api/keypairs?k=reality 现场签密钥对、api/realitySni 自动选域名，参数对齐 rainbowgag/Reality-（4字节 shortId / 随机指纹 / sniff route 规则），凭据用 createClient 默认 uuid+flow |
 +| `src/plugins/naming.ts` | 新增：safeName / currentHost / normalizeHost / remarkOf（中转向导与一键节点共用） |
 +| `src/views/Servers.vue` | 新增：服务器列表页 |
 +| `src/views/Settings.vue` | 版本检查 + 一键升级按钮 |
@@ -1513,11 +1525,11 @@ diff -ruN
  }
 diff -ruN
 --- a/config/version	2026-10-15 19:44:34.000000000 +0800
-+++ b/config/version	2026-12-01 10:10:06.166357600 +0800
++++ b/config/version	2026-12-01 10:21:19.960569600 +0800
 @@ -1 +1 @@
 -1.6.5
 \ No newline at end of file
-+1.6.5-mo7
++1.6.5-mo8
 diff -ruN
 --- a/database/model/server.go	1970-01-01 08:00:00.000000000 +0800
 +++ b/database/model/server.go	2026-10-23 21:48:02.813731800 +0800

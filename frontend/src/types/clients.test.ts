@@ -31,6 +31,16 @@ describe('createClient', () => {
     expect(Object.keys(createClient().config ?? {}).length).toBeGreaterThan(0)
   })
 
+  // Quick.vue's VLESS+Reality path relies on the factory already carrying a
+  // valid uuid + flow; it only syncs `name` and must not overwrite with a
+  // password the way the other protocols do.
+  it('gives VLESS clients a uuid and the Vision flow by default', () => {
+    const vless = createClient().config?.vless as any
+    expect(vless).toBeDefined()
+    expect(vless.uuid).toMatch(/^[0-9a-f-]{36}$/)
+    expect(vless.flow).toBe('xtls-rprx-vision')
+  })
+
   it('keeps credentials the caller supplied and adds the missing ones', () => {
     const made = createClient({ config: { mixed: { username: 'kept', password: 'kept-pass' } } })
     expect(made.config?.mixed.username).toBe('kept')

@@ -1,15 +1,15 @@
 <template>
   <!-- ======================================================================
-    一键搭建节点（Hysteria2 / Trojan / AnyTLS）
+    一键搭建节点（Hysteria2 / Trojan / AnyTLS / VLESS+Reality）
     --------------------------------------------------------------------
     面板左侧菜单里的独立入口，做的事很单一：选协议、填几个字段，直接在本机
     生成 N 个入站 + 每个入站上的用户，然后把节点链接摊出来。
 
     与「中转管理」的区别：那边是「入口 + 住宅 socks5 落地」，要出站和路由规则；
-    这边不碰出站、不写路由，建出来的就是本机直出的普通节点 —— 适合
+    这边不碰出站，建出来的就是本机直出的普通节点 —— 适合
     「手上有一台 VPS，想赶紧开几个节点给客户端用」的场景。
 
-    三种协议的共同点：都必须跑 TLS（hy2 是 QUIC 固有要求；trojan / anytls
+    四种协议的共同点：都必须跑 TLS（hy2 是 QUIC 固有要求；trojan / anytls
     的客户端也按 TLS 语义连接，裸跑的链接客户端认不了），所以 TLS 字段共用，
     自签那份客户端侧带 insecure，链接里会自动出现 insecure=1。
 
@@ -17,14 +17,23 @@
       - hysteria2 跑 QUIC/UDP，TLS 两侧写死 alpn=h3；可选 salamander 混淆
       - trojan / anytls 跑 TCP/TLS，alpn 留空不写死；没有混淆的概念
       - anytls 入站自带 padding_scheme（sing-anytls 的默认流量整形）
+      - vless+reality 跑 TCP，借用真实站点的 TLS 握手（无需自己的域名/证书），
+        用 api/keypairs?k=reality 现场生成密钥对，参数对齐 rainbowgag/Reality-
+        脚本（4 字节 shortId / chrome|firefox|safari 随机指纹 / sniff 规则），
+        链接带 encryption=none&spx=%2F&headerType=none&flow=xtls-rprx-vision。
+        唯一会写 config 的协议：加一条 sniff action 规则让按域名分流生效
+        （sing-box 1.13+ 的 sniff 只能在 route 里配，入站字段已被移除）。
 
     后端不需要任何新接口，全部复用：
-      - api/keypairs?k=tls&o=<SNI>   现场签自签证书（要证书就用，不要就复用已有 TLS）
-      - api/save object=tls          保存自签证书配置
+      - api/keypairs?k=tls&o=<SNI>   现场签自签证书（hy2/trojan/anytls）
+      - api/keypairs?k=reality       现场生成 Reality 密钥对（vless）
+      - api/realitySni?ip=<addr>     自动按 IP 归属国挑延迟最低的伪装域名（vless）
+      - api/save object=tls          保存证书 / Reality 配置
       - api/save object=inbounds     建入站
       - api/save object=clients      addbulk 一次建完一个入站上的全部用户
+      - api/save object=config       set 写 sniff 规则（仅 vless，攒批一次写）
       - api/clients?id=…             取带 links 的完整客户端行（链接弹窗用）
-      - util/genLink.go              链接生成（hysteria2:// / trojan:// / anytls://）
+      - util/genLink.go              链接生成（含 mo7 的 VLESS Reality 格式）
 
     端口：默认从 10000-60000 随机挑没被占用的；也可以指定起始端口顺序分配。
     ====================================================================== -->
@@ -48,6 +57,7 @@
                 <v-btn value="hysteria2" size="small">{{ $t('quick.protoHy2') }}</v-btn>
                 <v-btn value="trojan" size="small">{{ $t('quick.protoTrojan') }}</v-btn>
                 <v-btn value="anytls" size="small">{{ $t('quick.protoAnytls') }}</v-btn>
+                <v-btn value="vless" size="small">{{ $t('quick.protoVless') }}</v-btn>
               </v-btn-toggle>
               <p style="font-size: 0.78rem; opacity: 0.75; margin-top: 6px;">
                 {{ $t('quick.protoHint_' + form.protocol) }}
@@ -123,6 +133,19 @@
                 persistent-hint
                 :placeholder="defaultHost"
               />
+              <!-- VLESS+Reality:自动按 IP 归属国挑延迟最低的伪装域名 -->
+              <div v-if="form.protocol === 'vless'" class="d-flex align-center flex-wrap" style="gap: 8px; margin-top: 6px;">
+                <v-btn
+                  size="x-small"
+                  variant="tonal"
+                  color="primary"
+                  :loading="sniSearching"
+                  @click="autoPickSni"
+                >{{ $t('quick.sniAuto') }}</v-btn>
+                <span v-if="sniPicked" style="font-size: 0.75rem; color: #4caf50;">
+                  {{ $t('quick.sniAutoDone', { sni: sniPicked.sni, country: sniPicked.country, ms: sniPicked.latencyMs }) }}
+                </span>
+              </div>
             </v-col>
             <v-col cols="12">
               <v-select
@@ -226,19 +249,27 @@ const PORT_MAX = 60000
 // hy2 的 QUIC 只跑 h3，TLS 两侧都显式写上，省得依赖 sing-box 的默认值。
 const HY2_ALPN = ['h3']
 
-// 三种协议的差异全部收在这张表里：
+// Reality 的握手目标端口。脚本固定 443（借真实站点的 TLS 握手）。
+const REALITY_DEST_PORT = 443
+// 对齐 rainbowgag/Reality-：fingerprint 从 chrome/firefox/safari 随机挑。
+const REALITY_FINGERPRINTS = ['chrome', 'firefox', 'safari']
+
+// 四种协议的差异全部收在这张表里：
 //   type   —— 入站工厂用的 InTypes 枚举
-//   cred   —— 用户凭据写在 config 的哪个键下（sing-box 都按 password 认证，
-//             name 同时是会话/统计标识，缺了流量统计会是空白）
+//   cred   —— 用户凭据写在 config 的哪个键下。hy2/trojan/anytls 都按 password
+//             认证（name 同时是会话/统计标识，缺了流量统计会是空白）；
+//             vless 走 uuid+flow（createClient 默认就带），不覆盖成 password。
 //   suffix —— 自签 TLS 配置名的协议后缀
 //   alpn   —— hy2 写死 h3；trojan / anytls 留空不写死
-type ProtoKey = 'hysteria2' | 'trojan' | 'anytls'
+//   reality—— 是否走 Reality 密钥对（而非自签证书）
+type ProtoKey = 'hysteria2' | 'trojan' | 'anytls' | 'vless'
 const PROTOCOLS: Record<ProtoKey, {
-  type: string, cred: string, suffix: string, alpn?: string[]
+  type: string, cred: string, suffix: string, alpn?: string[], reality?: boolean
 }> = {
   hysteria2: { type: InTypes.Hysteria2, cred: 'hysteria2', suffix: 'hy2', alpn: HY2_ALPN },
   trojan:    { type: InTypes.Trojan,    cred: 'trojan',    suffix: 'trojan' },
   anytls:    { type: InTypes.AnyTls,    cred: 'anytls',    suffix: 'anytls' },
+  vless:     { type: InTypes.VLESS,     cred: 'vless',     suffix: 'reality', reality: true },
 }
 
 export default {
@@ -259,6 +290,9 @@ export default {
         tlsId: 0,          // 0 = 现场自签；>0 = 复用已有证书配置
         obfs: false,       // salamander 混淆（仅 hysteria2）
       },
+      // 自动选域名（仅 VLESS+Reality）：加载态与结果展示
+      sniSearching: false,
+      sniPicked: <any>null,
       links: {
         visible: false,
         tags: <string[]>[],
@@ -270,6 +304,7 @@ export default {
     // 换协议时把前缀重置成对应默认值 —— 上次填的 hy2 前缀拖到 trojan 上只会困惑。
     'form.protocol'(v: ProtoKey) {
       this.form.prefix = v
+      this.sniPicked = null
     },
   },
   computed: {
@@ -283,10 +318,17 @@ export default {
     defaultHost(): string {
       return currentHost()
     },
-    // TLS 下拉：只列带服务端证书的配置（certificate / path / provider 任一），
-    // 第一条永远是「现场自签」。reality 配置在这条链路上用不了，不列。
+    // TLS 下拉：vless+reality 列 Reality 密钥对配置 + 现场生成，
+    // 其它协议列带服务端证书的配置 + 现场自签（两条链路互不串用）。
     tlsOptions(): { title: string, value: number }[] {
-      const opts = (Data().tlsConfigs || [])
+      const list = Data().tlsConfigs || []
+      if (this.proto.reality) {
+        const opts = list
+          .filter((t: any) => t.server?.reality?.enabled)
+          .map((t: any) => ({ title: t.name, value: t.id }))
+        return [{ title: i18n.global.t('quick.tlsRealityAuto'), value: 0 }, ...opts]
+      }
+      const opts = list
         .filter((t: any) => t.server?.enabled && (
           (Array.isArray(t.server?.certificate) && t.server.certificate.length > 0) ||
           t.server?.certificate_path ||
@@ -363,6 +405,95 @@ export default {
       }
     },
     // -----------------------------------------------------------------
+    // VLESS+Reality 专用：随机数、自动选域名、现场签 Reality 密钥对。
+    // 与中转向导保持同样的参数规范（mo7 对齐 rainbowgag/Reality- 脚本）。
+    // -----------------------------------------------------------------
+    randomHex(n: number): string {
+      const buf = new Uint8Array(n)
+      window.crypto.getRandomValues(buf)
+      return Array.from(buf).map((b: number) => ('0' + b.toString(16)).slice(-2)).join('')
+    },
+    // 按本机 IP 归属国测候选域名的 TCP 443 延迟，挑最低的填进伪装域名。
+    // 浏览器测不了任意域名的 TCP 延迟（跨域），必须走后端 api/realitySni。
+    async autoPickSni() {
+      if (this.sniSearching) return
+      this.sniSearching = true
+      this.sniPicked = null
+      try {
+        const addr = normalizeHost(this.form.address)
+        const res = await HttpUtils.get<any>('api/realitySni', addr ? { ip: addr } : {})
+        if (res.success && res.obj?.sni) {
+          this.form.sni = res.obj.sni
+          this.sniPicked = {
+            sni: res.obj.sni,
+            country: res.obj.country || '?',
+            latencyMs: res.obj.latencyMs ?? 0,
+          }
+          push.success({ message: i18n.global.t('quick.sniAutoDone', {
+            sni: res.obj.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
+        } else {
+          push.error({ message: i18n.global.t('quick.sniAutoFail') })
+        }
+      } catch (e) {
+        push.error({ message: i18n.global.t('quick.sniAutoFail') })
+      } finally {
+        this.sniSearching = false
+      }
+    },
+    // Reality 密钥对：选了已有配置就复用；否则现场生成一对。
+    // 一批节点共用一份 —— 域名相同，签 N 份只会在 TLS 列表里堆垃圾。
+    // 参数对齐脚本：short_id=['',4字节hex]、fingerprint=chrome|firefox|safari 随机。
+    async ensureRealityTls(prefix: string): Promise<number> {
+      if (this.form.tlsId > 0) return this.form.tlsId
+
+      const msg = await HttpUtils.get<string[]>('api/keypairs', { k: 'reality' })
+      if (!msg.success || !msg.obj) {
+        push.error({ message: i18n.global.t('quick.noTls') })
+        return 0
+      }
+      let priv = ''
+      let pub = ''
+      msg.obj.forEach((line: string) => {
+        if (line.startsWith('PrivateKey')) priv = line.substring(12).trim()
+        if (line.startsWith('PublicKey')) pub = line.substring(11).trim()
+      })
+      if (priv == '' || pub == '') {
+        push.error({ message: i18n.global.t('quick.noTls') })
+        return 0
+      }
+
+      const dest = normalizeHost(this.form.sni) || currentHost() || 'www.bing.com'
+      const shortId = this.randomHex(4)
+      const fingerprint = REALITY_FINGERPRINTS[RandomUtil.randomInt(REALITY_FINGERPRINTS.length)]
+      const tlsName = prefix + '-reality-' + RandomUtil.randomLowerAndNum(4)
+      const tls: any = {
+        id: 0,
+        name: tlsName,
+        server: {
+          enabled: true,
+          // reality 服务端仍要报一个 SNI，就用伪装域名
+          server_name: dest,
+          reality: {
+            enabled: true,
+            handshake: { server: dest, server_port: REALITY_DEST_PORT },
+            private_key: priv,
+            short_id: ['', shortId],
+          },
+        },
+        client: {
+          reality: { enabled: true, public_key: pub },
+          utls: <any>{ enabled: true, fingerprint },
+        },
+      }
+      if (!await Data().save('tls', 'new', tls)) return 0
+      const saved = (Data().tlsConfigs || []).find((t: any) => t.name == tlsName)
+      if (!saved?.id) {
+        push.error({ message: i18n.global.t('quick.noTls') })
+        return 0
+      }
+      return saved.id
+    },
+    // -----------------------------------------------------------------
     // TLS：选了已有配置就复用；否则现场签一张自签证书。
     // 一批节点共用同一份证书 —— 域名一样，签 N 份只会在 TLS 列表里堆垃圾。
     // 自签的客户端侧带 insecure: true，后端 LinkGenerator 会写成 insecure=1。
@@ -424,8 +555,9 @@ export default {
     },
     // -----------------------------------------------------------------
     // 一键创建：端口 → TLS → 逐个入站 → 每个入站的用户（addbulk）。
-    // 用户凭据写在 config.<cred> = {name, password}：三种协议都按密码认证，
-    // name 同时是 sing-box 侧的会话/统计标识，缺了流量统计会是空白。
+    // 用户凭据：hy2/trojan/anytls 按密码认证，写 config.<cred>={name,password}；
+    // vless 走 uuid+flow（createClient 默认已带），只把 name 同步过去。
+    // VLESS+Reality 额外攒 sniff 规则，最后一次性写 config（唯一会重启核心的 object）。
     // -----------------------------------------------------------------
     async create() {
       const count = Math.min(Math.max(Math.floor(this.form.count) || 1, 1), 50)
@@ -443,7 +575,8 @@ export default {
       this.loading = true
       this.result = null
       try {
-        const tlsId = await this.ensureTls(prefix)
+        // vless+reality 走专属的 Reality 密钥对，其余三协议用自签证书
+        const tlsId = proto.reality ? await this.ensureRealityTls(prefix) : await this.ensureTls(prefix)
         if (!tlsId) return
 
         const pickTag = this.makeTagPicker()
@@ -451,6 +584,7 @@ export default {
         const takenNames = new Set<string>((Data().clients || []).map((c: any) => c.name))
         const tags: string[] = []
         const failed: string[] = []
+        const sniffRules: any[] = []  // 仅 vless+reality：先嗅探再按域名分流
         let users = 0
 
         for (let i = 0; i < count; i++) {
@@ -479,6 +613,12 @@ export default {
             continue
           }
 
+          // VLESS+Reality：给这个入站攒一条 sniff action 规则。sing-box 1.13+
+          // 移除了入站的 sniff 字段，只能走 route；每条规则只作用于本批入站。
+          if (proto.reality) {
+            sniffRules.push({ inbound: [tag], action: 'sniff', sniffer: ['http', 'tls', 'quic'] })
+          }
+
           // 2) 用户。名字重复就加序号，不然 addbulk 会因重名整批失败。
           const clients: any[] = []
           for (let u = 0; u < perNode; u++) {
@@ -489,7 +629,12 @@ export default {
 
             const client: any = createClient({ name: userName, inbounds: [savedInbound.id] })
             const cfg = client.config || {}
-            cfg[proto.cred] = { name: userName, password: RandomUtil.randomSeq(16) }
+            if (proto.reality) {
+              // vless 客户端默认就带 uuid + flow=xtls-rprx-vision，这里只同步 name
+              cfg.vless = { ...(cfg.vless || {}), name: userName }
+            } else {
+              cfg[proto.cred] = { name: userName, password: RandomUtil.randomSeq(16) }
+            }
             client.config = cfg
             clients.push(client)
           }
@@ -507,6 +652,18 @@ export default {
           this.result = { ok: false, text: i18n.global.t('quick.fail', { list: failed.join(', ') }) }
           push.error({ message: this.result.text })
           return
+        }
+
+        // VLESS+Reality：把本批的 sniff 规则攒到一起写 config（只重启一次核心）。
+        // 追加在已有规则后面，不动用户原有配置；sniff 排最前，先嗅探再路由。
+        if (sniffRules.length > 0) {
+          const config = JSON.parse(JSON.stringify(Data().config || {}))
+          if (!config.route) config.route = {}
+          if (!Array.isArray(config.route.rules)) config.route.rules = []
+          config.route.rules.push(...sniffRules)
+          if (!await Data().save('config', 'set', config)) {
+            push.error({ message: i18n.global.t('quick.sniffFail') })
+          }
         }
 
         const done = i18n.global.t('quick.created', { n: tags.length, users, proto: this.protoName })
