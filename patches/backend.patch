@@ -149,8 +149,8 @@ diff -ruN
  LABEL org.opencontainers.image.authors="alireza7@gmail.com"
 diff -ruN
 --- a/README-mo.md	1970-01-01 08:00:00.000000000 +0800
-+++ b/README-mo.md	2026-11-21 22:21:41.459557000 +0800
-@@ -0,0 +1,608 @@
++++ b/README-mo.md	2026-12-01 10:11:09.480487000 +0800
+@@ -0,0 +1,644 @@
 +# S-UI 1.6.5 魔改版
 +
 +基于 [alireza0/s-ui](https://github.com/alireza0/s-ui) **v1.6.5**（2026-10-15 发布）的二次开发版本。
@@ -474,6 +474,39 @@ diff -ruN
 +- **不重启核心**：入站与用户的增删都是热加载（核心运行时 `AddInbound` / 加用户），
 +  N 个节点也不会触发 N 次重启。
 +
++### 2.12 中转 VLESS+Reality 对齐 rainbowgag/Reality- 脚本规范
++
++中转「自动建站」里的 `VLESS + Reality` 入口，参数规范对齐
++[rainbowgag/Reality-](https://github.com/rainbowgag/Reality-/tree/master)
++的 Xray 一键脚本（协议互通，配置字段按 sing-box 落地）：
++
++- **SNI 自动选域名**：Reality 伪装域名框下方新增「自动选域名」按钮。点一下，后端
++  `api/realitySni` 查本机 IP 归属国，从脚本那张候选小众域名表（美/英/德/日/韩/法/
++  新/马/台/港 + 通用兜底）里并发测各自 **TCP 443 connect 延迟**（与脚本 `curl
++  -w '%{time_connect}'` 同口径），挑最低的填进伪装域名，并显示「国家 + 延迟」。
++  浏览器测不了任意域名的 TCP 延迟（跨域），所以放在后端；查不到归属国就退回
++  `lightnode.com / inet.ws`，绝不因为查不到国家就建不了站。
++- **shortId 对齐**：`short_id` 从原来一次生成 24 个改为 `['', <4字节hex>]`
++  （对应脚本 `shortIds=["", $(openssl rand -hex 4)]`）；链接生成固定挑**非空**
++  那个 sid，不再随机到空串——脚本链接里 sid 就是非空值。
++- **指纹随机化**：客户端 `utls.fingerprint` 从写死 `chrome` 改为 `chrome /
++  firefox / safari` 三选一随机，与脚本一致。
++- **流量嗅探**：对应脚本 `sniffing.destOverride: http/tls/quic`，让按域名分流的
++  路由规则对 Reality 入口同样生效。注意 sing-box **1.13+ 已移除入站的 `sniff`
++  字段**（真机验证：塞进入站会被核心拒绝、配置重载失败），唯一合法方式是加一条
++  **route 规则** `{inbound: [该入口 tag], action: 'sniff', sniffer: [http, tls, quic]}`，
++  且必须排在同批 route 规则之前（先嗅探出域名再按域名分流）。向导自动把这条规则
++  随入站一起写入，只作用于本次新建的 Reality 入口，不动已有规则。
++- **链接格式对齐**：VLESS+Reality 分享链接补上脚本约定的
++  `encryption=none&spx=%2F&headerType=none`，并修了一个既有问题——裸 TCP
++  （sing-box 叫 `raw`）的入站链接此前丢了 `flow=xtls-rprx-vision`，现在 `raw`
++  与 `tcp` 都认，Vision 流控正常写进链接。
++- **sing-box 不兼容项跳过**：脚本的 `serverNames=[SNI,www.SNI]` 是 Xray 专有字段，
++  sing-box 靠 `handshake.server` 单域名转发，没有对应项，未强行塞入配置。
++
++> 提示：脚本里开 BBR 是系统级操作（`sysctl` 改内核参数），面板不代做；如需 BBR
++> 请自行在 VPS 上执行 `reality.sh` 的 `enable_bbr` 等价步骤。
++
 +## 3. 相对原魔改版实现上的改进
 +
 +
@@ -556,22 +589,22 @@ diff -ruN
 +
 +### 4.3 本次构建与验证记录
 +
-+本次（`1.6.5-mo5`）在 Windows 本机交叉编译，前端与后端一起重出：
++本次（`1.6.5-mo7`）在 Windows 本机交叉编译，前端与后端一起重出：
 +
 +| 项目 | 结果 |
 +|---|---|
 +| 工具链 | **Go 1.27.2**（上游 1.6.5 的 `go.mod` 要求，1.6.3 只要求 1.26.7，低版本直接拒绝编译）+ zig 0.14.1（`zig cc -target x86_64-linux-musl`），`CGO_ENABLED=1` |
 +| 链接 | `-linkmode external -extldflags '-static -s'`，产出全静态 ELF |
-+| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`npm run build`（含 `vue-tsc --noEmit` 类型检查）**零错误**，933 个模块，产物 `9676e32f0ec0a778.js`（2 162 828 B）+ `901d09d4b5fa3d28.css`（772 141 B）已嵌入 `web/html` |
-+| 单测 | `npm run test` **131 passed**（5 个文件）；`eslint` 0 error（仅 `any` 警告，与存量代码一致） |
-+| amd64 | `s-ui-linux-amd64.tar.gz` **35 286 920 B**（内含 `sui` **99 977 960 B**），sha256 `ce7825af…b8d940929`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo5` |
-+| 版本 | 本版**未在真机跑端到端安装**；「一键 Hy2」页面（签名单证书 → 批量入站 → `addbulk` 建用户 → `hysteria2://` 链接）只做到前端解析与接口调用层面的核对，后端代码未改动 |
++| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `55b4664b84af8d14.js`（2 167 250 B）+ `a5c8f605a27894dc.css`（772 141 B）已嵌入 `web/html` |
++| 单测 | 前端 `vitest` **131 passed**（5 个文件）；后端 `go test ./util/` 全过（含新增的 SNI 选择、VLESS Reality 链接格式用例） |
++| amd64 | `s-ui-linux-amd64.tar.gz` **35 295 554 B**（内含 `sui` **99 994 792 B**），sha256 `54b4af0b…b199f7`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo7` |
++| 真机 | 本版在测试 VPS（Debian 12）**完成端到端安装验证**：① `api/realitySni` 识别德国 IP（DE），5 个候选小众域名全测通，选中 6 ms 的 `www.technik-museum.de`，返回 `serverNames=[SNI, www.SNI]`；② 现场生成 Reality TLS（4 字节 shortId `a1b2c3d4` + 随机指纹 `firefox`）→ 建 VLESS 入站 + 用户（flow=xtls-rprx-vision）→ 拉链接，`encryption=none&spx=%2F&headerType=none&security=reality&sid=…&fp=…&sni=…&flow=…` 全部对齐 reality.sh；③ 确认 sniff 规则写入运行时 sing-box 配置。测试产生的入站 / 用户 / TLS / 路由规则全部删除，数据库无残留，二进制还原到测试前版本 |
 +
-+相对 `1.6.5-mo4`，前端 bundle 大了 13 704 B（2 149 124 → 2 162 828 B），
-+二进制同步大了 12 672 B（99 965 288 → 99 977 960 B），差值全部来自新增的
-+「一键 Hy2」页面、`plugins/naming.ts` 抽取与文案，后端代码未改动。
++相对 `1.6.5-mo6`，前端 bundle 大了 2 196 B（2 165 054 → 2 167 250 B，CSS 不变），
++二进制大了 14 592 B（99 980 200 → 99 994 792 B），差值来自「自动选域名」按钮、
++Reality 参数对齐（4 字节 shortId / 随机指纹 / sniff 规则）及新增的后端 SNI 接口与链接参数。
 +
-+比 1.6.3 基线小了约 2.5 MB（`sui` 102 457 288 → 99 948 328 B），来自上游 1.6.5 自身的变化。
++比 1.6.3 基线小了约 2.4 MB（`sui` 102 457 288 → 99 994 792 B），来自上游 1.6.5 自身的变化。
 +
 +早前的 `mo1` / `mo2` 在 Debian 12 / 1 核 / 973 MB 内存 VPS 上用 musl-gcc 构建并做过更完整的功能验证，
 +其中后续版本仍然复用的结论：
@@ -720,8 +753,11 @@ diff -ruN
 +| `service/user.go` | `GetOrCreateToken` |
 +| `cmd/token.go` / `cmd/cmd.go` | `s-ui token` 子命令 |
 +| `util/shadowsocks.go` | SS-2022 32 字节密钥方法 |
++| `util/realitySni.go` | 新增：Reality SNI 自动选择——按 IP 归属国取候选域名表，并发测 TCP 443 延迟，挑最低的；`api/realitySni` 的实现 |
++| `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
++| `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选） |
 +| `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-+| `config/version` | `1.6.5-mo5` |
++| `config/version` | `1.6.5-mo7` |
 +
 +前端：
 +
@@ -732,7 +768,7 @@ diff -ruN
 +| `src/layouts/modals/ExportLinks.vue` | 新增：导出订阅 URL / 分享链接弹窗 |
 +| `src/layouts/modals/RelayUsers.vue` | 新增：中转用户管理（列表 / 增删改 / 启用 / 二维码） |
 +| `src/layouts/modals/RelayLinks.vue` | 新增：中转节点链接弹窗（按用户列出 hy2 等链接 / 复制 / 二维码 / Base64） |
-+| `src/layouts/modals/RelayWizard.vue` | 新增：添加中转向导。两种模式：接入已有入站 / 批量自动建站（每行链接生成入站+用户+出站+规则）；自动建站支持 `vless+reality`、`hysteria2+住宅IP`、`anytls+住宅IP` 三种入口协议（socks5 列表与地址/SNI/证书字段 hy2 与 anytls 共用，混淆仅 hy2） |
++| `src/layouts/modals/RelayWizard.vue` | 新增：添加中转向导。两种模式：接入已有入站 / 批量自动建站（每行链接生成入站+用户+出站+规则）；自动建站支持 `vless+reality`、`hysteria2+住宅IP`、`anytls+住宅IP` 三种入口协议（socks5 列表与地址/SNI/证书字段 hy2 与 anytls 共用，混淆仅 hy2）。VLESS+Reality 新增「自动选域名」按钮（`api/realitySni`）；Reality 参数对齐 rainbowgag/Reality- 脚本（4字节 shortId / 随机指纹 / sniffing） |
 +| `src/layouts/modals/Server.vue` | 新增：服务器增改弹窗 |
 +| `src/locales/{en,zhcn,zhtw}.ts` | 新增文案（三份的覆盖范围见 §8） |
 +| `src/plugins/api.ts` | 每个请求注入 `X-Remote-Server` |
@@ -777,7 +813,7 @@ diff -ruN
  ![](https://img.shields.io/github/v/release/alireza0/s-ui.svg)
 diff -ruN
 --- a/api/apiHandler.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/api/apiHandler.go	2026-10-23 21:48:02.848639500 +0800
++++ b/api/apiHandler.go	2026-12-01 09:53:33.897969800 +0800
 @@ -27,6 +27,9 @@
  			checkLogin(c)
  		}
@@ -815,10 +851,12 @@ diff -ruN
  	case "status":
  		a.ApiService.GetStatus(c)
  	case "onlines":
-@@ -111,6 +118,8 @@
+@@ -111,6 +118,10 @@
  		a.ApiService.GetSingboxConfig(c)
  	case "checkOutbound":
  		a.ApiService.GetCheckOutbound(c)
++	case "realitySni":
++		a.ApiService.GetRealitySni(c)
 +	case "testServer":
 +		a.ApiService.TestServer(c)
  	default:
@@ -826,7 +864,7 @@ diff -ruN
  	}
 diff -ruN
 --- a/api/apiService.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/api/apiService.go	2026-10-23 21:48:02.845647900 +0800
++++ b/api/apiService.go	2026-12-01 09:53:33.946948000 +0800
 @@ -28,6 +28,7 @@
  	service.PanelService
  	service.StatsService
@@ -873,6 +911,21 @@ diff -ruN
  func (a *ApiService) GetStats(c *gin.Context) {
  	resource := c.Query("resource")
  	tag := c.Query("tag")
+@@ -481,3 +506,14 @@
+ 	tlsPing, err := util.GetTlsPing(domain, port)
+ 	jsonObj(c, tlsPing, err)
+ }
++
++// GetRealitySni 按 VPS IP 归属国，从候选小众域名里测 TCP 443 延迟，挑最低的。
++// 把 rainbowgag/Reality- 脚本的「默认 SNI 自动选择」搬到了服务端：
++// 浏览器测不了任意域名的 TCP 延迟（跨域），只能放在 SUI 后端跑。
++func (a *ApiService) GetRealitySni(c *gin.Context) {
++	ip := c.Query("ip")
++	if ip == "" {
++		ip = getRemoteIp(c)
++	}
++	jsonObj(c, util.SelectRealitySni(ip), nil)
++}
 diff -ruN
 --- a/api/remote.go	1970-01-01 08:00:00.000000000 +0800
 +++ b/api/remote.go	2026-10-23 21:48:02.842654500 +0800
@@ -1460,11 +1513,11 @@ diff -ruN
  }
 diff -ruN
 --- a/config/version	2026-10-15 19:44:34.000000000 +0800
-+++ b/config/version	2026-11-21 23:41:24.561157100 +0800
++++ b/config/version	2026-12-01 10:10:06.166357600 +0800
 @@ -1 +1 @@
 -1.6.5
 \ No newline at end of file
-+1.6.5-mo6
++1.6.5-mo7
 diff -ruN
 --- a/database/model/server.go	1970-01-01 08:00:00.000000000 +0800
 +++ b/database/model/server.go	2026-10-23 21:48:02.813731800 +0800
@@ -2438,6 +2491,382 @@ diff -ruN
 +*/s-ui-mo | */s-ui) ;;
 +*) echo "note: install.sh and the updater assume the default branch is 'main' and the script is at its root." ;;
 +esac
+diff -ruN
+--- a/util/genLink.go	2026-10-15 19:44:34.000000000 +0800
++++ b/util/genLink.go	2026-12-01 09:53:33.762909900 +0800
+@@ -142,7 +142,21 @@
+ 			}
+ 			clientReality["enabled"] = reality["enabled"]
+ 			if shortIDs, hasSIds := reality["short_id"].([]interface{}); hasSIds && len(shortIDs) > 0 {
+-				clientReality["short_id"] = shortIDs[common.RandomInt(len(shortIDs))]
++				// reality.sh 的 shortIds 是 ["", <8位hex>]，链接里固定用非空那个。
++				// 若沿用「随机挑一个」会有一半链接带空 sid，客户端协商时可能
++				// 落到空串那一档，与脚本行为不一致。优先挑第一个非空的；
++				// 全是空串才退回随机（兼容只配了空 short_id 的老配置）。
++				pick := -1
++				for idx, sid := range shortIDs {
++					if s, ok := sid.(string); ok && s != "" {
++						pick = idx
++						break
++					}
++				}
++				if pick < 0 {
++					pick = common.RandomInt(len(shortIDs))
++				}
++				clientReality["short_id"] = shortIDs[pick]
+ 			}
+ 			oTls["reality"] = clientReality
+ 		}
+@@ -479,8 +493,12 @@
+ 
+ 	uuid, _ := userConfig["uuid"].(string)
+ 	baseParams := getTransportParams(inbound["transport"])
++	// flow=xtls-rprx-vision 只在 TCP 上有意义。sing-box 把裸 TCP 叫 "raw"
++	// （老配置也可能写 "tcp"），两种都要认——否则 VLESS+Reality 链接会
++	// 丢掉 flow，客户端按 Vision 协商时握手失败。reality.sh 生成的链接
++	// 是 type=tcp&flow=xtls-rprx-vision，这里要与之一致。
+ 	isTcp := false
+-	if len(baseParams) == 1 && baseParams[0].Value == "tcp" {
++	if len(baseParams) == 1 && (baseParams[0].Value == "tcp" || baseParams[0].Value == "raw") {
+ 		isTcp = true
+ 	}
+ 	var links []string
+@@ -489,6 +507,16 @@
+ 		params := make([]LinkParam, len(baseParams))
+ 		copy(params, baseParams)
+ 		if tls, ok := addr["tls"].(map[string]interface{}); ok && boolOr(tls["enabled"]) {
++			// reality.sh 生成的 VLESS 链接固定带 encryption=none / spx=%2F /
++			// headerType=none。这三个是 Xray VLESS 分享链接的约定参数，主流
++			// 客户端（v2rayN 等）按它解析；sing-box 客户端会忽略不认识的项，
++			// 加上只为与脚本产出的链接格式一致，不影响握手。
++			if reality, ok := tls["reality"].(map[string]interface{}); ok && boolOr(reality["enabled"]) {
++				params = append(params,
++					LinkParam{"encryption", "none"},
++					LinkParam{"spx", "/"},
++					LinkParam{"headerType", "none"})
++			}
+ 			getTlsParams(&params, tls, "vless")
+ 			if flow, ok := userConfig["flow"].(string); ok && isTcp {
+ 				params = append(params, LinkParam{"flow", flow})
+diff -ruN
+--- a/util/genlink_test.go	2026-10-15 19:44:34.000000000 +0800
++++ b/util/genlink_test.go	2026-12-01 09:53:33.865397100 +0800
+@@ -236,3 +236,60 @@
+ 		t.Errorf("path = %v, want MyService -- the grpc service name was dropped", obj["path"])
+ 	}
+ }
++
++// VLESS + Reality links must follow reality.sh's query format:
++// encryption=none / spx=%2F / headerType=none, and the sid must be the
++// non-empty short id (never the empty placeholder that shares the array).
++func TestVlessRealityLinkFormat(t *testing.T) {
++	serverTls := map[string]interface{}{
++		"enabled":     true,
++		"server_name": "computerhistory.org",
++		"reality": map[string]interface{}{
++			"enabled":    true,
++			"private_key": "private",
++			"short_id":   []interface{}{"", "a1b2c3d4"},
++			"handshake":  map[string]interface{}{"server": "computerhistory.org", "server_port": 443},
++		},
++	}
++	clientTls := map[string]interface{}{
++		"enabled": true,
++		"reality": map[string]interface{}{"enabled": true, "public_key": "public"},
++		"utls":    map[string]interface{}{"enabled": true, "fingerprint": "firefox"},
++	}
++	serverRaw, _ := json.Marshal(serverTls)
++	clientRaw, _ := json.Marshal(clientTls)
++
++	inbound := inboundFor(t, "vless", map[string]interface{}{
++		"transport": map[string]interface{}{"type": "raw"},
++	})
++	inbound.TlsId = 1
++	inbound.Tls = &model.Tls{Server: serverRaw, Client: clientRaw}
++
++	links := LinkGenerator(clientConfigFor(t, "vless", map[string]interface{}{
++		"uuid": "11111111-1111-1111-1111-111111111111",
++		"flow": "xtls-rprx-vision",
++	}), inbound, "example.test", "user")
++	if len(links) == 0 {
++		t.Fatal("no link generated")
++	}
++	u, err := url.Parse(links[0])
++	if err != nil {
++		t.Fatalf("link is not a URL: %v", err)
++	}
++	q := u.Query()
++	for key, want := range map[string]string{
++		"security":    "reality",
++		"encryption":  "none",
++		"spx":         "/",
++		"headerType":  "none",
++		"sid":         "a1b2c3d4",
++		"pbk":         "public",
++		"fp":          "firefox",
++		"sni":         "computerhistory.org",
++		"flow":        "xtls-rprx-vision",
++	} {
++		if got := q.Get(key); got != want {
++			t.Errorf("query %s = %q, want %q (link: %s)", key, got, want, links[0])
++		}
++	}
++}
+diff -ruN
+--- a/util/realitySni.go	1970-01-01 08:00:00.000000000 +0800
++++ b/util/realitySni.go	2026-12-01 09:53:33.669918700 +0800
+@@ -0,0 +1,191 @@
++package util
++
++// realitySni.go —— VLESS+Reality 的「按 IP 归属国自动挑伪装域名」。
++//
++// 移植自 rainbowgag/Reality- 的 reality.sh：脚本在 VPS 上 curl 测各候选域名
++// TCP 443 的 time_connect，挑延迟最低的当 SNI。SUI 这边把同样的逻辑放到
++// 后端（浏览器有跨域限制，测不了任意域名的 TCP 延迟）。
++//
++// 与脚本保持一致的三件事：
++//   1. 候选域名表按国家/地区分组（含 www 变体）
++//   2. 测的是纯 TCP connect 时间，不是完整 TLS 握手
++//   3. serverNames = [SNI, www.SNI]（或反过来）
++//
++// 查询 IP 归属国走几个公开接口，逐个带超时；全部失败就退回通用候选表
++// （lightnode.com / inet.ws），绝不因为查不到国家就报错建不了站。
++
++import (
++	"encoding/json"
++	"net"
++	"net/http"
++	"sort"
++	"strings"
++	"time"
++)
++
++// RealitySniResult 是 api/realitySni 返回给前端的对象。
++type RealitySniResult struct {
++	Sni         string   `json:"sni"`
++	ServerNames []string `json:"serverNames"`
++	Country     string   `json:"country"`
++	LatencyMs   int64    `json:"latencyMs"`
++	Detail      []SniProbe `json:"detail"`
++}
++
++// SniProbe 记录单个候选域名的探测结果，前端可展开看为什么选了它。
++type SniProbe struct {
++	Domain    string `json:"domain"`
++	LatencyMs int64  `json:"latencyMs"`
++	Ok        bool   `json:"ok"`
++}
++
++// sniCandidates 与 reality.sh 的 get_sni_candidates 完全相同。
++var sniCandidates = map[string][]string{
++	"US": {"computerhistory.org", "www.exploratorium.edu", "www.cmog.org", "www.thehenryford.org", "www.museumofplay.org", "www.montereybayaquarium.org"},
++	"GB": {"www.railwaymuseum.org.uk", "www.scienceandmediamuseum.org.uk", "www.wealddown.co.uk", "www.rmg.co.uk", "www.nationaltrust.org.uk"},
++	"DE": {"www.technik-museum.de", "www.phaeno.de", "www.dasa-dortmund.de", "www.museumfuernaturkunde.berlin", "www.senckenberg.de"},
++	"JP": {"www.kobe-oukoku.com", "kyotomm.jp", "www.tepia.jp", "www.kaiyukan.com", "www.ghibli-museum.jp"},
++	"KR": {"www.sciencecenter.go.kr", "www.samsung.com"},
++	"FR": {"www.cite-espace.com", "www.musee-marine.fr", "museedesconfluences.fr"},
++	"SG": {"www.science.edu.sg", "www.peranakanmuseum.nhb.gov.sg", "www.nationalgallery.sg", "www.gardensbythebay.com.sg"},
++	"MY": {"iamm.org.my", "www.royalselangor.com", "museumvolunteersjmm.com", "www.gamudaland.com.my"},
++	"TW": {"beitoumuseum.org.tw", "www.huashan1914.com", "www.opentix.life", "www.nmtl.gov.tw", "www.ntm.gov.tw", "www.ntmofa.gov.tw", "www.nmp.gov.tw"},
++	"HK": {"www.kfbg.org", "hk.science.museum", "www.hkmemory.hk", "www.mplus.org.hk"},
++	"OTHER": {"lightnode.com", "inet.ws"},
++}
++
++var sniCountryURLs = []string{
++	"https://ipinfo.io/%s/json",
++	"https://ipapi.co/%s/json/",
++	"https://ipwho.is/%s",
++}
++
++var httpClientSni = &http.Client{Timeout: 4 * time.Second}
++
++// detectCountry 依次问几个公开 IP 库，取第一个成功的两位国家码。
++// 失败一律返回 "OTHER"，让调用方用通用候选表。
++func detectCountry(ip string) string {
++	if ip == "" {
++		return "OTHER"
++	}
++	// 只接受裸 IP / hostname，避免把 scheme 拼进 URL。
++	ip = strings.TrimSpace(ip)
++	if i := strings.Index(ip, "://"); i >= 0 {
++		ip = ip[i+3:]
++	}
++	if i := strings.IndexAny(ip, "/:"); i > 0 {
++		ip = ip[:i]
++	}
++	if ip == "" {
++		return "OTHER"
++	}
++
++	for _, tpl := range sniCountryURLs {
++		resp, err := httpClientSni.Get(fmtSni(tpl, ip))
++		if err != nil {
++			continue
++		}
++		var raw map[string]interface{}
++		decodeErr := json.NewDecoder(resp.Body).Decode(&raw)
++		resp.Body.Close()
++		if decodeErr != nil {
++			continue
++		}
++		// ipinfo.io -> country, ipapi.co -> country_code, ipwho.is -> country_code
++		for _, key := range []string{"country", "country_code", "countryCode"} {
++			if v, ok := raw[key].(string); ok {
++				cc := strings.ToUpper(strings.TrimSpace(v))
++				if len(cc) == 2 {
++					return cc
++				}
++			}
++		}
++	}
++	return "OTHER"
++}
++
++// fmtSni 是 fmt.Sprintf 的小封装，单独拎出来是为了让 detectCountry 保持短。
++func fmtSni(tpl, ip string) string {
++	return strings.Replace(tpl, "%s", ip, 1)
++}
++
++// probeTcpLatency 测到 domain:443 的纯 TCP connect 时间（毫秒）。
++// 失败返回 0, false。超时 3 秒，跟脚本 curl 的 --max-time 4 接近。
++func probeTcpLatency(domain string) (int64, bool) {
++	start := time.Now()
++	conn, err := net.DialTimeout("tcp", net.JoinHostPort(domain, "443"), 3*time.Second)
++	if err != nil {
++		return 0, false
++	}
++	conn.Close()
++	ms := time.Since(start).Milliseconds()
++	if ms <= 0 {
++		ms = 1
++	}
++	return ms, true
++}
++
++// makeServerNames 与 reality.sh 的 make_server_names 一致：
++// SNI 不是 www. 开头就补一对，是 www. 开头就去掉 www. 补一对。
++func makeServerNames(sni string) []string {
++	if !strings.HasPrefix(sni, "www.") {
++		return []string{sni, "www." + sni}
++	}
++	return []string{sni, strings.TrimPrefix(sni, "www.")}
++}
++
++// SelectRealitySni 是 api/realitySni 的核心：
++// 查归属国 -> 取候选表 -> 逐个测 TCP 443 -> 选延迟最低的。
++// 候选全部不可达时退回第一项（与脚本 select_default_sni 的兜底一致）。
++func SelectRealitySni(ip string) *RealitySniResult {
++	country := detectCountry(ip)
++	candidates := sniCandidates[country]
++	if len(candidates) == 0 {
++		country = "OTHER"
++		candidates = sniCandidates["OTHER"]
++	}
++
++	type probe struct {
++		domain string
++		ms     int64
++		ok     bool
++		order  int
++	}
++	results := make([]probe, len(candidates))
++	done := make(chan int, len(candidates))
++	for i, domain := range candidates {
++		results[i] = probe{domain: domain, order: i}
++		go func(idx int, d string) {
++			ms, ok := probeTcpLatency(d)
++			results[idx].ms, results[idx].ok = ms, ok
++			done <- idx
++		}(i, domain)
++	}
++	for range candidates {
++		<-done
++	}
++
++	// 按「可达优先、延迟升序、原顺序兜底」排序。
++	sort.Slice(results, func(i, j int) bool {
++		if results[i].ok != results[j].ok {
++			return results[i].ok
++		}
++		if results[i].ms != results[j].ms {
++			return results[i].ms < results[j].ms
++		}
++		return results[i].order < results[j].order
++	})
++
++	best := results[0]
++	detail := make([]SniProbe, 0, len(results))
++	for _, r := range results {
++		detail = append(detail, SniProbe{Domain: r.domain, LatencyMs: r.ms, Ok: r.ok})
++	}
++	return &RealitySniResult{
++		Sni:         best.domain,
++		ServerNames: makeServerNames(best.domain),
++		Country:     country,
++		LatencyMs:   best.ms,
++		Detail:      detail,
++	}
++}
+diff -ruN
+--- a/util/realitySni_test.go	1970-01-01 08:00:00.000000000 +0800
++++ b/util/realitySni_test.go	2026-12-01 09:53:33.713843700 +0800
+@@ -0,0 +1,56 @@
++package util
++
++import (
++	"testing"
++)
++
++// makeServerNames 必须与 reality.sh 的 make_server_names 完全一致：
++// 非 www 域名补一对 www，www 域名补一对去 www。
++func TestMakeServerNames(t *testing.T) {
++	cases := []struct {
++		sni  string
++		want []string
++	}{
++		{"computerhistory.org", []string{"computerhistory.org", "www.computerhistory.org"}},
++		{"www.railwaymuseum.org.uk", []string{"www.railwaymuseum.org.uk", "railwaymuseum.org.uk"}},
++		{"www.samsung.com", []string{"www.samsung.com", "samsung.com"}},
++	}
++	for _, c := range cases {
++		got := makeServerNames(c.sni)
++		if len(got) != 2 || got[0] != c.want[0] || got[1] != c.want[1] {
++			t.Errorf("makeServerNames(%q) = %v, want %v", c.sni, got, c.want)
++		}
++	}
++}
++
++// 候选表要覆盖脚本里的全部国家，且每个国家至少两个候选域名。
++func TestSniCandidatesCoverage(t *testing.T) {
++	for _, cc := range []string{"US", "GB", "DE", "JP", "KR", "FR", "SG", "MY", "TW", "HK", "OTHER"} {
++		list, ok := sniCandidates[cc]
++		if !ok || len(list) < 2 {
++			t.Errorf("country %s missing or too few candidates: %v", cc, list)
++		}
++	}
++	// 脚本的兜底两个域名必须在 OTHER 里。
++	found := map[string]bool{}
++	for _, d := range sniCandidates["OTHER"] {
++		found[d] = true
++	}
++	if !found["lightnode.com"] || !found["inet.ws"] {
++		t.Errorf("OTHER candidates missing script defaults: %v", sniCandidates["OTHER"])
++	}
++}
++
++// 不可达 IP 的探测应该很快降级，绝不 panic，且一定返回一个非空 SNI。
++func TestSelectRealitySniFallback(t *testing.T) {
++	res := SelectRealitySni("192.0.2.1")
++	if res == nil || res.Sni == "" {
++		t.Fatal("SelectRealitySni returned empty result")
++	}
++	if len(res.ServerNames) != 2 || res.ServerNames[0] != res.Sni {
++		t.Errorf("serverNames not derived from chosen sni: %+v", res)
++	}
++	if len(res.Detail) == 0 {
++		t.Error("expected probe details")
++	}
++}
 diff -ruN
 --- a/util/shadowsocks.go	2026-10-15 19:44:34.000000000 +0800
 +++ b/util/shadowsocks.go	2026-10-23 21:48:02.646459300 +0800

@@ -236,3 +236,60 @@ func TestVmessGrpcCarriesTheServiceName(t *testing.T) {
 		t.Errorf("path = %v, want MyService -- the grpc service name was dropped", obj["path"])
 	}
 }
+
+// VLESS + Reality links must follow reality.sh's query format:
+// encryption=none / spx=%2F / headerType=none, and the sid must be the
+// non-empty short id (never the empty placeholder that shares the array).
+func TestVlessRealityLinkFormat(t *testing.T) {
+	serverTls := map[string]interface{}{
+		"enabled":     true,
+		"server_name": "computerhistory.org",
+		"reality": map[string]interface{}{
+			"enabled":    true,
+			"private_key": "private",
+			"short_id":   []interface{}{"", "a1b2c3d4"},
+			"handshake":  map[string]interface{}{"server": "computerhistory.org", "server_port": 443},
+		},
+	}
+	clientTls := map[string]interface{}{
+		"enabled": true,
+		"reality": map[string]interface{}{"enabled": true, "public_key": "public"},
+		"utls":    map[string]interface{}{"enabled": true, "fingerprint": "firefox"},
+	}
+	serverRaw, _ := json.Marshal(serverTls)
+	clientRaw, _ := json.Marshal(clientTls)
+
+	inbound := inboundFor(t, "vless", map[string]interface{}{
+		"transport": map[string]interface{}{"type": "raw"},
+	})
+	inbound.TlsId = 1
+	inbound.Tls = &model.Tls{Server: serverRaw, Client: clientRaw}
+
+	links := LinkGenerator(clientConfigFor(t, "vless", map[string]interface{}{
+		"uuid": "11111111-1111-1111-1111-111111111111",
+		"flow": "xtls-rprx-vision",
+	}), inbound, "example.test", "user")
+	if len(links) == 0 {
+		t.Fatal("no link generated")
+	}
+	u, err := url.Parse(links[0])
+	if err != nil {
+		t.Fatalf("link is not a URL: %v", err)
+	}
+	q := u.Query()
+	for key, want := range map[string]string{
+		"security":    "reality",
+		"encryption":  "none",
+		"spx":         "/",
+		"headerType":  "none",
+		"sid":         "a1b2c3d4",
+		"pbk":         "public",
+		"fp":          "firefox",
+		"sni":         "computerhistory.org",
+		"flow":        "xtls-rprx-vision",
+	} {
+		if got := q.Get(key); got != want {
+			t.Errorf("query %s = %q, want %q (link: %s)", key, got, want, links[0])
+		}
+	}
+}

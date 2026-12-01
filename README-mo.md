@@ -321,6 +321,39 @@ SUI_AUTO=1 bash <(curl -Ls https://raw.githubusercontent.com/<你的仓库>/main
 - **不重启核心**：入站与用户的增删都是热加载（核心运行时 `AddInbound` / 加用户），
   N 个节点也不会触发 N 次重启。
 
+### 2.12 中转 VLESS+Reality 对齐 rainbowgag/Reality- 脚本规范
+
+中转「自动建站」里的 `VLESS + Reality` 入口，参数规范对齐
+[rainbowgag/Reality-](https://github.com/rainbowgag/Reality-/tree/master)
+的 Xray 一键脚本（协议互通，配置字段按 sing-box 落地）：
+
+- **SNI 自动选域名**：Reality 伪装域名框下方新增「自动选域名」按钮。点一下，后端
+  `api/realitySni` 查本机 IP 归属国，从脚本那张候选小众域名表（美/英/德/日/韩/法/
+  新/马/台/港 + 通用兜底）里并发测各自 **TCP 443 connect 延迟**（与脚本 `curl
+  -w '%{time_connect}'` 同口径），挑最低的填进伪装域名，并显示「国家 + 延迟」。
+  浏览器测不了任意域名的 TCP 延迟（跨域），所以放在后端；查不到归属国就退回
+  `lightnode.com / inet.ws`，绝不因为查不到国家就建不了站。
+- **shortId 对齐**：`short_id` 从原来一次生成 24 个改为 `['', <4字节hex>]`
+  （对应脚本 `shortIds=["", $(openssl rand -hex 4)]`）；链接生成固定挑**非空**
+  那个 sid，不再随机到空串——脚本链接里 sid 就是非空值。
+- **指纹随机化**：客户端 `utls.fingerprint` 从写死 `chrome` 改为 `chrome /
+  firefox / safari` 三选一随机，与脚本一致。
+- **流量嗅探**：对应脚本 `sniffing.destOverride: http/tls/quic`，让按域名分流的
+  路由规则对 Reality 入口同样生效。注意 sing-box **1.13+ 已移除入站的 `sniff`
+  字段**（真机验证：塞进入站会被核心拒绝、配置重载失败），唯一合法方式是加一条
+  **route 规则** `{inbound: [该入口 tag], action: 'sniff', sniffer: [http, tls, quic]}`，
+  且必须排在同批 route 规则之前（先嗅探出域名再按域名分流）。向导自动把这条规则
+  随入站一起写入，只作用于本次新建的 Reality 入口，不动已有规则。
+- **链接格式对齐**：VLESS+Reality 分享链接补上脚本约定的
+  `encryption=none&spx=%2F&headerType=none`，并修了一个既有问题——裸 TCP
+  （sing-box 叫 `raw`）的入站链接此前丢了 `flow=xtls-rprx-vision`，现在 `raw`
+  与 `tcp` 都认，Vision 流控正常写进链接。
+- **sing-box 不兼容项跳过**：脚本的 `serverNames=[SNI,www.SNI]` 是 Xray 专有字段，
+  sing-box 靠 `handshake.server` 单域名转发，没有对应项，未强行塞入配置。
+
+> 提示：脚本里开 BBR 是系统级操作（`sysctl` 改内核参数），面板不代做；如需 BBR
+> 请自行在 VPS 上执行 `reality.sh` 的 `enable_bbr` 等价步骤。
+
 ## 3. 相对原魔改版实现上的改进
 
 
@@ -403,23 +436,22 @@ zig 方案本身，而是那台机器上的安全策略** —— 换到别的 Wi
 
 ### 4.3 本次构建与验证记录
 
-本次（`1.6.5-mo6`）在 Windows 本机交叉编译，前端与后端一起重出：
+本次（`1.6.5-mo7`）在 Windows 本机交叉编译，前端与后端一起重出：
 
 | 项目 | 结果 |
 |---|---|
 | 工具链 | **Go 1.27.2**（上游 1.6.5 的 `go.mod` 要求，1.6.3 只要求 1.26.7，低版本直接拒绝编译）+ zig 0.14.1（`zig cc -target x86_64-linux-musl`），`CGO_ENABLED=1` |
 | 链接 | `-linkmode external -extldflags '-static -s'`，产出全静态 ELF |
-| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`npm run build`（含 `vue-tsc --noEmit` 类型检查）**零错误**，933 个模块，产物 `85a715129ea5aaa9.js`（2 165 054 B）+ `2d79dc11962e975b.css`（772 141 B）已嵌入 `web/html` |
-| 单测 | `npm run test` **131 passed**（5 个文件）；`eslint` 0 error（仅 `any` 警告，与存量代码一致） |
-| amd64 | `s-ui-linux-amd64.tar.gz` **35 288 400 B**（内含 `sui` **99 980 200 B**），sha256 `81ab32d2…c58b1721b`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo6` |
-| 真机 | 本版已在测试 VPS（Ubuntu，面板 1.6.5-mo5 在跑）**完成端到端安装验证**：覆盖升级后打开「一键节点」页，hy2 / trojan / anytls 三种协议各建一批节点（随机端口 + 自签证书 + 多用户），`tcpdump`/`ss` 确认 TCP 端口 LISTEN、hy2 UDP UNCONN，`openssl s_client` 对 trojan / anytls 端口握手成功，三条协议的节点链接在客户端（v2rayN）实测均能连通；测试产生的入站 / 用户 / TLS 证书全部删除，数据库还原到测试前状态 |
+| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `55b4664b84af8d14.js`（2 167 250 B）+ `a5c8f605a27894dc.css`（772 141 B）已嵌入 `web/html` |
+| 单测 | 前端 `vitest` **131 passed**（5 个文件）；后端 `go test ./util/` 全过（含新增的 SNI 选择、VLESS Reality 链接格式用例） |
+| amd64 | `s-ui-linux-amd64.tar.gz` **35 295 554 B**（内含 `sui` **99 994 792 B**），sha256 `54b4af0b…b199f7`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo7` |
+| 真机 | 本版在测试 VPS（Debian 12）**完成端到端安装验证**：① `api/realitySni` 识别德国 IP（DE），5 个候选小众域名全测通，选中 6 ms 的 `www.technik-museum.de`，返回 `serverNames=[SNI, www.SNI]`；② 现场生成 Reality TLS（4 字节 shortId `a1b2c3d4` + 随机指纹 `firefox`）→ 建 VLESS 入站 + 用户（flow=xtls-rprx-vision）→ 拉链接，`encryption=none&spx=%2F&headerType=none&security=reality&sid=…&fp=…&sni=…&flow=…` 全部对齐 reality.sh；③ 确认 sniff 规则写入运行时 sing-box 配置。测试产生的入站 / 用户 / TLS / 路由规则全部删除，数据库无残留，二进制还原到测试前版本 |
 
-相对 `1.6.5-mo5`，前端 bundle 大了 2 226 B（2 162 828 → 2 165 054 B，CSS 不变），
-二进制同步大了 2 240 B（99 977 960 → 99 980 200 B），差值全部来自「一键节点」页
-从单一 hysteria2 扩展为三协议（trojan / anytls 的入站工厂、凭据写法与链接生成）、
-文案与文档，后端仅在链接生成与入站工厂的白名单处小幅增改。
+相对 `1.6.5-mo6`，前端 bundle 大了 2 196 B（2 165 054 → 2 167 250 B，CSS 不变），
+二进制大了 14 592 B（99 980 200 → 99 994 792 B），差值来自「自动选域名」按钮、
+Reality 参数对齐（4 字节 shortId / 随机指纹 / sniff 规则）及新增的后端 SNI 接口与链接参数。
 
-比 1.6.3 基线小了约 2.5 MB（`sui` 102 457 288 → 99 948 328 B），来自上游 1.6.5 自身的变化。
+比 1.6.3 基线小了约 2.4 MB（`sui` 102 457 288 → 99 994 792 B），来自上游 1.6.5 自身的变化。
 
 早前的 `mo1` / `mo2` 在 Debian 12 / 1 核 / 973 MB 内存 VPS 上用 musl-gcc 构建并做过更完整的功能验证，
 其中后续版本仍然复用的结论：
@@ -568,8 +600,11 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `service/user.go` | `GetOrCreateToken` |
 | `cmd/token.go` / `cmd/cmd.go` | `s-ui token` 子命令 |
 | `util/shadowsocks.go` | SS-2022 32 字节密钥方法 |
+| `util/realitySni.go` | 新增：Reality SNI 自动选择——按 IP 归属国取候选域名表，并发测 TCP 443 延迟，挑最低的；`api/realitySni` 的实现 |
+| `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
+| `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选） |
 | `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-| `config/version` | `1.6.5-mo6` |
+| `config/version` | `1.6.5-mo7` |
 
 前端：
 
@@ -580,7 +615,7 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `src/layouts/modals/ExportLinks.vue` | 新增：导出订阅 URL / 分享链接弹窗 |
 | `src/layouts/modals/RelayUsers.vue` | 新增：中转用户管理（列表 / 增删改 / 启用 / 二维码） |
 | `src/layouts/modals/RelayLinks.vue` | 新增：中转节点链接弹窗（按用户列出 hy2 等链接 / 复制 / 二维码 / Base64） |
-| `src/layouts/modals/RelayWizard.vue` | 新增：添加中转向导。两种模式：接入已有入站 / 批量自动建站（每行链接生成入站+用户+出站+规则）；自动建站支持 `vless+reality`、`hysteria2+住宅IP`、`anytls+住宅IP` 三种入口协议（socks5 列表与地址/SNI/证书字段 hy2 与 anytls 共用，混淆仅 hy2） |
+| `src/layouts/modals/RelayWizard.vue` | 新增：添加中转向导。两种模式：接入已有入站 / 批量自动建站（每行链接生成入站+用户+出站+规则）；自动建站支持 `vless+reality`、`hysteria2+住宅IP`、`anytls+住宅IP` 三种入口协议（socks5 列表与地址/SNI/证书字段 hy2 与 anytls 共用，混淆仅 hy2）。VLESS+Reality 新增「自动选域名」按钮（`api/realitySni`）；Reality 参数对齐 rainbowgag/Reality- 脚本（4字节 shortId / 随机指纹 / sniffing） |
 | `src/layouts/modals/Server.vue` | 新增：服务器增改弹窗 |
 | `src/locales/{en,zhcn,zhtw}.ts` | 新增文案（三份的覆盖范围见 §8） |
 | `src/plugins/api.ts` | 每个请求注入 `X-Remote-Server` |

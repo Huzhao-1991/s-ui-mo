@@ -506,3 +506,14 @@ func (a *ApiService) GetCertPing(c *gin.Context) {
 	tlsPing, err := util.GetTlsPing(domain, port)
 	jsonObj(c, tlsPing, err)
 }
+
+// GetRealitySni 按 VPS IP 归属国，从候选小众域名里测 TCP 443 延迟，挑最低的。
+// 把 rainbowgag/Reality- 脚本的「默认 SNI 自动选择」搬到了服务端：
+// 浏览器测不了任意域名的 TCP 延迟（跨域），只能放在 SUI 后端跑。
+func (a *ApiService) GetRealitySni(c *gin.Context) {
+	ip := c.Query("ip")
+	if ip == "" {
+		ip = getRemoteIp(c)
+	}
+	jsonObj(c, util.SelectRealitySni(ip), nil)
+}

@@ -242,6 +242,20 @@
                     persistent-hint
                     v-model="form.dest"
                   />
+                  <!-- 自动选域名：按本机 IP 归属国测候选域名的 TCP 443 延迟 -->
+                  <div class="d-flex align-center flex-wrap" style="gap: 8px; margin-top: 6px;">
+                    <v-btn
+                      size="x-small"
+                      variant="tonal"
+                      color="primary"
+                      :loading="sniSearching"
+                      @click="autoPickSni"
+                    >{{ $t('relay.destAuto') }}</v-btn>
+                    <span v-if="sniPicked" style="font-size: 0.75rem; color: #4caf50;">
+                      {{ $t('relay.destAutoDone', { sni: sniPicked.sni, country: sniPicked.country, ms: sniPicked.latencyMs }) }}
+                    </span>
+                  </div>
+                  <p style="font-size: 0.72rem; opacity: 0.7; margin-top: 4px;">{{ $t('relay.destAutoHint') }}</p>
                 </v-col>
                 <v-col cols="12" sm="5">
                   <!-- 复用一份已有的 reality 配置，或让向导现场生成一对密钥 -->
@@ -307,6 +321,9 @@ const DEFAULT_DEST_PORT = 443
 // hy2 的 QUIC 只跑 h3，TLS 两侧都显式写上，省得依赖 sing-box 的默认值。
 const HY2_ALPN = ['h3']
 
+// Reality 客户端指纹：与 rainbowgag/Reality- 脚本一致，三选一随机。
+const REALITY_FINGERPRINTS = ['chrome', 'firefox', 'safari']
+
 // safeName / remarkOf / currentHost / normalizeHost 见 @/plugins/naming，
 // 「一键 Hy2」页面也要用同一套命名规则。
 
@@ -334,6 +351,9 @@ export default {
         obfs: false, // hy2 的 salamander 混淆
       },
       result: <any>null,
+      // 自动选域名：后端 api/realitySni 的结果与加载态
+      sniSearching: false,
+      sniPicked: <any>null,
     }
   },
   watch: {
@@ -455,6 +475,8 @@ export default {
       this.mode = 'attach'
       this.result = null
       this.loading = false
+      this.sniSearching = false
+      this.sniPicked = null
     },
     closeModal() {
       this.$emit('close')
@@ -574,6 +596,44 @@ export default {
         return 0
       }
     },
+    // 生成 n 字节的 hex 字符串（与 openssl rand -hex n 等价）。
+    randomHex(n: number): string {
+      const buf = new Uint8Array(n)
+      window.crypto.getRandomValues(buf)
+      return Array.from(buf).map((b: number) => ('0' + b.toString(16)).slice(-2)).join('')
+    },
+    // -----------------------------------------------------------------
+    // 自动挑 Reality 伪装域名。调用后端 api/realitySni：按服务器 IP 归属国
+    // 取候选小众域名，测各自 TCP 443 的 connect 延迟，挑最低的。
+    // 浏览器测不了任意域名的 TCP 延迟（跨域），必须走后端。
+    // -----------------------------------------------------------------
+    async autoPickSni() {
+      if (this.sniSearching) return
+      this.sniSearching = true
+      this.sniPicked = null
+      try {
+        // 传用户填的节点地址；留空则后端用访问来源 IP。
+        const addr = normalizeHost(this.form.address)
+        const res = await HttpUtils.get<any>('api/realitySni', addr ? { ip: addr } : {})
+        if (res.success && res.obj?.sni) {
+          this.form.dest = res.obj.sni
+          this.sniPicked = {
+            sni: res.obj.sni,
+            country: res.obj.country || '?',
+            latencyMs: res.obj.latencyMs ?? 0,
+            detail: res.obj.detail || [],
+          }
+          push.success({ message: i18n.global.t('relay.destAutoDone', {
+            sni: res.obj.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
+        } else {
+          push.error({ message: i18n.global.t('relay.destAutoFail') })
+        }
+      } catch (e) {
+        push.error({ message: i18n.global.t('relay.destAutoFail') })
+      } finally {
+        this.sniSearching = false
+      }
+    },
     // -----------------------------------------------------------------
     // reality 配置。选了已有的就复用；没选（0）就现场生成一对密钥存一份。
     // 返回 tls id，0 表示失败。
@@ -601,6 +661,13 @@ export default {
       const name = safeName(this.form.name) || 'relay'
       const tlsName = name + '-reality-' + RandomUtil.randomLowerAndNum(4)
       const dest = (this.form.dest || '').trim()
+      // 对齐 rainbowgag/Reality- 脚本的参数规范：
+      //   shortIds = ["", 4字节hex]（脚本用 openssl rand -hex 4）
+      //   fingerprint = chrome / firefox / safari 随机（脚本三选一）
+      // sing-box 服务端 reality 没有 serverNames 字段（那是 Xray 的），
+      // 靠 handshake.server 单域名转发，server_name 作为客户端 SNI。
+      const shortId = this.randomHex(4)
+      const fingerprint = REALITY_FINGERPRINTS[RandomUtil.randomInt(REALITY_FINGERPRINTS.length)]
       const tls = {
         id: 0,
         name: tlsName,
@@ -612,12 +679,12 @@ export default {
             enabled: true,
             handshake: { server: dest, server_port: DEFAULT_DEST_PORT },
             private_key: priv,
-            short_id: RandomUtil.randomShortId(),
+            short_id: ['', shortId],
           },
         },
         client: {
           reality: { enabled: true, public_key: pub },
-          utls: <any>{ enabled: true, fingerprint: 'chrome' },
+          utls: <any>{ enabled: true, fingerprint },
         },
       }
       if (!await Data().save('tls', 'new', tls)) return 0
@@ -824,6 +891,10 @@ export default {
         // 链接里用的主机名：填了就写进入站的 addrs，留空则后端用请求的 Host
         const addr = socks ? normalizeHost(this.form.address) : ''
         const rules: any[] = []
+        // VLESS+Reality 的流量嗅探：sing-box 1.13+ 移除了入站的 sniff 字段，
+        // 必须用 route 的 sniff action。对齐 reality.sh 的 sniffing
+        // destOverride http/tls/quic，sniffer 显式写这三个。
+        const sniffRules: any[] = []
         const failed: string[] = []
         const createdTags: string[] = []
         const takenNames = new Set<string>((Data().clients || []).map((c: any) => c.name))
@@ -911,6 +982,11 @@ export default {
           }
 
           // 3d) 路由规则：入站 + 用户 + 出站三项在这里合到一起。
+          //     VLESS+Reality 额外加一条 sniff action（先嗅探出域名，后面的
+          //     route 规则才能按域名分流；sniff 规则必须排在 route 前面）。
+          if (!hy2 && !socks) {
+            sniffRules.push({ inbound: [inTag], action: 'sniff', sniffer: ['http', 'tls', 'quic'] })
+          }
           names.forEach((name: string) => {
             rules.push({ inbound: [inTag], auth_user: [name], action: 'route', outbound: outTag })
           })
@@ -928,7 +1004,9 @@ export default {
         const config = JSON.parse(JSON.stringify(Data().config || {}))
         if (!config.route) config.route = {}
         if (!Array.isArray(config.route.rules)) config.route.rules = []
-        config.route.rules.push(...rules)
+        // 本次的规则整体追加在已有规则后面（不动用户原有配置）；其中 sniff
+        // 排在本次 route 规则前面：先嗅探再路由，否则按域名分流拿不到域名。
+        config.route.rules.push(...sniffRules, ...rules)
         if (!await Data().save('config', 'set', config)) {
           push.error({ message: i18n.global.t('relay.bulkRulesFail', { n: done }) })
           return

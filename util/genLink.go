@@ -142,7 +142,21 @@ func prepareTls(t *model.Tls) map[string]interface{} {
 			}
 			clientReality["enabled"] = reality["enabled"]
 			if shortIDs, hasSIds := reality["short_id"].([]interface{}); hasSIds && len(shortIDs) > 0 {
-				clientReality["short_id"] = shortIDs[common.RandomInt(len(shortIDs))]
+				// reality.sh 的 shortIds 是 ["", <8位hex>]，链接里固定用非空那个。
+				// 若沿用「随机挑一个」会有一半链接带空 sid，客户端协商时可能
+				// 落到空串那一档，与脚本行为不一致。优先挑第一个非空的；
+				// 全是空串才退回随机（兼容只配了空 short_id 的老配置）。
+				pick := -1
+				for idx, sid := range shortIDs {
+					if s, ok := sid.(string); ok && s != "" {
+						pick = idx
+						break
+					}
+				}
+				if pick < 0 {
+					pick = common.RandomInt(len(shortIDs))
+				}
+				clientReality["short_id"] = shortIDs[pick]
 			}
 			oTls["reality"] = clientReality
 		}
@@ -479,8 +493,12 @@ func vlessLink(
 
 	uuid, _ := userConfig["uuid"].(string)
 	baseParams := getTransportParams(inbound["transport"])
+	// flow=xtls-rprx-vision 只在 TCP 上有意义。sing-box 把裸 TCP 叫 "raw"
+	// （老配置也可能写 "tcp"），两种都要认——否则 VLESS+Reality 链接会
+	// 丢掉 flow，客户端按 Vision 协商时握手失败。reality.sh 生成的链接
+	// 是 type=tcp&flow=xtls-rprx-vision，这里要与之一致。
 	isTcp := false
-	if len(baseParams) == 1 && baseParams[0].Value == "tcp" {
+	if len(baseParams) == 1 && (baseParams[0].Value == "tcp" || baseParams[0].Value == "raw") {
 		isTcp = true
 	}
 	var links []string
@@ -489,6 +507,16 @@ func vlessLink(
 		params := make([]LinkParam, len(baseParams))
 		copy(params, baseParams)
 		if tls, ok := addr["tls"].(map[string]interface{}); ok && boolOr(tls["enabled"]) {
+			// reality.sh 生成的 VLESS 链接固定带 encryption=none / spx=%2F /
+			// headerType=none。这三个是 Xray VLESS 分享链接的约定参数，主流
+			// 客户端（v2rayN 等）按它解析；sing-box 客户端会忽略不认识的项，
+			// 加上只为与脚本产出的链接格式一致，不影响握手。
+			if reality, ok := tls["reality"].(map[string]interface{}); ok && boolOr(reality["enabled"]) {
+				params = append(params,
+					LinkParam{"encryption", "none"},
+					LinkParam{"spx", "/"},
+					LinkParam{"headerType", "none"})
+			}
 			getTlsParams(&params, tls, "vless")
 			if flow, ok := userConfig["flow"].(string); ok && isTcp {
 				params = append(params, LinkParam{"flow", flow})
