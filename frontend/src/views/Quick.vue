@@ -28,6 +28,8 @@
       - api/keypairs?k=tls&o=<SNI>   现场签自签证书（hy2/trojan/anytls）
       - api/keypairs?k=reality       现场生成 Reality 密钥对（vless）
       - api/realitySni?ip=<addr>     自动按 IP 归属国挑延迟最低的域名（四协议通用的手动按钮）
+      - api/dnsCheck?domain=<域名>   服务器侧 DNS 解析自检（选完伪装域名后兜底验证，
+                                     DNS 坏了当场报警，免得客户端超时才暴露）
       - api/save object=tls          保存证书 / Reality 配置
       - api/save object=inbounds     建入站
       - api/save object=clients      addbulk 一次建完一个入站上的全部用户
@@ -146,6 +148,15 @@
                   {{ $t('quick.sniAutoDone', { sni: sniPicked.sni, country: sniPicked.country, ms: sniPicked.latencyMs }) }}
                 </span>
               </div>
+              <!-- 服务器解析不了伪装域名：Reality 握手必失败，客户端表现为超时。
+                   当场给出修复指引，别让用户对着「URL 测试超时」排查半天 -->
+              <v-alert
+                v-if="dnsBroken"
+                type="error"
+                variant="tonal"
+                density="compact"
+                style="margin-top: 8px; font-size: 0.8rem;"
+              >{{ $t('quick.dnsBrokenHint') }}</v-alert>
             </v-col>
             <v-col cols="12">
               <v-select
@@ -293,6 +304,10 @@ export default {
       // 自动选域名（四协议通用）：加载态与结果展示
       sniSearching: false,
       sniPicked: <any>null,
+      // 服务器 DNS 自检失败标记：true 时在 SNI 框下显示修复指引。
+      // 服务器解析不了伪装域名 = Reality 握手必失败（failed to dial dest），
+      // 客户端表现就是 URL 测试超时，提前报警省得用户对着超时排查半天。
+      dnsBroken: false,
       links: {
         visible: false,
         tags: <string[]>[],
@@ -418,6 +433,9 @@ export default {
     // 浏览器测不了任意域名的 TCP 延迟（跨域），必须走后端 api/realitySni。
     // manual=false 表示建站时自动调用（不弹失败提示，返回是否成功）；
     // manual=true 是用户点「自动选域名」按钮（成功/失败都弹提示）。
+    // 后端所有候选都探测失败时返回 allFailed=true 并附带 DNS 诊断 —— 这种
+    // 情况 sni 只是兜底值，DNS 坏的话拿去当 Reality 伪装域名握手必失败，
+    // 必须当失败处理并给出修复指引，不能当成功填进表单。
     async autoPickSni(manual = true): Promise<boolean> {
       if (this.sniSearching) return false
       this.sniSearching = true
@@ -425,19 +443,27 @@ export default {
       try {
         const addr = normalizeHost(this.form.address)
         const res = await HttpUtils.get<any>('api/realitySni', addr ? { ip: addr } : {})
-        if (res.success && res.obj?.sni) {
+        if (res.success && res.obj?.sni && !res.obj.allFailed) {
           this.form.sni = res.obj.sni
           this.sniPicked = {
             sni: res.obj.sni,
             country: res.obj.country || '?',
             latencyMs: res.obj.latencyMs ?? 0,
           }
+          this.dnsBroken = false
           if (manual) {
             push.success({ message: i18n.global.t('quick.sniAutoDone', {
               sni: res.obj.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
           }
           return true
         }
+        // allFailed：后端已附带 DNS 诊断，区分「服务器解析不了域名」和「单纯 443 不通」
+        if (res.success && res.obj?.allFailed && res.obj.dnsOk === false) {
+          this.dnsBroken = true
+          if (manual) push.error({ message: i18n.global.t('quick.sniDnsFail') })
+          return false
+        }
+        this.dnsBroken = false
         if (manual) push.error({ message: i18n.global.t('quick.sniAutoFail') })
         return false
       } catch (e) {
@@ -445,6 +471,20 @@ export default {
         return false
       } finally {
         this.sniSearching = false
+      }
+    },
+    // 服务器侧 DNS 兜底验证：伪装域名必须能被服务器自己解析（Reality 握手
+    // 要 dial dest），解析不了当场报警。失败只警告不拦建站 —— 用户可以先
+    // 把节点建出来，修好 DNS（如 systemctl enable --now systemd-resolved）后即用。
+    async verifyServerDns(domain: string): Promise<boolean> {
+      try {
+        const res = await HttpUtils.get<any>('api/dnsCheck', { domain })
+        const ok = !!(res.success && res.obj?.ok)
+        this.dnsBroken = !ok
+        return ok
+      } catch (e) {
+        // 接口异常不能误报成 DNS 坏了（老版本面板没有这个接口）
+        return true
       }
     },
     // Reality 密钥对：选了已有配置就复用；否则现场生成一对。
@@ -482,6 +522,10 @@ export default {
           this.form.sni = dest
         }
       }
+      // 兜底验证：伪装域名必须能被服务器自己解析（握手要 dial dest）。
+      // 服务器 DNS 坏（如 systemd-resolved 没起）时面板一切正常、客户端却
+      // 必然超时 —— 这里当场报警给出修复指引，失败只警告不拦建站。
+      await this.verifyServerDns(dest)
       const shortId = this.randomHex(4)
       const fingerprint = REALITY_FINGERPRINTS[RandomUtil.randomInt(REALITY_FINGERPRINTS.length)]
       const tlsName = prefix + '-reality-' + RandomUtil.randomLowerAndNum(4)

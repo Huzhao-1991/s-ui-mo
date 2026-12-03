@@ -25,11 +25,21 @@ import (
 
 // RealitySniResult 是 api/realitySni 返回给前端的对象。
 type RealitySniResult struct {
-	Sni         string   `json:"sni"`
+	Sni       string   `json:"sni"`
 	ServerNames []string `json:"serverNames"`
-	Country     string   `json:"country"`
-	LatencyMs   int64    `json:"latencyMs"`
-	Detail      []SniProbe `json:"detail"`
+	Country   string   `json:"country"`
+	LatencyMs int64    `json:"latencyMs"`
+	Detail    []SniProbe `json:"detail"`
+	// AllFailed=true 表示所有候选域名的 TCP 443 探测都失败了 —— 此时 sni
+	// 只是候选表第一项的兜底值，直接拿去当 Reality 伪装域名握手必失败。
+	// 前端必须把它当失败处理，而不是当成功结果填进表单。
+	AllFailed bool `json:"allFailed"`
+	// DnsOk / DnsError 是 AllFailed 时的附带诊断：服务器自己能否解析候选域名。
+	// DnsOk=false 几乎总是 systemd-resolved 没起、resolv.conf 指向无人监听的
+	// 127.0.0.53 这类系统 DNS 故障（38.84.202.97 实测踩过），前端据此给出
+	// 修复指引，而不是让用户对着「客户端超时」一头雾水。
+	DnsOk    bool   `json:"dnsOk"`
+	DnsError string `json:"dnsError,omitempty"`
 }
 
 // SniProbe 记录单个候选域名的探测结果，前端可展开看为什么选了它。
@@ -181,11 +191,32 @@ func SelectRealitySni(ip string) *RealitySniResult {
 	for _, r := range results {
 		detail = append(detail, SniProbe{Domain: r.domain, LatencyMs: r.ms, Ok: r.ok})
 	}
-	return &RealitySniResult{
+
+	result := &RealitySniResult{
 		Sni:         best.domain,
 		ServerNames: makeServerNames(best.domain),
 		Country:     country,
 		LatencyMs:   best.ms,
 		Detail:      detail,
 	}
+	// 探测成功本身就意味着 DNS 解析 + TCP 连接都通了，DnsOk 报 true。
+	if best.ok {
+		result.DnsOk = true
+	}
+
+	// 所有候选都探测失败时，sni 没有意义，还得告诉前端为什么失败。
+	// 单独做一次 DNS 解析诊断区分两种情况：
+	//   DNS 也解析不了 -> 服务器系统 DNS 坏了（sing-box Reality 握手同样会
+	//     failed to dial dest，客户端表现就是超时），DnsOk=false；
+	//   DNS 正常但 TCP 443 不通 -> 出口被封/防火墙问题，DnsOk=true。
+	if !best.ok {
+		result.AllFailed = true
+		if _, err := CheckServerDns(best.domain); err != nil {
+			result.DnsOk = false
+			result.DnsError = err.Error()
+		} else {
+			result.DnsOk = true
+		}
+	}
+	return result
 }

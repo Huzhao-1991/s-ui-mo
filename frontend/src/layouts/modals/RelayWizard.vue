@@ -255,6 +255,14 @@
                       {{ $t('relay.destAutoDone', { sni: sniPicked.sni, country: sniPicked.country, ms: sniPicked.latencyMs }) }}
                     </span>
                   </div>
+                  <!-- 服务器解析不了伪装域名：Reality 握手必失败，客户端表现为超时 -->
+                  <v-alert
+                    v-if="dnsBroken"
+                    type="error"
+                    variant="tonal"
+                    density="compact"
+                    style="margin-top: 8px; font-size: 0.8rem;"
+                  >{{ $t('relay.dnsBrokenHint') }}</v-alert>
                   <p style="font-size: 0.72rem; opacity: 0.7; margin-top: 4px;">{{ $t('relay.destAutoHint') }}</p>
                 </v-col>
                 <v-col cols="12" sm="5">
@@ -354,6 +362,9 @@ export default {
       // 自动选域名：后端 api/realitySni 的结果与加载态
       sniSearching: false,
       sniPicked: <any>null,
+      // 服务器 DNS 自检失败标记：true 时在伪装域名下显示修复指引。
+      // 服务器解析不了伪装域名 = Reality 握手必失败（failed to dial dest）。
+      dnsBroken: false,
     }
   },
   watch: {
@@ -615,7 +626,9 @@ export default {
         // 传用户填的节点地址；留空则后端用访问来源 IP。
         const addr = normalizeHost(this.form.address)
         const res = await HttpUtils.get<any>('api/realitySni', addr ? { ip: addr } : {})
-        if (res.success && res.obj?.sni) {
+        // allFailed=true 时 sni 只是候选表第一项的兜底值，DNS 坏的话握手必失败，
+        // 必须当失败处理，不能当成功填进表单。
+        if (res.success && res.obj?.sni && !res.obj.allFailed) {
           this.form.dest = res.obj.sni
           this.sniPicked = {
             sni: res.obj.sni,
@@ -623,15 +636,35 @@ export default {
             latencyMs: res.obj.latencyMs ?? 0,
             detail: res.obj.detail || [],
           }
+          this.dnsBroken = false
           push.success({ message: i18n.global.t('relay.destAutoDone', {
             sni: res.obj.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
+        } else if (res.success && res.obj?.allFailed && res.obj.dnsOk === false) {
+          // 所有候选都探测失败且服务器自己也解析不了域名：系统 DNS 坏了
+          this.dnsBroken = true
+          push.error({ message: i18n.global.t('relay.destDnsFail') })
         } else {
+          this.dnsBroken = false
           push.error({ message: i18n.global.t('relay.destAutoFail') })
         }
       } catch (e) {
         push.error({ message: i18n.global.t('relay.destAutoFail') })
       } finally {
         this.sniSearching = false
+      }
+    },
+    // 服务器侧 DNS 兜底验证：伪装域名必须能被服务器自己解析（Reality 握手
+    // 要 dial dest），解析不了当场报警。失败只警告不拦建站 —— 修好 DNS 后
+    // 立即生效，无需重启面板。
+    async verifyServerDns(domain: string): Promise<boolean> {
+      try {
+        const res = await HttpUtils.get<any>('api/dnsCheck', { domain })
+        const ok = !!(res.success && res.obj?.ok)
+        this.dnsBroken = !ok
+        return ok
+      } catch (e) {
+        // 接口异常不能误报成 DNS 坏了
+        return true
       }
     },
     // -----------------------------------------------------------------
@@ -661,6 +694,10 @@ export default {
       const name = safeName(this.form.name) || 'relay'
       const tlsName = name + '-reality-' + RandomUtil.randomLowerAndNum(4)
       const dest = (this.form.dest || '').trim()
+      // 兜底验证：伪装域名必须能被服务器自己解析（握手要 dial dest）。
+      // 服务器 DNS 坏（如 systemd-resolved 没起）时面板一切正常、客户端却
+      // 必然超时 —— 这里当场报警给出修复指引，失败只警告不拦建站。
+      await this.verifyServerDns(dest)
       // 对齐 rainbowgag/Reality- 脚本的参数规范：
       //   shortIds = ["", 4字节hex]（脚本用 openssl rand -hex 4）
       //   fingerprint = chrome / firefox / safari 随机（脚本三选一）

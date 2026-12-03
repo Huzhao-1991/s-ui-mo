@@ -319,6 +319,17 @@ SUI_AUTO=1 bash <(curl -Ls https://raw.githubusercontent.com/<你的仓库>/main
   不再只给 VLESS+Reality 显示，Hysteria2 / Trojan / AnyTLS 同样有——点一下即按本机 IP
   归属国从冷门域名表测 TCP 443 延迟挑最低的填入。对 hy2/trojan/anytls 该域名作自签证书
   CN/SAN + 客户端 SNI；对 vless 仍作 Reality 握手伪装域名（且建站时仍自动触发一次）。
+- **服务器 DNS 自检（mo11）**：Reality 握手时服务端要解析伪装域名（`dial dest`），有些
+  VPS 镜像 `systemd-resolved` 被禁用但 `/etc/resolv.conf` 仍指向 127.0.0.53——面板一切
+  正常、客户端必然超时（38.84.202.97 实测踩过）。本版三层防护：① 新增后端
+  `api/dnsCheck?domain=` 接口，服务器侧带超时做域名解析自检；② `api/realitySni` 所有
+  候选 TCP 443 探测都失败时**不再假成功**，返回 `allFailed` + `dnsOk`/`dnsError`（区分
+  「服务器 DNS 坏」与「出口 443 不通」），前端遇 DNS 坏不再把兜底域名当成功填进表单；
+  ③ 一键节点与中转向导**建站前对最终伪装域名做服务器侧解析兜底验证**，解析不了当场在
+  表单下弹红色警示条并给出修复指引（`systemctl enable --now systemd-resolved` 或写公共
+  DNS 到 resolv.conf），失败只警告不拦建站，修好 DNS 后无需重启面板立即生效。真机验证：
+  把 resolv.conf 改成 127.0.0.53 完整复刻故障场景，`dnsCheck` 返回 ok=false 带根因、
+  `realitySni` 返回 allFailed=true/dnsOk=false，告警链路正确触发；恢复后一切正常。
 - **alpn 差异**：只给 hysteria2 两侧写死 `alpn=h3`（QUIC 只跑 h3）；
   trojan / anytls / vless 留空不写死，免得跟客户端对不上。
 - **用户凭据**：hy2 / trojan / anytls 按密码认证，`config.<协议>` 写 `{name, password}`；
@@ -620,11 +631,12 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `service/user.go` | `GetOrCreateToken` |
 | `cmd/token.go` / `cmd/cmd.go` | `s-ui token` 子命令 |
 | `util/shadowsocks.go` | SS-2022 32 字节密钥方法 |
-| `util/realitySni.go` | 新增：Reality SNI 自动选择——按 IP 归属国取候选域名表，并发测 TCP 443 延迟，挑最低的；`api/realitySni` 的实现 |
+| `util/realitySni.go` | 新增：Reality SNI 自动选择——按 IP 归属国取候选域名表，并发测 TCP 443 延迟，挑最低的；`api/realitySni` 的实现。mo11：全部候选探测失败时不再假成功，返回 `allFailed` + `dnsOk`/`dnsError` DNS 诊断 |
+| `util/dnsCheck.go` | 新增（mo11）：`CheckServerDns` 服务器侧带超时域名解析自检；`api/dnsCheck?domain=` 的实现 |
 | `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
-| `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选） |
+| `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选）；mo11 注册 `api/dnsCheck`（GET，参数 domain） |
 | `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-| `config/version` | `1.6.5-mo10` |
+| `config/version` | `1.6.5-mo11` |
 
 前端：
 
@@ -635,7 +647,7 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `src/layouts/modals/ExportLinks.vue` | 新增：导出订阅 URL / 分享链接弹窗 |
 | `src/layouts/modals/RelayUsers.vue` | 新增：中转用户管理（列表 / 增删改 / 启用 / 二维码） |
 | `src/layouts/modals/RelayLinks.vue` | 新增：中转节点链接弹窗（按用户列出 hy2 等链接 / 复制 / 二维码 / Base64） |
-| `src/layouts/modals/RelayWizard.vue` | 新增：添加中转向导。两种模式：接入已有入站 / 批量自动建站（每行链接生成入站+用户+出站+规则）；自动建站支持 `vless+reality`、`hysteria2+住宅IP`、`anytls+住宅IP` 三种入口协议（socks5 列表与地址/SNI/证书字段 hy2 与 anytls 共用，混淆仅 hy2）。VLESS+Reality 新增「自动选域名」按钮（`api/realitySni`）；Reality 参数对齐 rainbowgag/Reality- 脚本（4字节 shortId / 随机指纹 / sniffing） |
+| `src/layouts/modals/RelayWizard.vue` | 新增：添加中转向导。两种模式：接入已有入站 / 批量自动建站（每行链接生成入站+用户+出站+规则）；自动建站支持 `vless+reality`、`hysteria2+住宅IP`、`anytls+住宅IP` 三种入口协议（socks5 列表与地址/SNI/证书字段 hy2 与 anytls 共用，混淆仅 hy2）。VLESS+Reality 新增「自动选域名」按钮（`api/realitySni`）；Reality 参数对齐 rainbowgag/Reality- 脚本（4字节 shortId / 随机指纹 / sniffing）。mo11：allFailed/DNS 坏识别 + `verifyServerDns` 建站前兜底验证 + DNS 坏红色警示条 |
 | `src/layouts/modals/Server.vue` | 新增：服务器增改弹窗 |
 | `src/locales/{en,zhcn,zhtw}.ts` | 新增文案（三份的覆盖范围见 §8） |
 | `src/plugins/api.ts` | 每个请求注入 `X-Remote-Server` |
@@ -644,7 +656,7 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `src/store/modules/data.ts` | servers / currentServer / loadServers / switchServer |
 | `src/types/servers.ts` | 新增：Server 类型 |
 | `src/views/Relay.vue` | 新增：中转管理页（每张卡片带测速 / 用户管理 / 节点链接） |
-| `src/views/Quick.vue` | 新增：一键节点页（hysteria2 / trojan / anytls / vless+reality 四选一，批量建本机入站 + 用户，摊链接；右侧列当前协议已有节点）。VLESS+Reality 复用 api/keypairs?k=reality 现场签密钥对、api/realitySni 自动选域名，参数对齐 rainbowgag/Reality-（4字节 shortId / 随机指纹 / sniff route 规则），凭据用 createClient 默认 uuid+flow |
+| `src/views/Quick.vue` | 新增：一键节点页（hysteria2 / trojan / anytls / vless+reality 四选一，批量建本机入站 + 用户，摊链接；右侧列当前协议已有节点）。VLESS+Reality 复用 api/keypairs?k=reality 现场签密钥对、api/realitySni 自动选域名，参数对齐 rainbowgag/Reality-（4字节 shortId / 随机指纹 / sniff route 规则），凭据用 createClient 默认 uuid+flow。mo9：SNI 空/IP 自动选域名、兜底不再退回面板 IP；mo10：自动选域名按钮四协议通用；mo11：allFailed/DNS 坏识别 + `verifyServerDns` 建站前兜底验证 + DNS 坏红色警示条 |
 | `src/plugins/naming.ts` | 新增：safeName / currentHost / normalizeHost / remarkOf（中转向导与一键节点共用） |
 | `src/views/Servers.vue` | 新增：服务器列表页 |
 | `src/views/Settings.vue` | 版本检查 + 一键升级按钮 |

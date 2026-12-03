@@ -120,6 +120,8 @@ func (a *APIHandler) getHandler(c *gin.Context) {
 		a.ApiService.GetCheckOutbound(c)
 	case "realitySni":
 		a.ApiService.GetRealitySni(c)
+	case "dnsCheck":
+		a.ApiService.GetDnsCheck(c)
 	case "testServer":
 		a.ApiService.TestServer(c)
 	default:

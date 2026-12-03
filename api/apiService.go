@@ -517,3 +517,22 @@ func (a *ApiService) GetRealitySni(c *gin.Context) {
 	}
 	jsonObj(c, util.SelectRealitySni(ip), nil)
 }
+
+// GetDnsCheck 服务器侧 DNS 解析自检：api/dnsCheck?domain=xxx。
+// Reality 伪装域名必须能被服务器自己解析（握手要 dial dest），
+// 有些 VPS 镜像 systemd-resolved 没起、resolv.conf 指向无人监听的
+// 127.0.0.53 —— 面板正常但握手必失败。前端选完域名后调这个接口
+// 兜底验证，DNS 坏了当场报警并给出修复指引，不等客户端超时才发现。
+func (a *ApiService) GetDnsCheck(c *gin.Context) {
+	domain := c.Query("domain")
+	ips, err := util.CheckServerDns(domain)
+	result := util.DnsCheckResult{Domain: domain}
+	if err != nil {
+		result.Ok = false
+		result.Error = err.Error()
+	} else {
+		result.Ok = true
+		result.Ips = ips
+	}
+	jsonObj(c, result, nil)
+}
