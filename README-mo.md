@@ -466,21 +466,21 @@ zig 方案本身，而是那台机器上的安全策略** —— 换到别的 Wi
 
 ### 4.3 本次构建与验证记录
 
-本次（`1.6.5-mo10`）在 Windows 本机交叉编译，前端与后端一起重出：
+本次（`1.6.5-mo11`）在 Windows 本机交叉编译，前端与后端一起重出：
 
 | 项目 | 结果 |
 |---|---|
 | 工具链 | **Go 1.27.2**（上游 1.6.5 的 `go.mod` 要求，1.6.3 只要求 1.26.7，低版本直接拒绝编译）+ zig 0.14.1（`zig cc -target x86_64-linux-musl`），`CGO_ENABLED=1` |
 | 链接 | `-linkmode external -extldflags '-static -s'`，产出全静态 ELF |
-| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `6fb73a66d4dd2c31.js`（2 172 175 B）+ `ee151cec7cd777e2.css`（772 141 B）已嵌入 `web/html` |
-| 单测 | 前端 `vitest` **137 passed**（6 个文件）；后端 `go test ./util/` 全过 |
-| amd64 | `s-ui-linux-amd64.tar.gz` **36 543 500 B**（内含 `sui` **104 344 168 B**），sha256 `99e7700613f4a10ee0ffd1ecfee76580117fad2f90465923fa5035c9c9edd3f3`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo10` |
-| 真机 | 本版在测试 VPS（82.139.242.24，Debian 12）**完成端到端验证**：装上 mo10-test 并重启，面板可访问、内嵌新前端（`6fb73a66d4dd2c31.js` 返回 200）；`api/realitySni?ip=` 接口正常（识别出德国 → 5 个候选域名 → 选出 10ms 的 `www.senckenberg.de`）。四协议的「自动选域名」按钮为纯前端展示逻辑（去掉 vless 的 `v-if` 限制），逻辑复用已验证的 `autoPickSni`。测试数据已清理 |
+| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `911b8962f546dd84.js`（2 174 988 B）+ `f6e9544ff3683438.css`（772 141 B）已嵌入 `web/html` |
+| 单测 | 前端 `vitest` **137 passed**（6 个文件）；后端 `go build` / `go vet` / `go test ./util/` 全过 |
+| amd64 | `s-ui-linux-amd64.tar.gz` **35 296 795 B**（内含 `sui` **100 006 024 B**），sha256 `354fd2f48857056d7b942ad5c301a460ef04331eebabff1cdeeb96b38b34b4a7`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo11` |
+| 真机 | 本版在测试 VPS（82.139.242.24，Debian 12）**完成端到端验证**：装上 mo11 并重启，面板可访问、内嵌新前端（`911b8962f546dd84.js` 返回 200 且含 `dnsBrokenHint`/`dnsCheck`）；`api/dnsCheck?domain=www.google.com` 返回 ok=true；`api/realitySni?ip=` 正常（德国 → `www.technik-museum.de` 7ms，allFailed=false / dnsOk=true）。**故障模拟**：把 `/etc/resolv.conf` 改成 127.0.0.53（复刻 38.84.202.97 的 DNS 坏场景），`dnsCheck` 返回 ok=false 带根因、`realitySni` 返回 allFailed=true / dnsOk=false / dnsError——告警链路正确触发；恢复后复测一切正常。测试数据已清理 |
 
-相对 `1.6.5-mo9`，本次改动仅一处：`Quick.vue` 的「自动选域名」按钮去掉 `v-if="form.protocol === 'vless'"`
-限制，四协议通用（hy2/trojan/anytls 用作自签证书 CN + 客户端 SNI，vless 仍作 Reality 伪装域名）。
-前端 bundle 2 172 222 → 2 172 175 B（CSS 不变）；后端代码未改动。sui 二进制本次为
-104 344 168 B（mo9 为 102 171 816 B，含构建环境差异），功能与 mo10-test 验证版一致。
+相对 `1.6.5-mo10`，本次改动：后端新增 `util/dnsCheck.go`（`CheckServerDns` + `api/dnsCheck`）、
+`util/realitySni.go` 加 `allFailed`/`dnsOk`/`dnsError` 诊断；前端 `Quick.vue` / `RelayWizard.vue`
+加 DNS 兜底验证与红色警示条，i18n（zhcn/en）加 4 条文案。backend 补丁 28 → 29 files
+（+2483/−55），frontend 28 files（+5649/−226），干净上游 `patch -p1 --dry-run` 零冲突。
 
 比 1.6.3 基线（102 457 288 B）略大，主要是构建环境差异（上游 1.6.5 的变化 + 本版改动）。
 
