@@ -97,7 +97,13 @@ import { i18n } from '@/locales'
 import { push } from 'notivue'
 
 export default {
-  props: ['visible'],
+  props: {
+    visible: { type: Boolean, default: false },
+    // 用户管理页勾选的客户端 id；空数组表示导出全部。
+    // 必须真正使用这个 prop —— 以前只传不接，选中 5 个实际会请求全部用户，
+    // 用户多时把全部 id 拼成超长 URL，接口直接失败，表现为“选中后反而导不出来”。
+    clientIds: { type: Array as () => number[], default: () => [] },
+  },
   emits: ['close'],
   data() {
     return {
@@ -137,28 +143,38 @@ export default {
       this.text = ''
       this.count = 0
 
-      // 订阅 URL：一个客户端一条（覆盖它的全部协议，且自动更新）。
-      // subURI 来自面板设置（订阅根路径，形如 http://host:port/sub/）。
-      const subBase = Data().subURI
-      this.subList = Data().clients.map((c: any) => ({ name: c.name, uri: subBase + c.name }))
+      try {
+        // 只导出勾选的用户；一行没勾才是全部。选中后不能退回 Data().clients
+        // 全集，否则既会多导，又可能在用户很多时触发 URL 过长导致接口失败。
+        const selectedIds = new Set(this.clientIds)
+        const clients = selectedIds.size > 0
+          ? Data().clients.filter((c: any) => selectedIds.has(c.id))
+          : Data().clients
 
-      // 全部链接：一次请求取回完整客户端行（带 links 数组），
-      // 过滤掉 type === 'sub' 的项（那是订阅链接，不是分享链接）。
-      const ids = Data().clients.map((c: any) => c.id).filter((x: any) => x)
-      if (ids.length > 0) {
-        const msg = await HttpUtils.get<{ clients?: any[] }>('api/clients', { id: ids.join(',') })
-        if (msg.success && msg.obj?.clients) {
-          const uris: string[] = []
-          msg.obj.clients.forEach((c: any) => {
-            (c.links || []).forEach((l: any) => {
-              if (l.type !== 'sub' && l.uri) uris.push(l.uri)
+        // 订阅 URL：一个客户端一条（覆盖它的全部协议，且自动更新）。
+        // subURI 来自面板设置（订阅根路径，形如 http://host:port/sub/）。
+        const subBase = Data().subURI
+        this.subList = clients.map((c: any) => ({ name: c.name, uri: subBase + c.name }))
+
+        // 全部链接：一次请求取回完整客户端行（带 links 数组），
+        // 过滤掉 type === 'sub' 的项（那是订阅链接，不是分享链接）。
+        const ids = clients.map((c: any) => c.id).filter((x: any) => x)
+        if (ids.length > 0) {
+          const msg = await HttpUtils.get<{ clients?: any[] }>('api/clients', { id: ids.join(',') })
+          if (msg.success && msg.obj?.clients) {
+            const uris: string[] = []
+            msg.obj.clients.forEach((c: any) => {
+              (c.links || []).forEach((l: any) => {
+                if (l.type !== 'sub' && l.uri) uris.push(l.uri)
+              })
             })
-          })
-          this.text = uris.join('\n')
-          this.count = uris.length
+            this.text = uris.join('\n')
+            this.count = uris.length
+          }
         }
+      } finally {
+        this.loading = false
       }
-      this.loading = false
     },
     // 复制到剪贴板。clipboard 库要求从一个真实 DOM 元素上触发，
     // 所以这里临时创建一个隐藏按钮，点击后立刻销毁。
