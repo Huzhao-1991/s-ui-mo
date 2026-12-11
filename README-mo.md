@@ -144,10 +144,11 @@ SUI_AUTO=1 bash <(curl -Ls https://raw.githubusercontent.com/<你的仓库>/main
   旁边多出「删除选中的 N 个用户」和一个「取消选择」
 - **一行没勾** → 仍是「导出全部 vless 链接」，整批一次拿走（此时不显示删除按钮，
   避免出现一个「一键清空全部用户」的入口）
-- **选中导出修复（mo12）**：老版本用户管理虽然把勾选的 `clientIds` 传给了导出弹窗，
-  但弹窗没有声明、也没有使用这个参数，实际每次都请求**全部用户**；用户较多时全部 ID
-  拼成超长 URL 会导致接口失败，表现为「选中 5 个反而导不出来」。mo12 让订阅列表与
-  分享链接都严格使用选中 ID（未勾选才导出全部），并补 3 条回归测试覆盖该场景。
+- **选中导出修复（mo12）**：中转页的 `ExportLinks.vue` 曾忽略 `clientIds`，mo12 已修复。
+- **用户管理导出修复（mo13）**：用户管理实际使用的是 `ClientLinks.vue`，不是 mo12 修改的
+  `ExportLinks.vue`。旧组件还只导出 `vless://`，Hysteria2 / Trojan / AnyTLS 节点会被全部
+  过滤成空。mo13 改为导出所有本机入站生成的支持协议节点链接（仍排除 socks、订阅和外部
+  链接），保留勾选顺序，并补请求失败提示与 `finally` 复位；新增 4 条针对真实组件的回归测试。
 
 **批量删除**走二次确认：弹窗里列全被选中的用户名再让你按一次「是」，
 删完只弹一条汇总通知（成功几个、失败几个，失败的话列出名字）。
@@ -470,20 +471,21 @@ zig 方案本身，而是那台机器上的安全策略** —— 换到别的 Wi
 
 ### 4.3 本次构建与验证记录
 
-本次（`1.6.5-mo12`）在 Windows 本机交叉编译，前端与后端一起重出：
+本次（`1.6.5-mo13`）在 Windows 本机交叉编译，纯前端修复，后端重出：
 
 | 项目 | 结果 |
 |---|---|
 | 工具链 | **Go 1.27.2**（上游 1.6.5 的 `go.mod` 要求，1.6.3 只要求 1.26.7，低版本直接拒绝编译）+ zig 0.14.1（`zig cc -target x86_64-linux-musl`），`CGO_ENABLED=1` |
 | 链接 | `-linkmode external -extldflags '-static -s'`，产出全静态 ELF |
-| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `1f87b1dbd60477d9.js`（2 175 128 B）+ `e061f5b366ca0b7d.css`（772 141 B）已嵌入 `web/html` |
-| 单测 | 前端 `vitest` **140 passed**（7 个文件，新增 3 条选中导出回归测试）；后端 `go build` / `go vet` / `go test ./util/` 全过 |
-| amd64 | `s-ui-linux-amd64.tar.gz` **35 297 106 B**（内含 `sui` **100 006 152 B**），sha256 `7f3459735b13d83af9afb9daef71074f494b4b49d671a3097f7017723eee46d9`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo12` |
-| 回归验证 | 新增 `ExportLinks.test.ts`：声明 `clientIds` prop；选中 5 个用户时只请求 `id=1,2,3,4,5`、订阅与分享链接均只含这 5 个；未勾选时请求全部 6 个。修复前该场景会请求全部用户，用户多时 URL 过长导致接口失败 |
+| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `ce74c59bedb0b10d.js`（2 175 696 B）+ `d8278a37ffc43d8e.css`（772 141 B）已嵌入 `web/html` |
+| 单测 | 前端 `vitest` **144 passed**（8 个文件，新增 4 条用户管理导出回归测试）；后端 `go build` / `go vet` / `go test ./util/` 全过 |
+| amd64 | `s-ui-linux-amd64.tar.gz` **35 298 691 B**（内含 `sui` **100 006 728 B**），sha256 `ef1d0b90ee8856b89705cb3c8c0bc143552905104169c1ccdf967cbe26998640`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo13` |
+| 回归验证 | 新增 `ClientLinks.test.ts` 4 条用例：只请求选中 ID 且保持顺序；Hysteria2/Trojan 可导出但 socks/订阅/外部链接被排除；失败时提示并复位 loading；未勾选不发请求 |
 
-相对 `1.6.5-mo11`，本次为纯前端修复：`ExportLinks.vue` 声明并使用 `clientIds`，
-订阅列表与分享链接都按选中 ID 过滤；未勾选仍导出全部；加载结束用 `finally` 复位。
-新增 1 个测试文件（3 条用例），前端单测 137 → 140。
+相对 `1.6.5-mo12`，本次修正真实用户管理组件 `ClientLinks.vue`：mo12 修改的是中转页
+使用的 `ExportLinks.vue`，对用户管理无效。旧 `ClientLinks.vue` 还只导出 VLESS，其他协议
+必然显示为空。本版支持 VLESS/VMess/Trojan/Hysteria2/AnyTLS/SS/TUIC，仍仅导出本机
+入站链接。新增 1 个测试文件（4 条用例），前端单测 140 → 144。
 
 比 1.6.3 基线（102 457 288 B）略大，主要是构建环境差异（上游 1.6.5 的变化 + 本版改动）。
 
@@ -639,7 +641,7 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
 | `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选）；mo11 注册 `api/dnsCheck`（GET，参数 domain） |
 | `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-| `config/version` | `1.6.5-mo12` |
+| `config/version` | `1.6.5-mo13` |
 
 前端：
 
@@ -648,6 +650,7 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `src/layouts/default/Drawer.vue` | 菜单项 + 当前管理对象提示（新增「一键节点」入口） |
 | `src/layouts/modals/Client.vue` | 新增 `presetInbounds`：从别处新增用户时预勾入站 |
 | `src/layouts/modals/ExportLinks.vue` | 新增：导出订阅 URL / 分享链接弹窗。mo12：声明并使用 `clientIds`，勾选用户时订阅与分享链接只导出选中项，未勾选才导出全部 |
+| `src/layouts/modals/ClientLinks.vue` | 用户管理实际调用的节点导出弹窗。mo13：从只导出 VLESS 改为支持 VLESS/VMess/Trojan/Hysteria2/AnyTLS/SS/TUIC，排除 socks/订阅/外部链接，按勾选顺序导出并补失败提示；新增 4 条回归测试 |
 | `src/layouts/modals/RelayUsers.vue` | 新增：中转用户管理（列表 / 增删改 / 启用 / 二维码） |
 | `src/layouts/modals/RelayLinks.vue` | 新增：中转节点链接弹窗（按用户列出 hy2 等链接 / 复制 / 二维码 / Base64） |
 | `src/layouts/modals/RelayWizard.vue` | 新增：添加中转向导。两种模式：接入已有入站 / 批量自动建站（每行链接生成入站+用户+出站+规则）；自动建站支持 `vless+reality`、`hysteria2+住宅IP`、`anytls+住宅IP` 三种入口协议（socks5 列表与地址/SNI/证书字段 hy2 与 anytls 共用，混淆仅 hy2）。VLESS+Reality 新增「自动选域名」按钮（`api/realitySni`）；Reality 参数对齐 rainbowgag/Reality- 脚本（4字节 shortId / 随机指纹 / sniffing）。mo11：allFailed/DNS 坏识别 + `verifyServerDns` 建站前兜底验证 + DNS 坏红色警示条 |

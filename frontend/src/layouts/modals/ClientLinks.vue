@@ -1,10 +1,10 @@
 <template>
   <!-- ======================================================================
-    导出选中用户的 vless 链接（ClientLinks）
+    导出选中用户的节点链接（ClientLinks）
     --------------------------------------------------------------------
     用户管理页勾选若干用户 -> 一次请求取回这些用户的完整行（带 links） ->
-    只留本机入站生成的 vless 链接，按用户分块展示：一块一个用户，块内一行一条，
-    既能单独复制某个人，也能「复制全部」拿走整批。
+    只留本机入站生成、客户端可导入的节点链接，按用户分块展示：一块一个用户，
+    块内一行一条，既能单独复制某个人，也能「复制全部」拿走整批。
 
     为什么分块：一堆纯链接看不出哪条是谁的，挑人给链接时只能靠猜。
     分块之后「哪个用户 -> 哪几条」是一眼的事。
@@ -13,10 +13,10 @@
       - type === 'local'：后端 updateLinksWithFixedInbounds 给本机入站生成的
         链接打的标记（同一处写入的 remark 是入站 tag）。用户自己添加的外部
         链接、订阅都不是 local，导出它们等于把别人的凭据发出去。
-      - uri 以 vless:// 开头：批量建站生成的入口入站本来就是 vless + reality，
-        reality 体现在 URI 的 security=reality 参数上、不在协议名里，所以按
-        前缀筛 vless 而不是找并不存在的 reality://。落地的 socks 链接本来
-        就不是 vless，顺带被排除。
+      - 协议前缀必须是客户端支持的节点协议：vless / vmess / trojan /
+        hysteria2 / anytls / ss / tuic。旧实现只收 vless，导致一键节点建出的
+        Hysteria2、Trojan、AnyTLS 用户明明有链接，导出弹窗却始终为空。
+        落地用的 socks 等非节点协议仍不导出。
     ====================================================================== -->
   <v-dialog transition="dialog-bottom-transition" width="760">
     <v-card
@@ -122,7 +122,11 @@ import { i18n } from '@/locales'
 import { push } from 'notivue'
 
 export default {
-  props: ['visible', 'clientIds'],
+  props: {
+    visible: { type: Boolean, default: false },
+    // 用户管理页勾选的客户端 id；空数组表示没有勾选。
+    clientIds: { type: Array as () => number[], default: () => [] },
+  },
   emits: ['close'],
   data() {
     return {
@@ -147,27 +151,36 @@ export default {
     },
   },
   methods: {
+    isNodeLink(link: any): boolean {
+      if (link?.type !== 'local' || typeof link.uri !== 'string') return false
+      // socks 是本机落地入口，不是发给客户端的节点；外部链接与订阅也不导出。
+      return /^(vless|vmess|trojan|hysteria2|anytls|ss|tuic):\/\//i.test(link.uri)
+    },
     async load() {
       this.loading = true
       this.groups = []
-
-      const ids = (this.clientIds ?? []).filter((x: number) => x)
-      if (ids.length > 0) {
+      try {
+        const ids = (this.clientIds ?? []).filter((x: number) => x > 0)
+        if (ids.length === 0) return
         const msg = await HttpUtils.get<{ clients?: any[] }>('api/clients', { id: ids.join(',') })
-        if (msg.success && msg.obj?.clients) {
-          const groups: { name: string, links: string[] }[] = []
-          msg.obj.clients.forEach((c: any) => {
-            const links: string[] = []
-            ;(c.links ?? []).forEach((l: any) => {
-              if (l.type === 'local' && (l.uri ?? '').startsWith('vless://')) links.push(l.uri)
-            })
-            // 一条都没有的用户也列出来，否则「我明明勾了他却没出现」会以为漏了
-            groups.push({ name: c.name, links: links })
-          })
-          this.groups = groups
+        if (!msg.success || !msg.obj?.clients) {
+          push.error({ message: i18n.global.t('client.exportFailed') })
+          return
         }
+        // 保留请求顺序，列表顺序与勾选顺序一致；空链接用户也列出，避免误以为漏选。
+        const byId = new Map<number, any>(msg.obj.clients.map((c: any) => [c.id, c]))
+        this.groups = ids.map((id: number) => {
+          const client = byId.get(id)
+          return {
+            name: client?.name ?? String(id),
+            links: (client?.links ?? []).filter((l: any) => this.isNodeLink(l)).map((l: any) => l.uri),
+          }
+        })
+      } catch {
+        push.error({ message: i18n.global.t('client.exportFailed') })
+      } finally {
+        this.loading = false
       }
-      this.loading = false
     },
     // 复制到剪贴板。clipboard 库要求从真实 DOM 元素触发，
     // 所以临时建一个隐藏按钮，点击后立刻销毁。
