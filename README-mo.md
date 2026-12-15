@@ -446,6 +446,26 @@ SUI_AUTO=1 bash <(curl -Ls https://raw.githubusercontent.com/<你的仓库>/main
 - 质量：新增 `service/route_sanitize_test.go` 11 条单测（悬空规则/全部悬空/final/非路由 action/
   端点标签/逻辑规则子规则/健康配置原样透传/不可读 route 等），补丁在干净上游零冲突。
 
+### 2.16 1.6.10-mo4 修复
+
+- **VLESS+Reality 伪装域名严格按「服务器公网 IP 的归属国」挑选**：此前 `api/realitySni` 用的是
+  调用方传进来的 IP（前端传节点地址栏内容）或 `getRemoteIp(c)`（访问面板的浏览器 / 反向代理 IP），
+  留空时归属国落到 `OTHER`，实际只在通用兜底表（`sony.com` / `inet.ws`）里挑，可能选出与服务器
+  所在地无关的域名。现在：
+  - 后端自己发现服务器的出口 IP（`api.ipify.org` → `ipinfo.io/ip` → `ifconfig.me/ip` →
+    `ipapi.co/ip/`，只认公网 IPv4，过滤内网/回环/链路本地/CGNAT 100.64/10，缓存 10 分钟），
+    再按原顺序（ipinfo → ipapi.co → ipwho.is → ip-api.com）查归属国；
+  - **只在该国候选表里**测 TCP 443 延迟取最低，`detail` 也只列该国候选；国家不在表里（如 CH）才走
+    `OTHER` 兜底表，绝不把别国域名混进来；
+  - 前端两处自动选域名（`Quick.vue`、`RelayWizard.vue`）不再传 `ip`；快速建站失败时的兜底域名从写死的
+    `computerhistory.org`（美国）改为后端返回的该国第一候选；`ip` 参数保留为显式覆盖（传公网 IP 或
+    可解析域名才生效，空/内网地址回落到服务器出口 IP）；结果新增 `ip` 字段便于核对判定依据；
+  - 真机（82.139.242.24，DE）实测：不传 ip → `country=DE`、`ip=82.139.242.24`，只在 5 个德国候选里
+    探测并选中 `www.technik-museum.de`（7ms）；传 `127.0.0.1` 同样回落到服务器 IP。
+- 质量：`util/realitySni_test.go` 重写为 8 组离线单测（出口 IP 发现与缓存、垃圾/内网响应过滤、
+  targetIP 规则、四个接口的国家码字段解析、只探测本国候选且「他国更快也不选」、显式 IP 覆盖、
+  未知国走 OTHER、全部失败兜底本国第一项），全部通过；前端 174 单测与 vue-tsc 通过。
+
 ## 3. 相对原魔改版实现上的改进
 
 
@@ -695,12 +715,12 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `service/user.go` | `GetOrCreateToken` |
 | `cmd/token.go` / `cmd/cmd.go` | `s-ui token` 子命令 |
 | `util/shadowsocks.go` | SS-2022 32 字节密钥方法 |
-| `util/realitySni.go` | 新增：Reality SNI 自动选择——按 IP 归属国取候选域名表，并发测 TCP 443 延迟，挑最低的；`api/realitySni` 的实现。mo11：全部候选探测失败时不再假成功，返回 `allFailed` + `dnsOk`/`dnsError` DNS 诊断 |
+| `util/realitySni.go` | 新增：Reality SNI 自动选择——按服务器公网 IP 归属国取候选域名表，并发测 TCP 443 延迟，挑最低的；`api/realitySni` 的实现。mo11：全部候选探测失败时不再假成功，返回 `allFailed` + `dnsOk`/`dnsError` DNS 诊断。mo4：自行发现服务器出口 IP（四接口 + 公网 IPv4 校验 + 10 分钟缓存），只探该国候选，结果带 `ip` |
 | `util/dnsCheck.go` | 新增（mo11）：`CheckServerDns` 服务器侧带超时域名解析自检；`api/dnsCheck?domain=` 的实现 |
 | `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
-| `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选）；mo11 注册 `api/dnsCheck`（GET，参数 domain） |
+| `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选）；mo11 注册 `api/dnsCheck`（GET，参数 domain）。mo4：`GetRealitySni` 不再用 `getRemoteIp(c)` 兜底，ip 仅作显式覆盖，留空即按服务器出口 IP 判国 |
 | `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-| `config/version` | `1.6.10-mo3` |
+| `config/version` | `1.6.10-mo4` |
 
 前端：
 

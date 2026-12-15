@@ -429,38 +429,48 @@ export default {
       window.crypto.getRandomValues(buf)
       return Array.from(buf).map((b: number) => ('0' + b.toString(16)).slice(-2)).join('')
     },
-    // 按本机 IP 归属国测候选域名的 TCP 443 延迟，挑最低的填进伪装域名。
-    // 浏览器测不了任意域名的 TCP 延迟（跨域），必须走后端 api/realitySni。
+    // 按服务器公网 IP 的归属国测候选域名的 TCP 443 延迟，挑最低的填进伪装域名。
+    // 浏览器测不了任意域名的 TCP 延迟（跨域），也拿不到服务器出口 IP，必须走后端
+    // api/realitySni。不传 ip：归属国取服务器自己的公网 IP（传节点地址会被 CDN
+    // 域名、访客 IP 之类误导成别国）。
     // manual=false 表示建站时自动调用（不弹失败提示，返回是否成功）；
     // manual=true 是用户点「自动选域名」按钮（成功/失败都弹提示）。
     // 后端所有候选都探测失败时返回 allFailed=true 并附带 DNS 诊断 —— 这种
-    // 情况 sni 只是兜底值，DNS 坏的话拿去当 Reality 伪装域名握手必失败，
-    // 必须当失败处理并给出修复指引，不能当成功填进表单。
+    // 情况 sni 只是服务器所在国候选表的第一项（不是全球最低），自动建站时
+    // 仍拿它兜底，但按失败返回并给出修复指引，不能当成功报喜。
     async autoPickSni(manual = true): Promise<boolean> {
       if (this.sniSearching) return false
       this.sniSearching = true
       this.sniPicked = null
       try {
-        const addr = normalizeHost(this.form.address)
-        const res = await HttpUtils.get<any>('api/realitySni', addr ? { ip: addr } : {})
-        if (res.success && res.obj?.sni && !res.obj.allFailed) {
-          this.form.sni = res.obj.sni
-          this.sniPicked = {
-            sni: res.obj.sni,
-            country: res.obj.country || '?',
-            latencyMs: res.obj.latencyMs ?? 0,
+        const res = await HttpUtils.get<any>('api/realitySni')
+        if (res.success && res.obj?.sni) {
+          const sni = String(res.obj.sni)
+          const country = res.obj.country || '?'
+          if (!res.obj.allFailed) {
+            this.form.sni = sni
+            this.sniPicked = {
+              sni,
+              country,
+              latencyMs: res.obj.latencyMs ?? 0,
+            }
+            this.dnsBroken = false
+            if (manual) {
+              push.success({ message: i18n.global.t('quick.sniAutoDone', {
+                sni: this.sniPicked.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
+            }
+            return true
+          }
+          // allFailed：自动建站时把该国第一项填上兜底（至少是对应国家的域名），
+          // 手动点按钮时不填，避免把连不上的域名悄悄写进表单。
+          if (!manual) this.form.sni = sni
+          if (res.obj.dnsOk === false) {
+            this.dnsBroken = true
+            if (manual) push.error({ message: i18n.global.t('quick.sniDnsFail') })
+            return false
           }
           this.dnsBroken = false
-          if (manual) {
-            push.success({ message: i18n.global.t('quick.sniAutoDone', {
-              sni: res.obj.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
-          }
-          return true
-        }
-        // allFailed：后端已附带 DNS 诊断，区分「服务器解析不了域名」和「单纯 443 不通」
-        if (res.success && res.obj?.allFailed && res.obj.dnsOk === false) {
-          this.dnsBroken = true
-          if (manual) push.error({ message: i18n.global.t('quick.sniDnsFail') })
+          if (manual) push.error({ message: i18n.global.t('quick.sniAutoFail') })
           return false
         }
         this.dnsBroken = false
@@ -510,15 +520,15 @@ export default {
       }
 
       // 伪装域名必须是真域名：填 IP（面板地址常是 IP）会让 Reality 握手失败、
-      // 客户端表现为连接超时。空/纯 IP 时自动按冷门域名表挑 ping 最小的。
+      // 客户端表现为连接超时。空/纯 IP 时自动按服务器公网 IP 归属国挑延迟最小的。
       let dest = normalizeHost(this.form.sni)
       if (!dest || isIpAddress(dest)) {
-        const picked = await this.autoPickSni(false)
+        await this.autoPickSni(false)
         dest = normalizeHost(this.form.sni)
-        if (!picked || !dest || isIpAddress(dest)) {
-          // 后端选域名失败也不能退回 IP，用一个稳定的公共域名兜底，
+        if (!dest || isIpAddress(dest)) {
+          // 后端连候选表都没给出（面板离线等）：用稳定的公共域名兜底，
           // 保证 Reality 至少有一个合法握手目标（用户可事后手填更优域名）。
-          dest = 'computerhistory.org'
+          dest = 'www.apple.com'
           this.form.sni = dest
         }
       }

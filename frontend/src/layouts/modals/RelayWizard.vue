@@ -521,19 +521,19 @@ export default {
       return Array.from(buf).map((b: number) => ('0' + b.toString(16)).slice(-2)).join('')
     },
     // -----------------------------------------------------------------
-    // 自动挑 Reality 伪装域名。调用后端 api/realitySni：按服务器 IP 归属国
-    // 取候选小众域名，测各自 TCP 443 的 connect 延迟，挑最低的。
-    // 浏览器测不了任意域名的 TCP 延迟（跨域），必须走后端。
+    // 自动挑 Reality 伪装域名。调用后端 api/realitySni：后端先定服务器
+    // 自己的公网 IP、查它的归属国，只在该国候选小众域名里测 TCP 443 的
+    // connect 延迟，挑最低的。浏览器测不了任意域名（跨域），也拿不到
+    // 服务器出口 IP，必须走后端。
+    // 不传 ip：节点地址栏填的可能是 CDN 域名或 IP，与服务器归属地无关。
     // -----------------------------------------------------------------
     async autoPickSni() {
       if (this.sniSearching) return
       this.sniSearching = true
       this.sniPicked = null
       try {
-        // 传用户填的节点地址；留空则后端用访问来源 IP。
-        const addr = normalizeHost(this.form.address)
-        const res = await HttpUtils.get<any>('api/realitySni', addr ? { ip: addr } : {})
-        // allFailed=true 时 sni 只是候选表第一项的兜底值，DNS 坏的话握手必失败，
+        const res = await HttpUtils.get<any>('api/realitySni')
+        // allFailed=true 时 sni 只是该国候选表第一项的兜底值，DNS 坏的话握手必失败，
         // 必须当失败处理，不能当成功填进表单。
         if (res.success && res.obj?.sni && !res.obj.allFailed) {
           this.form.dest = res.obj.sni

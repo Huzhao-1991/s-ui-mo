@@ -557,15 +557,16 @@ func (a *ApiService) GetCertPing(c *gin.Context) {
 	jsonObj(c, tlsPing, err)
 }
 
-// GetRealitySni 按 VPS IP 归属国，从候选小众域名里测 TCP 443 延迟，挑最低的。
-// 把 rainbowgag/Reality- 脚本的「默认 SNI 自动选择」搬到了服务端：
-// 浏览器测不了任意域名的 TCP 延迟（跨域），只能放在 SUI 后端跑。
+// GetRealitySni 按**服务器公网 IP** 的归属国，只在该国的候选小众域名里测
+// TCP 443 延迟，挑最低的当默认 SNI。把 rainbowgag/Reality- 脚本的
+// 「默认 SNI 自动选择」搬到了服务端：浏览器测不了任意域名的 TCP 延迟（跨域），
+// 也拿不到服务器自己的出口 IP。
+//
+// 不能用 getRemoteIp(c)：那是访问面板的浏览器 IP（或反向代理/CDN 的 IP），
+// 和服务器所在地可能毫无关系，按它选会挑出别国的域名。ip 参数只作显式覆盖：
+// 传公网 IP 或可解析的域名才生效，空/内网地址一律回落到服务器出口 IP。
 func (a *ApiService) GetRealitySni(c *gin.Context) {
-	ip := c.Query("ip")
-	if ip == "" {
-		ip = getRemoteIp(c)
-	}
-	jsonObj(c, util.SelectRealitySni(ip), nil)
+	jsonObj(c, util.SelectRealitySni(c.Query("ip")), nil)
 }
 
 // GetDnsCheck 服务器侧 DNS 解析自检：api/dnsCheck?domain=xxx。

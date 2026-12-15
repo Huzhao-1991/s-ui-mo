@@ -1,35 +1,43 @@
 package util
 
-// realitySni.go —— VLESS+Reality 的「按 IP 归属国自动挑伪装域名」。
+// realitySni.go —— VLESS+Reality 的「按服务器公网 IP 归属国自动挑伪装域名」。
 //
-// 移植自 rainbowgag/Reality- 的 reality.sh：脚本在 VPS 上 curl 测各候选域名
-// TCP 443 的 time_connect，挑延迟最低的当 SNI。SUI 这边把同样的逻辑放到
-// 后端（浏览器有跨域限制，测不了任意域名的 TCP 延迟）。
+// 移植自 rainbowgag/Reality- 的 reality.sh：脚本先查本机出口 IP 的归属国家，
+// 只在该国家的候选表里 curl 测各域名 TCP 443 的 time_connect，挑延迟最低的
+// 当默认 SNI；归属国不在表里才退回通用表。SUI 这边把同样的逻辑放到后端
+// （浏览器有跨域限制，也拿不到服务器出口 IP）。
 //
-// 与脚本保持一致的三件事：
-//   1. 候选域名表按国家/地区分组（含 www 变体）
-//   2. 测的是纯 TCP connect 时间，不是完整 TLS 握手
-//   3. serverNames = [SNI, www.SNI]（或反过来）
+// 与脚本保持一致的四件事：
+//   1. 归属国取的是**服务器自己的公网 IP**，不是访问面板的浏览器 IP，
+//      也不是节点地址栏里填的域名（那可能是 CDN 域名，与服务器无关）
+//   2. 候选域名表按国家/地区分组（含 www 变体），只测命中那一国的
+//   3. 测的是纯 TCP connect 时间，不是完整 TLS 握手
+//   4. serverNames = [SNI, www.SNI]（或反过来）
 //
 // 查询 IP 归属国走几个公开接口，逐个带超时；全部失败就退回通用候选表
 // （sony.com / inet.ws，与 reality.sh 的 OTHER 分支一致），绝不因为查不到国家就报错建不了站。
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 )
 
 // RealitySniResult 是 api/realitySni 返回给前端的对象。
 type RealitySniResult struct {
-	Sni       string   `json:"sni"`
-	ServerNames []string `json:"serverNames"`
-	Country   string   `json:"country"`
-	LatencyMs int64    `json:"latencyMs"`
-	Detail    []SniProbe `json:"detail"`
+	Sni         string     `json:"sni"`
+	ServerNames []string   `json:"serverNames"`
+	Country     string     `json:"country"`
+	IP          string     `json:"ip,omitempty"` // 判国家用的 IP（服务器公网 IP 或其解析结果）
+	LatencyMs   int64      `json:"latencyMs"`
+	Detail      []SniProbe `json:"detail"`
 	// AllFailed=true 表示所有候选域名的 TCP 443 探测都失败了 —— 此时 sni
 	// 只是候选表第一项的兜底值，直接拿去当 Reality 伪装域名握手必失败。
 	// 前端必须把它当失败处理，而不是当成功结果填进表单。
@@ -73,35 +81,144 @@ var sniCountryURLs = []string{
 	"http://ip-api.com/json/%s?fields=status,countryCode",
 }
 
+// sniPublicIPURLs 回答「这台机器自己的公网 IP 是多少」，按顺序尝试，都回纯文本。
+// 只认公网 IPv4（与脚本 curl -4 取出口 IP 一致）：面板所在机器常有内网地址，
+// ipinfo 等接口也可能给出 IPv6；归属国要按实际出站的那张网卡算。
+var sniPublicIPURLs = []string{
+	"https://api.ipify.org",
+	"https://ipinfo.io/ip",
+	"https://ifconfig.me/ip",
+	"https://ipapi.co/ip/",
+}
+
 var httpClientSni = &http.Client{Timeout: 4 * time.Second}
+
+// sniFetchText 是给所有 IP 查询接口用的 GET，单独拎成变量是为了单测能替换。
+// 只读前 4KB：这些接口的响应都很小，防止异常响应把内存吃满。
+var sniFetchText = func(url string) (string, error) {
+	resp, err := httpClientSni.Get(url)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("http %d", resp.StatusCode)
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 4096))
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+// sniProbeTCP 测单个候选域名，单独拎成变量是为了单测能替换。
+var sniProbeTCP = probeTcpLatency
+
+var (
+	sniIPMu       sync.Mutex
+	sniIPCached   string
+	sniIPCacheAt  time.Time
+	sniIPCacheTTL = 10 * time.Minute
+)
+
+// isPublicIP 判断是不是可以在公网上路由的单播地址。内网、回环、链路本地、
+// 组播和运营商级 NAT（100.64.0.0/10，云主机的虚拟网卡常见）都不算 ——
+// 拿这些地址去问归属国只会得到垃圾答案。
+func isPublicIP(ip net.IP) bool {
+	if ip == nil || ip.IsUnspecified() || ip.IsLoopback() || ip.IsPrivate() ||
+		ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() {
+		return false
+	}
+	if v4 := ip.To4(); v4 != nil {
+		if v4[0] == 100 && v4[1]&0xc0 == 64 {
+			return false
+		}
+	}
+	return true
+}
+
+// serverPublicIP 问外部服务要本机出口 IP，结果缓存 sniIPCacheTTL。
+// 全部接口都不通时返回空串（调用方退回 OTHER 候选表），绝不阻塞建站。
+func serverPublicIP() string {
+	sniIPMu.Lock()
+	defer sniIPMu.Unlock()
+	if sniIPCached != "" && time.Since(sniIPCacheAt) < sniIPCacheTTL {
+		return sniIPCached
+	}
+	for _, url := range sniPublicIPURLs {
+		text, err := sniFetchText(url)
+		if err != nil {
+			continue
+		}
+		ip := net.ParseIP(strings.TrimSpace(text))
+		if !isPublicIP(ip) {
+			continue
+		}
+		sniIPCached = ip.String()
+		sniIPCacheAt = time.Now()
+		return sniIPCached
+	}
+	return ""
+}
+
+// hostOf 从「可能带 scheme / 端口 / 路径 / 方括号」的输入里取出主机部分。
+func hostOf(raw string) string {
+	s := strings.TrimSpace(raw)
+	if i := strings.Index(s, "://"); i >= 0 {
+		s = s[i+3:]
+	}
+	if i := strings.IndexAny(s, "/?#"); i >= 0 {
+		s = s[:i]
+	}
+	if h, _, err := net.SplitHostPort(s); err == nil {
+		return strings.Trim(h, "[]")
+	}
+	return strings.Trim(s, "[]")
+}
+
+// targetIP 决定用哪个 IP 判归属国：
+//   - 调用方给的是公网 IP（含 IPv6）→ 用它，便于显式指定多 IP 机器上的某一出口；
+//   - 给的是域名 → 解析出第一个公网 IP；
+//   - 空、内网地址、解析失败 → 用本机出口 IP（服务器公网 IP）。
+//
+// 服务器公网 IP 的解析结果同样缓存（与 serverPublicIP 共用 TTL）。
+func targetIP(raw string) string {
+	host := hostOf(raw)
+	if host == "" {
+		return serverPublicIP()
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		if isPublicIP(ip) {
+			return ip.String()
+		}
+		return serverPublicIP()
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if ips, err := net.DefaultResolver.LookupIP(ctx, "ip4", host); err == nil {
+		for _, ip := range ips {
+			if isPublicIP(ip) {
+				return ip.String()
+			}
+		}
+	}
+	return serverPublicIP()
+}
 
 // detectCountry 依次问几个公开 IP 库，取第一个成功的两位国家码。
 // 失败一律返回 "OTHER"，让调用方用通用候选表。
 func detectCountry(ip string) string {
+	ip = hostOf(ip)
 	if ip == "" {
 		return "OTHER"
 	}
-	// 只接受裸 IP / hostname，避免把 scheme 拼进 URL。
-	ip = strings.TrimSpace(ip)
-	if i := strings.Index(ip, "://"); i >= 0 {
-		ip = ip[i+3:]
-	}
-	if i := strings.IndexAny(ip, "/:"); i > 0 {
-		ip = ip[:i]
-	}
-	if ip == "" {
-		return "OTHER"
-	}
-
 	for _, tpl := range sniCountryURLs {
-		resp, err := httpClientSni.Get(fmtSni(tpl, ip))
+		text, err := sniFetchText(fmtSni(tpl, ip))
 		if err != nil {
 			continue
 		}
 		var raw map[string]interface{}
-		decodeErr := json.NewDecoder(resp.Body).Decode(&raw)
-		resp.Body.Close()
-		if decodeErr != nil {
+		if json.Unmarshal([]byte(text), &raw) != nil {
 			continue
 		}
 		// ipinfo.io -> country；ipapi.co/ipwho.is -> country_code；ip-api.com -> countryCode
@@ -148,10 +265,14 @@ func makeServerNames(sni string) []string {
 }
 
 // SelectRealitySni 是 api/realitySni 的核心：
-// 查归属国 -> 取候选表 -> 逐个测 TCP 443 -> 选延迟最低的。
-// 候选全部不可达时退回第一项（与脚本 select_default_sni 的兜底一致）。
+// 定服务器公网 IP -> 查归属国 -> 只取该国的候选表 -> 逐个测 TCP 443 -> 选延迟最低的。
+// 候选全部不可达时退回该国候选表第一项（与脚本 select_default_sni 的兜底一致）。
+//
+// ip 参数只是可选覆盖（传公网 IP 或可解析的域名时生效）；留空即用服务器
+// 自己的出口 IP —— 面板前端不传它，保证按服务器归属地选，而不是按访问者。
 func SelectRealitySni(ip string) *RealitySniResult {
-	country := detectCountry(ip)
+	target := targetIP(ip)
+	country := detectCountry(target)
 	candidates := sniCandidates[country]
 	if len(candidates) == 0 {
 		country = "OTHER"
@@ -169,7 +290,7 @@ func SelectRealitySni(ip string) *RealitySniResult {
 	for i, domain := range candidates {
 		results[i] = probe{domain: domain, order: i}
 		go func(idx int, d string) {
-			ms, ok := probeTcpLatency(d)
+			ms, ok := sniProbeTCP(d)
 			results[idx].ms, results[idx].ok = ms, ok
 			done <- idx
 		}(i, domain)
@@ -199,6 +320,7 @@ func SelectRealitySni(ip string) *RealitySniResult {
 		Sni:         best.domain,
 		ServerNames: makeServerNames(best.domain),
 		Country:     country,
+		IP:          target,
 		LatencyMs:   best.ms,
 		Detail:      detail,
 	}
