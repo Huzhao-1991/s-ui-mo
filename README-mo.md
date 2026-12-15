@@ -413,6 +413,22 @@ SUI_AUTO=1 bash <(curl -Ls https://raw.githubusercontent.com/<你的仓库>/main
 合并方式：完整上游 v1.6.10 为新基线 + 重放 mo13 补丁。补丁在干净上游上重出，
 `patch --dry-run` 零冲突；前端 162 单测、后端 build/vet、vue-tsc 全部通过。
 
+### 2.14 1.6.10-mo2 修复
+
+- **一键升级 checksum_unusable**：上游 1.6.10 `build-release.sh` 的 `sha256sum ./*.tar.gz`
+  生成的条目带 `./` 前缀（`*./s-ui-linux-amd64.tar.gz`），与 install.sh 的 fail-closed 校验
+  （只认 `name` / `*name`）不匹配导致升级中止。已改为 `sha256sum *.tar.gz`，并修正 mo1 Release
+  的 SHA256SUMS 附件。
+- **中转管理只保留自动建站**：移除 `attach`（接入已有入站）模式，创建中转一律新建专属的
+  `<base>-in` 入站、`<base>`/`<base>-N` 用户、`<base>-out` 出站；不允许借用现有入站/用户。
+  删除单个/全部中转时按 `relayCleanup.ts` 判定专属资源并级联清理（规则→用户→入站→出站），
+  历史遗留的 attach 中转不误删入站/用户。修复 1.14.7 下悬空 route 引用导致核心起不来的问题。
+- **VLESS+Reality 自动选域名严格对齐 rainbowgag/Reality-**：候选域名表逐字核对（11 组 47 个，
+  与 reality.sh `get_sni_candidates` 完全一致）；修正 OTHER 兜底域名为 `sony.com`、`inet.ws`；
+  IP 归属国检测补齐 4 个接口（ipinfo → ipapi.co → ipwho.is → ip-api.com）。
+- 质量：前端 vue-tsc 零错误、174 单测全过（新增 relayCleanup 12 条）；后端 util 单测通过；
+  补丁在干净上游零冲突。
+
 ## 3. 相对原魔改版实现上的改进
 
 
@@ -665,7 +681,7 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
 | `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选）；mo11 注册 `api/dnsCheck`（GET，参数 domain） |
 | `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-| `config/version` | `1.6.10-mo1` |
+| `config/version` | `1.6.10-mo2` |
 
 前端：
 

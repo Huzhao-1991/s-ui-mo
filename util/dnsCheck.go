@@ -2,7 +2,7 @@ package util
 
 // dnsCheck.go —— 服务器侧 DNS 解析自检。
 //
-// 背景：sing-box 的 Reality 服务端握手时要 dial 伪装域名（如 lightnode.com:443），
+// 背景：sing-box 的 Reality 服务端握手时要 dial 伪装域名（如 sony.com:443），
 // 域名解析走系统 DNS。有些 VPS 镜像 systemd-resolved 被禁用但 /etc/resolv.conf
 // 仍指向 127.0.0.53 stub —— 面板本身一切正常，唯独 Reality 握手报
 // "failed to dial dest: lookup xxx: ... resolve1.service not found"，

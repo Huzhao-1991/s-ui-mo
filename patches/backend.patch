@@ -1,6 +1,6 @@
 diff -ruN
---- a/.github/workflows/docker.yml	2026-10-15 19:44:34.000000000 +0800
-+++ b/.github/workflows/docker.yml	2026-10-23 21:48:03.005218600 +0800
+--- a/.github/workflows/docker.yml	2026-12-15 22:57:44.970516600 +0800
++++ b/.github/workflows/docker.yml	2026-12-15 22:35:43.833114000 +0800
 @@ -1,11 +1,17 @@
  name: Docker Image CI
 +# 仅手动触发。上游是「推 tag 就跑」，但在本仓库里这样跑不通、也不该自动跑：
@@ -24,8 +24,8 @@ diff -ruN
    contents: read
    packages: write
 diff -ruN
---- a/.github/workflows/release.yml	2026-10-15 19:44:34.000000000 +0800
-+++ b/.github/workflows/release.yml	2026-10-23 21:48:03.004221900 +0800
+--- a/.github/workflows/release.yml	2026-12-15 22:57:44.972510600 +0800
++++ b/.github/workflows/release.yml	2026-12-15 22:35:43.851637700 +0800
 @@ -1,14 +1,22 @@
  name: Release S-UI
  
@@ -56,7 +56,7 @@ diff -ruN
  
  permissions:
    contents: read
-@@ -80,6 +88,19 @@
+@@ -98,6 +106,19 @@
        - name: Checkout repository
          uses: actions/checkout@v7
  
@@ -76,7 +76,7 @@ diff -ruN
        - name: Download frontend dist
          uses: actions/download-artifact@v8
          with:
-@@ -221,7 +242,7 @@
+@@ -263,7 +284,7 @@
            if [ "${{ matrix.naive }}" = "true" ]; then PROFILE=release; else PROFILE=test; fi
            TAGS=$(tags_for "$PROFILE")
            LDFLAGS=$(ldflags_for "$PROFILE")
@@ -85,7 +85,7 @@ diff -ruN
            file sui
            ldd sui 2>/dev/null || echo "Static binary confirmed"
  
-@@ -255,6 +276,19 @@
+@@ -306,6 +327,19 @@
        - name: Checkout repository
          uses: actions/checkout@v7
  
@@ -105,7 +105,7 @@ diff -ruN
        - name: Download frontend artifact
          uses: actions/download-artifact@v8
          with:
-@@ -306,7 +340,7 @@
+@@ -367,7 +401,7 @@
            . ./build-tags.sh
            TAGS=$(tags_for windows)
            LDFLAGS=$(ldflags_for windows)
@@ -115,8 +115,8 @@ diff -ruN
            
            mkdir s-ui-windows
 diff -ruN
---- a/.gitignore	2026-10-15 19:44:34.000000000 +0800
-+++ b/.gitignore	2026-10-23 21:48:46.612413100 +0800
+--- a/.gitignore	2026-12-15 22:57:44.934611900 +0800
++++ b/.gitignore	2026-12-15 22:35:43.864321200 +0800
 @@ -10,6 +10,8 @@
  tmp
  .sync*
@@ -127,8 +127,8 @@ diff -ruN
  
  # local env files
 diff -ruN
---- a/Dockerfile	2026-10-15 19:44:34.000000000 +0800
-+++ b/Dockerfile	2026-10-23 21:48:46.610416800 +0800
+--- a/Dockerfile	2026-12-15 22:57:44.944586700 +0800
++++ b/Dockerfile	2026-12-15 22:35:43.872524400 +0800
 @@ -7,6 +7,8 @@
  WORKDIR /app
  ARG TARGETARCH
@@ -138,7 +138,7 @@ diff -ruN
  ENV CGO_ENABLED=1
  ENV CGO_CFLAGS="-D_LARGEFILE64_SOURCE"
  ENV GOARCH=$TARGETARCH
-@@ -42,7 +44,7 @@
+@@ -44,7 +46,7 @@
      . ./build-tags.sh && \
      TAGS=$(tags_for docker) && \
      LDFLAGS=$(ldflags_for docker) && \
@@ -149,14 +149,15 @@ diff -ruN
  LABEL org.opencontainers.image.authors="alireza7@gmail.com"
 diff -ruN
 --- a/README-mo.md	1970-01-01 08:00:00.000000000 +0800
-+++ b/README-mo.md	2026-12-01 10:22:42.241836200 +0800
-@@ -0,0 +1,656 @@
-+# S-UI 1.6.5 魔改版
++++ b/README-mo.md	2026-12-15 22:52:28.156003700 +0800
+@@ -0,0 +1,706 @@
++# S-UI 1.6.10 魔改版
 +
-+基于 [alireza0/s-ui](https://github.com/alireza0/s-ui) **v1.6.5**（2026-10-15 发布）的二次开发版本。
++基于 [alireza0/s-ui](https://github.com/alireza0/s-ui) **v1.6.10**（当前上游最新）的二次开发版本。
 +
-+这个仓库从 1.6.3 起步，1.6.5 那一版的功能（`1.6.3-mo1` → `1.6.3-mo9`）整体平移到新基线上，
-+版本串跟着上游走：`1.6.5-mo1` 起的后缀计数从头开始。
++这个仓库从 1.6.3 起步，历经 1.6.5 基线（`1.6.5-mo1` → `1.6.5-mo13`），现整体平移到 1.6.10 基线，
++版本串跟着上游走：`1.6.10-mo1` 起的后缀计数从头开始。换基线时把 mo 全部魔改重放到完整的
++上游 1.6.10 源码上，一次性吸收上游 v1.6.6 → v1.6.10 的所有改进（详见 §2.13）。
 +
 +上游版权归原作者，本项目遵循 GPL-3.0。
 +
@@ -164,7 +165,7 @@ diff -ruN
 +
 +## 1. 和魔改版的关系：为什么没有照搬
 +
-+原魔改版基于 **v1.4.2**，而 1.6.5 中间隔了 1.5.0 → 1.6.5 共十二个版本。逐文件比对后，
++原魔改版基于 **v1.4.2**，而 1.6.5 中间隔了 1.5.0 → 1.6.5 共十二个版本（下表是当初迁到 1.6.5 时的比对；1.6.10 沿用同样的判断）。逐文件比对后，
 +**它 README 里主打的几项功能，上游早已并入，而且实现更好**，所以没有搬：
 +
 +| 魔改版声称的功能 | 1.6.5 现状 | 本次处置 |
@@ -297,6 +298,11 @@ diff -ruN
 +  旁边多出「删除选中的 N 个用户」和一个「取消选择」
 +- **一行没勾** → 仍是「导出全部 vless 链接」，整批一次拿走（此时不显示删除按钮，
 +  避免出现一个「一键清空全部用户」的入口）
++- **选中导出修复（mo12）**：中转页的 `ExportLinks.vue` 曾忽略 `clientIds`，mo12 已修复。
++- **用户管理导出修复（mo13）**：用户管理实际使用的是 `ClientLinks.vue`，不是 mo12 修改的
++  `ExportLinks.vue`。旧组件还只导出 `vless://`，Hysteria2 / Trojan / AnyTLS 节点会被全部
++  过滤成空。mo13 改为导出所有本机入站生成的支持协议节点链接（仍排除 socks、订阅和外部
++  链接），保留勾选顺序，并补请求失败提示与 `finally` 复位；新增 4 条针对真实组件的回归测试。
 +
 +**批量删除**走二次确认：弹窗里列全被选中的用户名再让你按一次「是」，
 +删完只弹一条汇总通知（成功几个、失败几个，失败的话列出名字）。
@@ -464,6 +470,25 @@ diff -ruN
 +  客户端指纹 chrome/firefox/safari 随机；链接带 `encryption=none&spx=%2F&headerType=none&
 +  flow=xtls-rprx-vision`。唯一会写 `config` 的协议——加一条 sniff action 规则让按域名
 +  分流生效（sing-box 1.13+ 移除了入站的 sniff 字段，只能走 route），攒批一次写、只重启一次核心。
++- **建站自动选域名（mo9 修复超时）**：SNI 留空或是 IP 时，点「一键创建」会**自动**走
++  `api/realitySni` 从冷门域名表里挑 ping 最小的填入伪装域名与 handshake 服务器，不需要
++  手动点按钮；兜底绝不再把面板地址（IP）当伪装域名——Realitiy 伪装域名填 IP 会导致握手
++  失败、客户端超时（这是 mo8 用户实测超时的根因）。存量 SNI 是 IP 的旧节点需删掉重建。
++- **四协议统一「自动选域名」按钮（mo10）**：伪装域名 / SNI 框下的「自动选域名」按钮
++  不再只给 VLESS+Reality 显示，Hysteria2 / Trojan / AnyTLS 同样有——点一下即按本机 IP
++  归属国从冷门域名表测 TCP 443 延迟挑最低的填入。对 hy2/trojan/anytls 该域名作自签证书
++  CN/SAN + 客户端 SNI；对 vless 仍作 Reality 握手伪装域名（且建站时仍自动触发一次）。
++- **服务器 DNS 自检（mo11）**：Reality 握手时服务端要解析伪装域名（`dial dest`），有些
++  VPS 镜像 `systemd-resolved` 被禁用但 `/etc/resolv.conf` 仍指向 127.0.0.53——面板一切
++  正常、客户端必然超时（38.84.202.97 实测踩过）。本版三层防护：① 新增后端
++  `api/dnsCheck?domain=` 接口，服务器侧带超时做域名解析自检；② `api/realitySni` 所有
++  候选 TCP 443 探测都失败时**不再假成功**，返回 `allFailed` + `dnsOk`/`dnsError`（区分
++  「服务器 DNS 坏」与「出口 443 不通」），前端遇 DNS 坏不再把兜底域名当成功填进表单；
++  ③ 一键节点与中转向导**建站前对最终伪装域名做服务器侧解析兜底验证**，解析不了当场在
++  表单下弹红色警示条并给出修复指引（`systemctl enable --now systemd-resolved` 或写公共
++  DNS 到 resolv.conf），失败只警告不拦建站，修好 DNS 后无需重启面板立即生效。真机验证：
++  把 resolv.conf 改成 127.0.0.53 完整复刻故障场景，`dnsCheck` 返回 ok=false 带根因、
++  `realitySni` 返回 allFailed=true/dnsOk=false，告警链路正确触发；恢复后一切正常。
 +- **alpn 差异**：只给 hysteria2 两侧写死 `alpn=h3`（QUIC 只跑 h3）；
 +  trojan / anytls / vless 留空不写死，免得跟客户端对不上。
 +- **用户凭据**：hy2 / trojan / anytls 按密码认证，`config.<协议>` 写 `{name, password}`；
@@ -517,6 +542,29 @@ diff -ruN
 +
 +> 提示：脚本里开 BBR 是系统级操作（`sysctl` 改内核参数），面板不代做；如需 BBR
 +> 请自行在 VPS 上执行 `reality.sh` 的 `enable_bbr` 等价步骤。
++
++
++### 2.13 换基线到上游 v1.6.10（1.6.10-mo1）
++
++原本本项目基于上游 1.6.5。1.6.10-mo1 把基线整体换到上游 **v1.6.10**，
++以完整上游源码为底，重放全部 mo 魔改（一键节点 / 中转 / 服务器列表 / DNS 自检 /
++批量导出等），同时一次性吸收上游 v1.6.6 → v1.6.10 的改进：
++
++- **内核升级**：sing-box 1.14.3 → **1.14.7**，Go → **1.27.4**；期间上游合入大量
++  QUIC 会话泄漏、流量统计批量写、订阅兼容性（Happ / Clash UA 自适应、XHTTP、ECH、
++  Gecko 混淆、AnyTLS Padding）与安全加固（面板安全头、安装脚本校验和 fail-closed、DTLS/压缩库安全更新）。
++- **入站启用/禁用开关**（上游 v1.6.8）：入站表格新增"启用"列，禁用态半透明。
++  已与 mo 的入站表格（批量删除 / 用户管理入口）融合。
++- **备份恢复增强 / 设置页只存改动字段 / IP 作 SNI / 带方括号 IPv6**（v1.6.10）。
++
++取舍：
++- **保留 mo 自更新**（`api/updatePanel` + `api/updateInfo`，指向本仓库），删除上游 v1.6.7 起自带的
++  `api/update` + `UpdateService`（指向官方 alireza0 仓库），避免用户误点升级把魔改覆盖成官方版。
++  两者原有的 `isNewerVersion` 重复定义冲突随之消失。
++- 上游新增的 `api/hysteria-realm`、面板内"检查更新"入口（前端 `Update.vue`）随更新系统一并移除。
++
++合并方式：完整上游 v1.6.10 为新基线 + 重放 mo13 补丁。补丁在干净上游上重出，
++`patch --dry-run` 零冲突；前端 162 单测、后端 build/vet、vue-tsc 全部通过。
 +
 +## 3. 相对原魔改版实现上的改进
 +
@@ -600,23 +648,23 @@ diff -ruN
 +
 +### 4.3 本次构建与验证记录
 +
-+本次（`1.6.5-mo8`）在 Windows 本机交叉编译，前端与后端一起重出：
++本次（`1.6.5-mo13`）在 Windows 本机交叉编译，纯前端修复，后端重出：
 +
 +| 项目 | 结果 |
 +|---|---|
 +| 工具链 | **Go 1.27.2**（上游 1.6.5 的 `go.mod` 要求，1.6.3 只要求 1.26.7，低版本直接拒绝编译）+ zig 0.14.1（`zig cc -target x86_64-linux-musl`），`CGO_ENABLED=1` |
 +| 链接 | `-linkmode external -extldflags '-static -s'`，产出全静态 ELF |
-+| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `cc5c68b8067049ac.js`（2 171 961 B）+ `a1a147b25364ab3c.css`（772 141 B）已嵌入 `web/html` |
-+| 单测 | 前端 `vitest` **132 passed**（5 个文件，含新增的 VLESS 默认 uuid+flow 契约用例）；后端 `go test ./util/` 全过 |
-+| amd64 | `s-ui-linux-amd64.tar.gz` **35 295 908 B**（内含 `sui` **99 999 464 B**），sha256 `01306de4…954c`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo8` |
-+| 真机 | 本版在测试 VPS（Debian 12）**完成端到端安装验证**：把新版二进制装上并重启，`curl` 确认面板可访问、登录成功、二进制内嵌新前端（`cc5c68b8067049ac.js` / `protoVless` / `VLESS+Reality` / `sniAuto` 均在）；再走到与「一键节点」页相同的 API 链路建 VLESS+Reality 节点：现场签 Reality 密钥对（4 字节 shortId `a1b2c3d4` + 随机指纹 `firefox`）→ VLESS 入站 + 用户（flow=xtls-rprx-vision）→ 链接 `encryption=none&spx=%2F&headerType=none&security=reality&sid=…&fp=…&sni=…&flow=…` 全部对齐 reality.sh → 确认 sniff 规则写入运行时 sing-box 配置。测试数据已清理，测试机保留新版面板 |
++| 前端 | TypeScript 6.0.3 / vuetify 4.2.6 / vite 8.3.4；`vue-tsc --noEmit` 类型检查**零错误**，`npm run build` 通过，产物 `ce74c59bedb0b10d.js`（2 175 696 B）+ `d8278a37ffc43d8e.css`（772 141 B）已嵌入 `web/html` |
++| 单测 | 前端 `vitest` **144 passed**（8 个文件，新增 4 条用户管理导出回归测试）；后端 `go build` / `go vet` / `go test ./util/` 全过 |
++| amd64 | `s-ui-linux-amd64.tar.gz` **35 298 691 B**（内含 `sui` **100 006 728 B**），sha256 `ef1d0b90ee8856b89705cb3c8c0bc143552905104169c1ccdf967cbe26998640`；ELF 64 位 x86-64 全静态已 strip（无 `.symtab` / `.debug_*`，无动态解释器路径，`libc.so` 无引用），包内二进制确认含 `1.6.5-mo13` |
++| 回归验证 | 新增 `ClientLinks.test.ts` 4 条用例：只请求选中 ID 且保持顺序；Hysteria2/Trojan 可导出但 socks/订阅/外部链接被排除；失败时提示并复位 loading；未勾选不发请求 |
 +
-+相对 `1.6.5-mo7`，前端 bundle 大了 4 711 B（2 167 250 → 2 171 961 B，CSS 不变），
-+二进制大了 4 672 B（99 994 792 → 99 999 464 B），差值全部来自「一键节点」页新增
-+VLESS+Reality 协议（协议按钮 / Reality 密钥对生成 / 自动选域名 / sniff 规则写入 /
-+VLESS uuid+flow 凭据）与对应文案、单测；后端代码未改动（复用 mo7 的 SNI 接口与链接格式）。
++相对 `1.6.5-mo12`，本次修正真实用户管理组件 `ClientLinks.vue`：mo12 修改的是中转页
++使用的 `ExportLinks.vue`，对用户管理无效。旧 `ClientLinks.vue` 还只导出 VLESS，其他协议
++必然显示为空。本版支持 VLESS/VMess/Trojan/Hysteria2/AnyTLS/SS/TUIC，仍仅导出本机
++入站链接。新增 1 个测试文件（4 条用例），前端单测 140 → 144。
 +
-+比 1.6.3 基线小了约 2.4 MB（`sui` 102 457 288 → 99 999 464 B），来自上游 1.6.5 自身的变化。
++比 1.6.3 基线（102 457 288 B）略大，主要是构建环境差异（上游 1.6.5 的变化 + 本版改动）。
 +
 +早前的 `mo1` / `mo2` 在 Debian 12 / 1 核 / 973 MB 内存 VPS 上用 musl-gcc 构建并做过更完整的功能验证，
 +其中后续版本仍然复用的结论：
@@ -706,7 +754,7 @@ diff -ruN
 +├── api/ cmd/ config/ core/ database/ service/ util/ ...     Go 后端
 +├── frontend/src/          前端源码（含 Relay.vue / RelayWizard.vue / ExportLinks.vue 等改动）
 +├── web/html/              前端构建产物，被 go:embed 打进二进制
-+├── patches/               相对上游 1.6.5 的完整 diff
++├── patches/               相对上游 1.6.10 的完整 diff
 +├── install.sh             一键安装脚本
 +├── build-release.sh       跨平台交叉编译 + 打包
 +└── README-mo.md           本文档
@@ -765,11 +813,12 @@ diff -ruN
 +| `service/user.go` | `GetOrCreateToken` |
 +| `cmd/token.go` / `cmd/cmd.go` | `s-ui token` 子命令 |
 +| `util/shadowsocks.go` | SS-2022 32 字节密钥方法 |
-+| `util/realitySni.go` | 新增：Reality SNI 自动选择——按 IP 归属国取候选域名表，并发测 TCP 443 延迟，挑最低的；`api/realitySni` 的实现 |
++| `util/realitySni.go` | 新增：Reality SNI 自动选择——按 IP 归属国取候选域名表，并发测 TCP 443 延迟，挑最低的；`api/realitySni` 的实现。mo11：全部候选探测失败时不再假成功，返回 `allFailed` + `dnsOk`/`dnsError` DNS 诊断 |
++| `util/dnsCheck.go` | 新增（mo11）：`CheckServerDns` 服务器侧带超时域名解析自检；`api/dnsCheck?domain=` 的实现 |
 +| `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
-+| `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选） |
++| `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选）；mo11 注册 `api/dnsCheck`（GET，参数 domain） |
 +| `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-+| `config/version` | `1.6.5-mo8` |
++| `config/version` | `1.6.10-mo1` |
 +
 +前端：
 +
@@ -777,10 +826,11 @@ diff -ruN
 +|---|---|
 +| `src/layouts/default/Drawer.vue` | 菜单项 + 当前管理对象提示（新增「一键节点」入口） |
 +| `src/layouts/modals/Client.vue` | 新增 `presetInbounds`：从别处新增用户时预勾入站 |
-+| `src/layouts/modals/ExportLinks.vue` | 新增：导出订阅 URL / 分享链接弹窗 |
++| `src/layouts/modals/ExportLinks.vue` | 新增：导出订阅 URL / 分享链接弹窗。mo12：声明并使用 `clientIds`，勾选用户时订阅与分享链接只导出选中项，未勾选才导出全部 |
++| `src/layouts/modals/ClientLinks.vue` | 用户管理实际调用的节点导出弹窗。mo13：从只导出 VLESS 改为支持 VLESS/VMess/Trojan/Hysteria2/AnyTLS/SS/TUIC，排除 socks/订阅/外部链接，按勾选顺序导出并补失败提示；新增 4 条回归测试 |
 +| `src/layouts/modals/RelayUsers.vue` | 新增：中转用户管理（列表 / 增删改 / 启用 / 二维码） |
 +| `src/layouts/modals/RelayLinks.vue` | 新增：中转节点链接弹窗（按用户列出 hy2 等链接 / 复制 / 二维码 / Base64） |
-+| `src/layouts/modals/RelayWizard.vue` | 新增：添加中转向导。两种模式：接入已有入站 / 批量自动建站（每行链接生成入站+用户+出站+规则）；自动建站支持 `vless+reality`、`hysteria2+住宅IP`、`anytls+住宅IP` 三种入口协议（socks5 列表与地址/SNI/证书字段 hy2 与 anytls 共用，混淆仅 hy2）。VLESS+Reality 新增「自动选域名」按钮（`api/realitySni`）；Reality 参数对齐 rainbowgag/Reality- 脚本（4字节 shortId / 随机指纹 / sniffing） |
++| `src/layouts/modals/RelayWizard.vue` | 新增：添加中转向导。两种模式：接入已有入站 / 批量自动建站（每行链接生成入站+用户+出站+规则）；自动建站支持 `vless+reality`、`hysteria2+住宅IP`、`anytls+住宅IP` 三种入口协议（socks5 列表与地址/SNI/证书字段 hy2 与 anytls 共用，混淆仅 hy2）。VLESS+Reality 新增「自动选域名」按钮（`api/realitySni`）；Reality 参数对齐 rainbowgag/Reality- 脚本（4字节 shortId / 随机指纹 / sniffing）。mo11：allFailed/DNS 坏识别 + `verifyServerDns` 建站前兜底验证 + DNS 坏红色警示条 |
 +| `src/layouts/modals/Server.vue` | 新增：服务器增改弹窗 |
 +| `src/locales/{en,zhcn,zhtw}.ts` | 新增文案（三份的覆盖范围见 §8） |
 +| `src/plugins/api.ts` | 每个请求注入 `X-Remote-Server` |
@@ -789,7 +839,7 @@ diff -ruN
 +| `src/store/modules/data.ts` | servers / currentServer / loadServers / switchServer |
 +| `src/types/servers.ts` | 新增：Server 类型 |
 +| `src/views/Relay.vue` | 新增：中转管理页（每张卡片带测速 / 用户管理 / 节点链接） |
-+| `src/views/Quick.vue` | 新增：一键节点页（hysteria2 / trojan / anytls / vless+reality 四选一，批量建本机入站 + 用户，摊链接；右侧列当前协议已有节点）。VLESS+Reality 复用 api/keypairs?k=reality 现场签密钥对、api/realitySni 自动选域名，参数对齐 rainbowgag/Reality-（4字节 shortId / 随机指纹 / sniff route 规则），凭据用 createClient 默认 uuid+flow |
++| `src/views/Quick.vue` | 新增：一键节点页（hysteria2 / trojan / anytls / vless+reality 四选一，批量建本机入站 + 用户，摊链接；右侧列当前协议已有节点）。VLESS+Reality 复用 api/keypairs?k=reality 现场签密钥对、api/realitySni 自动选域名，参数对齐 rainbowgag/Reality-（4字节 shortId / 随机指纹 / sniff route 规则），凭据用 createClient 默认 uuid+flow。mo9：SNI 空/IP 自动选域名、兜底不再退回面板 IP；mo10：自动选域名按钮四协议通用；mo11：allFailed/DNS 坏识别 + `verifyServerDns` 建站前兜底验证 + DNS 坏红色警示条 |
 +| `src/plugins/naming.ts` | 新增：safeName / currentHost / normalizeHost / remarkOf（中转向导与一键节点共用） |
 +| `src/views/Servers.vue` | 新增：服务器列表页 |
 +| `src/views/Settings.vue` | 版本检查 + 一键升级按钮 |
@@ -808,8 +858,8 @@ diff -ruN
 +
 +`patches/backend.patch`、`patches/frontend.patch` 是相对上游的完整 diff，便于逐行审阅。
 diff -ruN
---- a/README.md	2026-10-15 19:44:34.000000000 +0800
-+++ b/README.md	2026-10-23 21:48:46.602436900 +0800
+--- a/README.md	2026-12-15 22:57:44.956555100 +0800
++++ b/README.md	2026-12-15 22:35:43.890382500 +0800
 @@ -1,4 +1,11 @@
 -# S-UI
 +# S-UI面板魔改
@@ -824,8 +874,8 @@ diff -ruN
  
  ![](https://img.shields.io/github/v/release/alireza0/s-ui.svg)
 diff -ruN
---- a/api/apiHandler.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/api/apiHandler.go	2026-12-01 09:53:33.897969800 +0800
+--- a/api/apiHandler.go	2026-12-15 22:57:44.978494400 +0800
++++ b/api/apiHandler.go	2026-12-15 22:42:12.939360600 +0800
 @@ -27,6 +27,9 @@
  			checkLogin(c)
  		}
@@ -845,7 +895,16 @@ diff -ruN
  	case "restartApp":
  		a.ApiService.RestartApp(c)
  	case "restartSb":
-@@ -79,7 +84,7 @@
+@@ -64,8 +69,6 @@
+ 		a.apiv2.ReloadTokens()
+ 	case "closeSessions":
+ 		a.ApiService.CloseSessions(c)
+-	case "update":
+-		a.ApiService.Upgrade(c)
+ 	case "getCertPing":
+ 		a.ApiService.GetCertPing(c)
+ 	default:
+@@ -81,7 +84,7 @@
  		a.ApiService.Logout(c)
  	case "load":
  		a.ApiService.LoadData(c)
@@ -854,7 +913,7 @@ diff -ruN
  		err := a.ApiService.LoadPartialData(c, []string{action})
  		if err != nil {
  			jsonMsg(c, action, err)
-@@ -91,6 +96,8 @@
+@@ -93,6 +96,8 @@
  		a.ApiService.GetSettings(c)
  	case "stats":
  		a.ApiService.GetStats(c)
@@ -863,29 +922,41 @@ diff -ruN
  	case "status":
  		a.ApiService.GetStatus(c)
  	case "onlines":
-@@ -111,6 +118,10 @@
+@@ -105,8 +110,6 @@
+ 		a.ApiService.CheckChanges(c)
+ 	case "keypairs":
+ 		a.ApiService.GetKeypairs(c)
+-	case "checkUpdate":
+-		a.ApiService.CheckUpdate(c)
+ 	case "getdb":
+ 		a.ApiService.GetDb(c)
+ 	case "tokens":
+@@ -115,6 +118,12 @@
  		a.ApiService.GetSingboxConfig(c)
  	case "checkOutbound":
  		a.ApiService.GetCheckOutbound(c)
 +	case "realitySni":
 +		a.ApiService.GetRealitySni(c)
++	case "dnsCheck":
++		a.ApiService.GetDnsCheck(c)
 +	case "testServer":
 +		a.ApiService.TestServer(c)
  	default:
  		jsonMsg(c, "failed", common.NewError("unknown action: ", action))
  	}
 diff -ruN
---- a/api/apiService.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/api/apiService.go	2026-12-01 09:53:33.946948000 +0800
-@@ -28,6 +28,7 @@
+--- a/api/apiService.go	2026-12-15 22:57:44.979491600 +0800
++++ b/api/apiService.go	2026-12-15 22:42:12.938361500 +0800
+@@ -28,7 +28,7 @@
  	service.PanelService
  	service.StatsService
  	service.ServerService
+-	service.UpdateService
 +	service.ServerListService
  }
  
  func (a *ApiService) LoadData(c *gin.Context) {
-@@ -166,6 +167,12 @@
+@@ -167,6 +167,12 @@
  				return err
  			}
  			data[obj] = clients
@@ -898,7 +969,7 @@ diff -ruN
  		case "config":
  			config, err := a.SettingService.GetConfig()
  			if err != nil {
-@@ -203,6 +210,24 @@
+@@ -204,6 +210,24 @@
  	jsonObj(c, data, err)
  }
  
@@ -923,7 +994,23 @@ diff -ruN
  func (a *ApiService) GetStats(c *gin.Context) {
  	resource := c.Query("resource")
  	tag := c.Query("tag")
-@@ -481,3 +506,14 @@
+@@ -281,15 +305,6 @@
+ 	jsonObj(c, keypair, nil)
+ }
+ 
+-func (a *ApiService) CheckUpdate(c *gin.Context) {
+-	jsonObj(c, a.UpdateService.CheckUpdate(), nil)
+-}
+-
+-func (a *ApiService) Upgrade(c *gin.Context) {
+-	err := a.UpdateService.Upgrade()
+-	jsonMsg(c, "update", err)
+-}
+-
+ func (a *ApiService) GetDb(c *gin.Context) {
+ 	exclude := c.Query("exclude")
+ 	db, err := database.GetDb(exclude)
+@@ -541,3 +556,33 @@
  	tlsPing, err := util.GetTlsPing(domain, port)
  	jsonObj(c, tlsPing, err)
  }
@@ -938,9 +1025,28 @@ diff -ruN
 +	}
 +	jsonObj(c, util.SelectRealitySni(ip), nil)
 +}
++
++// GetDnsCheck 服务器侧 DNS 解析自检：api/dnsCheck?domain=xxx。
++// Reality 伪装域名必须能被服务器自己解析（握手要 dial dest），
++// 有些 VPS 镜像 systemd-resolved 没起、resolv.conf 指向无人监听的
++// 127.0.0.53 —— 面板正常但握手必失败。前端选完域名后调这个接口
++// 兜底验证，DNS 坏了当场报警并给出修复指引，不等客户端超时才发现。
++func (a *ApiService) GetDnsCheck(c *gin.Context) {
++	domain := c.Query("domain")
++	ips, err := util.CheckServerDns(domain)
++	result := util.DnsCheckResult{Domain: domain}
++	if err != nil {
++		result.Ok = false
++		result.Error = err.Error()
++	} else {
++		result.Ok = true
++		result.Ips = ips
++	}
++	jsonObj(c, result, nil)
++}
 diff -ruN
 --- a/api/remote.go	1970-01-01 08:00:00.000000000 +0800
-+++ b/api/remote.go	2026-10-23 21:48:02.842654500 +0800
++++ b/api/remote.go	2026-12-15 22:35:43.924843500 +0800
 @@ -0,0 +1,258 @@
 +package api
 +
@@ -1202,8 +1308,8 @@ diff -ruN
 +}
 diff -ruN
 --- a/build-release.sh	1970-01-01 08:00:00.000000000 +0800
-+++ b/build-release.sh	2026-10-23 21:48:46.603435100 +0800
-@@ -0,0 +1,168 @@
++++ b/build-release.sh	2026-12-16 00:17:54.476227900 +0800
+@@ -0,0 +1,172 @@
 +#!/bin/sh
 +# Cross-compile the Linux release archives.
 +#
@@ -1364,7 +1470,11 @@ diff -ruN
 +chmod +x "$OUT/install.sh"
 +
 +if [ -n "$(ls -A "$OUT" 2>/dev/null)" ]; then
-+    ( cd "$OUT" && sha256sum ./*.tar.gz > SHA256SUMS )
++    # NOTE: do NOT use `sha256sum ./*.tar.gz` here — globbing with the ./
++    # prefix writes entries like "*./s-ui-linux-amd64.tar.gz", but install.sh's
++    # verify_checksum only matches "name" or "*name" (no ./ prefix), so a
++    # fail-closed install aborts with "could not be used to verify".
++    ( cd "$OUT" && sha256sum *.tar.gz > SHA256SUMS )
 +fi
 +
 +echo
@@ -1373,8 +1483,8 @@ diff -ruN
 +[ -n "$built" ] && ( cd "$OUT" && cat SHA256SUMS )
 +exit 0
 diff -ruN
---- a/cmd/cmd.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/cmd/cmd.go	2026-10-23 21:48:02.797774500 +0800
+--- a/cmd/cmd.go	2026-12-15 22:57:44.994452700 +0800
++++ b/cmd/cmd.go	2026-12-15 22:35:43.938002600 +0800
 @@ -17,6 +17,7 @@
  	adminCmd := flag.NewFlagSet("admin", flag.ExitOnError)
  	settingCmd := flag.NewFlagSet("setting", flag.ExitOnError)
@@ -1428,7 +1538,7 @@ diff -ruN
  		if err != nil {
 diff -ruN
 --- a/cmd/token.go	1970-01-01 08:00:00.000000000 +0800
-+++ b/cmd/token.go	2026-10-23 21:48:02.798771100 +0800
++++ b/cmd/token.go	2026-12-15 22:35:43.944795500 +0800
 @@ -0,0 +1,43 @@
 +package cmd
 +
@@ -1474,8 +1584,8 @@ diff -ruN
 +	fmt.Println(token)
 +}
 diff -ruN
---- a/config/config.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/config/config.go	2026-10-23 21:48:02.858611300 +0800
+--- a/config/config.go	2026-12-15 22:57:45.020383900 +0800
++++ b/config/config.go	2026-12-15 22:35:43.950032500 +0800
 @@ -28,6 +28,46 @@
  	return strings.TrimSpace(version)
  }
@@ -1524,15 +1634,16 @@ diff -ruN
  	return strings.TrimSpace(name)
  }
 diff -ruN
---- a/config/version	2026-10-15 19:44:34.000000000 +0800
-+++ b/config/version	2026-12-01 10:21:19.960569600 +0800
+--- a/config/version	2026-12-15 22:34:54.525825700 +0800
++++ b/config/version	2026-12-16 00:16:46.087848600 +0800
 @@ -1 +1 @@
--1.6.5
+-1.6.10
 \ No newline at end of file
-+1.6.5-mo8
++1.6.10-mo2
+\ No newline at end of file
 diff -ruN
 --- a/database/model/server.go	1970-01-01 08:00:00.000000000 +0800
-+++ b/database/model/server.go	2026-10-23 21:48:02.813731800 +0800
++++ b/database/model/server.go	2026-12-15 22:35:43.971759400 +0800
 @@ -0,0 +1,21 @@
 +package model
 +
@@ -1556,8 +1667,8 @@ diff -ruN
 +	Remark string `json:"remark" form:"remark"`
 +}
 diff -ruN
---- a/database/schema.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/database/schema.go	2026-10-23 21:48:02.815727300 +0800
+--- a/database/schema.go	2026-12-15 22:57:45.194332300 +0800
++++ b/database/schema.go	2026-12-15 22:35:43.978178100 +0800
 @@ -31,6 +31,7 @@
  		{"stats", &model.Stats{}, copyRows[model.Stats]},
  		{"clients", &model.Client{}, copyRows[model.Client]},
@@ -1567,8 +1678,8 @@ diff -ruN
  }
  
 diff -ruN
---- a/install.sh	2026-10-15 19:44:34.000000000 +0800
-+++ b/install.sh	2026-10-23 21:48:46.608420900 +0800
+--- a/install.sh	2026-12-15 22:57:44.952566600 +0800
++++ b/install.sh	2026-12-15 22:35:43.989973500 +0800
 @@ -8,6 +8,65 @@
  cur_dir=$(pwd)
  
@@ -1635,7 +1746,7 @@ diff -ruN
  # Localization
  #
  # The installer speaks the six languages of the panel UI:
-@@ -279,6 +338,37 @@
+@@ -291,6 +350,37 @@
  d zhtw access_panel "您可以透過以下 URL 存取面板："
  d zhtw executing "正在執行..."
  
@@ -1673,7 +1784,7 @@ diff -ruN
  # t <key> — return the localized message, falling back to English.
  t() {
      local var="MSG_${lang}_$1"
-@@ -385,6 +475,11 @@
+@@ -397,6 +487,11 @@
      echo -e "${yellow}$(t migrating)${plain}"
      /usr/local/s-ui/sui migrate
  
@@ -1685,7 +1796,7 @@ diff -ruN
      echo -e "${yellow}$(t finished_modify)${plain}"
      read -r -p "$(t ask_modify)" config_confirm
      if [[ "${config_confirm}" == "y" || "${config_confirm}" == "Y" ]]; then
-@@ -455,6 +550,90 @@
+@@ -467,6 +562,90 @@
      fi
  }
  
@@ -1776,47 +1887,7 @@ diff -ruN
  prepare_services() {
      if [[ "${init_system}" == "systemd" ]]; then
          if [[ -f "/etc/systemd/system/sing-box.service" ]]; then
-@@ -496,14 +675,32 @@
-         return 0
-     fi
- 
--    # Matched by filename, and the leading * that sha256sum writes for a binary
--    # entry is accepted. Comparing the hashes directly rather than piping into
--    # `sha256sum -c` keeps this independent of the working directory, which the
--    # paths in a SHA256SUMS file are relative to.
--    expected=$(awk -v f="$name" '$2 == f || $2 == "*" f { print $1; exit }' "$sums")
-+    # Matched by filename, after stripping the decorations the various sha256sum
-+    # invocations put in front of it: '*' for binary mode (sha256sum -b), and
-+    # './' when the file was named as a relative path. Missing the './' case is
-+    # what made this check silently pointless -- our own release publishes
-+    # "./s-ui-linux-amd64.tar.gz", which never equalled the bare basename, so
-+    # every install took the "no SHA256SUMS" branch and downloaded unverified.
-+    #
-+    # Comparing the hashes directly rather than piping into `sha256sum -c` keeps
-+    # this independent of the working directory, which the paths in a SHA256SUMS
-+    # file are relative to.
-+    expected=$(awk -v f="$name" '
-+        {
-+            p = $2
-+            sub(/^\*/, "", p)
-+            sub(/^\.\//, "", p)
-+            if (p == f) { print $1; exit }
-+        }' "$sums")
-+
-+    # The file is there but says nothing about this archive. That is not the
-+    # "release predates checksums" case handled above -- it means the sums are
-+    # for something else (a 404 page saved by wget, a leftover from another
-+    # build, a tampered list). Installing anyway would hide exactly the attack
-+    # this check exists to catch, so refuse.
-     if [[ -z "$expected" ]]; then
--        echo -e "${yellow}$(t no_checksums)${plain}"
--        return 0
-+        echo -e "${red}$(t checksum_fail)${plain}"
-+        return 1
-     fi
- 
-     actual=$(sha256sum "$archive" | awk '{ print $1 }')
-@@ -526,7 +723,7 @@
+@@ -552,7 +731,7 @@
      local sums="$workdir/SHA256SUMS"
  
      if [ $# == 0 ]; then
@@ -1825,7 +1896,7 @@ diff -ruN
          if [[ ! -n "$last_version" ]]; then
              echo -e "${red}$(t fetch_fail)${plain}"
              exit 1
-@@ -540,7 +737,7 @@
+@@ -566,7 +745,7 @@
      # No --no-check-certificate. It was on every download here, which turns the
      # whole install into an unauthenticated fetch: anyone able to intercept it
      # chooses the binary that then runs as root.
@@ -1834,7 +1905,7 @@ diff -ruN
      if ! fetch "${base}/s-ui-linux-$(arch).tar.gz" "$archive"; then
          if [ $# == 0 ]; then
              echo -e "${red}$(t download_fail)${plain}"
-@@ -597,7 +794,10 @@
+@@ -630,7 +809,10 @@
          systemctl enable s-ui --now
      fi
  
@@ -1846,7 +1917,7 @@ diff -ruN
      echo -e "$(t access_panel)${green}"
      /usr/local/s-ui/sui uri
      echo -e "${plain}"
-@@ -605,6 +805,23 @@
+@@ -638,6 +820,23 @@
      s-ui help
  }
  
@@ -1871,8 +1942,8 @@ diff -ruN
  install_base
  install_s-ui $1
 diff -ruN
---- a/s-ui.sh	2026-10-15 19:44:34.000000000 +0800
-+++ b/s-ui.sh	2026-10-23 21:48:46.613407800 +0800
+--- a/s-ui.sh	2026-12-15 22:57:44.959545300 +0800
++++ b/s-ui.sh	2026-12-15 22:42:18.687549400 +0800
 @@ -17,6 +17,27 @@
      echo -e "${green}[INF] $* ${plain}"
  }
@@ -1901,35 +1972,26 @@ diff -ruN
  [[ $EUID -ne 0 ]] && LOGE "ERROR: You must be root to run this script! \n" && exit 1
  
  if [[ -f /etc/os-release ]]; then
-@@ -83,7 +104,7 @@
+@@ -90,7 +111,7 @@
+ # latest_tag prints the newest published release tag, resolved the same
+ # way install.sh resolves it.
+ latest_tag() {
+-    curl -Ls "https://api.github.com/repos/alireza0/s-ui/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/'
++    curl -Ls "https://api.github.com/repos/${SUI_REPO}/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/'
  }
  
- install() {
--    bash <(curl -Ls https://raw.githubusercontent.com/alireza0/s-ui/main/install.sh)
-+    bash <(curl -Ls https://raw.githubusercontent.com/${SUI_REPO}/main/install.sh)
-     if [[ $? == 0 ]]; then
-         if [[ $# == 0 ]]; then
-             start
-@@ -102,7 +123,7 @@
-         fi
-         return 0
+ # run_installer runs install.sh taken from a release tag, never from the
+@@ -112,7 +133,7 @@
+         return 1
      fi
--    bash <(curl -Ls https://raw.githubusercontent.com/alireza0/s-ui/main/install.sh)
-+    bash <(curl -Ls https://raw.githubusercontent.com/${SUI_REPO}/main/install.sh)
-     if [[ $? == 0 ]]; then
-         LOGI "Update is complete, Panel has automatically restarted "
-         exit 0
-@@ -118,7 +139,7 @@
-     exit 1
-     fi
- 
--    download_link="https://raw.githubusercontent.com/alireza0/s-ui/main/install.sh"
-+    download_link="https://raw.githubusercontent.com/${SUI_REPO}/main/install.sh"
- 
-     install_command="bash <(curl -Ls $download_link) $panel_version"
- 
-@@ -126,30 +147,55 @@
-     eval $install_command
+     installer=$(mktemp)
+-    if ! curl -fLs -o "$installer" "https://raw.githubusercontent.com/alireza0/s-ui/${tag}/install.sh" || [[ ! -s "$installer" ]] || ! bash -n "$installer"; then
++    if ! curl -fLs -o "$installer" "https://raw.githubusercontent.com/${SUI_REPO}/${tag}/install.sh" || [[ ! -s "$installer" ]] || ! bash -n "$installer"; then
+         rm -f "$installer"
+         LOGE "Failed to download the installer for ${tag}, Please check whether the machine can connect Github"
+         return 1
+@@ -161,30 +182,55 @@
+     run_installer "$panel_version"
  }
  
 +# uninstall removes the program and the service but keeps /etc/s-ui, which holds
@@ -2001,16 +2063,16 @@ diff -ruN
      echo ""
  
      if [[ $# == 0 ]]; then
-@@ -323,7 +369,7 @@
- update_shell() {
-     # Certificate verification stays on: this file is about to be installed as
-     # /usr/bin/s-ui and run as root.
--    wget -O /usr/bin/s-ui -N https://github.com/alireza0/s-ui/raw/main/s-ui.sh
-+    wget -O /usr/bin/s-ui -N https://github.com/${SUI_REPO}/raw/main/s-ui.sh
-     if [[ $? != 0 ]]; then
+@@ -369,7 +415,7 @@
+         return 0
+     fi
+     tmp=$(mktemp /usr/bin/.s-ui.XXXXXX)
+-    if ! wget -q -O "$tmp" "https://github.com/alireza0/s-ui/raw/${tag}/s-ui.sh" || ! bash -n "$tmp"; then
++    if ! wget -q -O "$tmp" "https://github.com/${SUI_REPO}/raw/${tag}/s-ui.sh" || ! bash -n "$tmp"; then
+         rm -f "$tmp"
          echo ""
          LOGE "Failed to download script, Please check whether the machine can connect Github"
-@@ -895,7 +941,9 @@
+@@ -941,7 +987,9 @@
      echo -e "s-ui log          - Check s-ui Logs"
      echo -e "s-ui update       - Update"
      echo -e "s-ui install      - Install"
@@ -2021,7 +2083,7 @@ diff -ruN
      echo -e "s-ui help         - Control Menu Usage"
      echo -e "------------------------------------------"
  }
-@@ -931,9 +979,11 @@
+@@ -977,9 +1025,11 @@
    ${green}19.${plain} SSL Certificate Management
    ${green}20.${plain} Cloudflare SSL Certificate
  ————————————————————————————————
@@ -2034,7 +2096,7 @@ diff -ruN
  
      case "${num}" in
      0)
-@@ -949,7 +999,7 @@
+@@ -995,7 +1045,7 @@
          check_install && custom_version
          ;;
      4)
@@ -2043,7 +2105,7 @@ diff -ruN
          ;;
      5)
          check_install && reset_admin
-@@ -999,8 +1049,11 @@
+@@ -1045,8 +1095,11 @@
      20)
          ssl_cert_issue_CF
          ;;
@@ -2056,7 +2118,7 @@ diff -ruN
          ;;
      esac
  }
-@@ -1035,7 +1088,15 @@
+@@ -1081,7 +1134,15 @@
          check_uninstall 0 && install 0
          ;;
      "uninstall")
@@ -2074,8 +2136,8 @@ diff -ruN
      *) show_usage ;;
      esac
 diff -ruN
---- a/service/config.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/service/config.go	2026-10-23 21:48:02.757880800 +0800
+--- a/service/config.go	2026-12-15 22:57:45.226139400 +0800
++++ b/service/config.go	2026-12-15 22:35:44.017411400 +0800
 @@ -35,6 +35,7 @@
  	OutboundService
  	ServicesService
@@ -2097,8 +2159,8 @@ diff -ruN
  		err = s.SettingService.SaveConfig(tx, data)
  		if err != nil {
 diff -ruN
---- a/service/panel.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/service/panel.go	2026-10-23 21:48:02.760873200 +0800
+--- a/service/panel.go	2026-12-15 22:57:45.245091000 +0800
++++ b/service/panel.go	2026-12-15 22:35:44.025872200 +0800
 @@ -1,11 +1,19 @@
  package service
  
@@ -2365,7 +2427,7 @@ diff -ruN
 +}
 diff -ruN
 --- a/service/serverlist.go	1970-01-01 08:00:00.000000000 +0800
-+++ b/service/serverlist.go	2026-10-23 21:48:02.758878200 +0800
++++ b/service/serverlist.go	2026-12-15 22:35:44.031742800 +0800
 @@ -0,0 +1,58 @@
 +package service
 +
@@ -2426,8 +2488,633 @@ diff -ruN
 +	}
 +}
 diff -ruN
---- a/service/user.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/service/user.go	2026-10-23 21:48:02.756884800 +0800
+--- a/service/update.go	2026-12-15 22:57:45.266035200 +0800
++++ b/service/update.go	1970-01-01 08:00:00.000000000 +0800
+@@ -1,157 +0,0 @@
+-package service
+-
+-import (
+-	"encoding/json"
+-	"net/http"
+-	"strconv"
+-	"strings"
+-	"sync"
+-	"time"
+-
+-	"github.com/alireza0/s-ui/config"
+-	"github.com/alireza0/s-ui/logger"
+-	"github.com/alireza0/s-ui/util/common"
+-)
+-
+-const (
+-	latestReleaseURL = "https://api.github.com/repos/alireza0/s-ui/releases/latest"
+-	// GitHub allows 60 unauthenticated calls an hour per IP, shared with
+-	// whatever else runs on the host; a release check needs nowhere near that.
+-	updateCheckTTL = 6 * time.Hour
+-	// A failed lookup is retried sooner, but not on every page load of a
+-	// server that cannot reach GitHub at all.
+-	updateRetryTTL = 30 * time.Minute
+-)
+-
+-// How this installation can be updated, which decides what the panel offers:
+-// an in-place upgrade, or instructions for the operator.
+-const (
+-	UpdateSystemd = "systemd"
+-	UpdateDocker  = "docker"
+-	UpdateManual  = "manual"
+-)
+-
+-type UpdateInfo struct {
+-	Current   string `json:"current"`
+-	Latest    string `json:"latest"`
+-	URL       string `json:"url"`
+-	HasUpdate bool   `json:"hasUpdate"`
+-	Method    string `json:"method"`
+-	tag       string
+-}
+-
+-type UpdateService struct{}
+-
+-var updateCache struct {
+-	sync.Mutex
+-	info      UpdateInfo
+-	checkedAt time.Time
+-	ttl       time.Duration
+-}
+-
+-// CheckUpdate reports the newest published release against the running
+-// version. The lookup is cached for every admin, and a failure answers with
+-// no newer version rather than an error: the panel only shows the result.
+-func (s *UpdateService) CheckUpdate() UpdateInfo {
+-	updateCache.Lock()
+-	defer updateCache.Unlock()
+-	if !updateCache.checkedAt.IsZero() && time.Since(updateCache.checkedAt) < updateCache.ttl {
+-		return updateCache.info
+-	}
+-
+-	current := config.GetVersion()
+-	info := UpdateInfo{Current: current, Method: updateMethod()}
+-	tag, url, err := fetchLatestRelease()
+-	updateCache.ttl = updateCheckTTL
+-	if err != nil {
+-		logger.Warning("unable to check for a new release:", err)
+-		updateCache.ttl = updateRetryTTL
+-	} else {
+-		info.Latest = strings.TrimPrefix(tag, "v")
+-		info.URL = url
+-		info.tag = tag
+-		info.HasUpdate = isNewerVersion(info.Latest, current)
+-	}
+-	updateCache.info = info
+-	updateCache.checkedAt = time.Now()
+-	return info
+-}
+-
+-func fetchLatestRelease() (string, string, error) {
+-	req, err := http.NewRequest("GET", latestReleaseURL, nil)
+-	if err != nil {
+-		return "", "", err
+-	}
+-	req.Header.Set("Accept", "application/vnd.github+json")
+-	req.Header.Set("User-Agent", config.GetName()+"/"+config.GetVersion())
+-
+-	client := &http.Client{Timeout: 10 * time.Second}
+-	resp, err := client.Do(req)
+-	if err != nil {
+-		return "", "", err
+-	}
+-	defer resp.Body.Close()
+-	if resp.StatusCode != http.StatusOK {
+-		return "", "", common.NewErrorf("release check: unexpected status code %d", resp.StatusCode)
+-	}
+-	var release struct {
+-		TagName string `json:"tag_name"`
+-		HtmlURL string `json:"html_url"`
+-	}
+-	if err := json.NewDecoder(resp.Body).Decode(&release); err != nil {
+-		return "", "", err
+-	}
+-	if release.TagName == "" {
+-		return "", "", common.NewError("release check: no tag in the answer")
+-	}
+-	// The panel renders this URL as a link the operator is invited to
+-	// click while logged in, and Vue's href binding does not filter
+-	// schemes, so only the expected GitHub URL is handed on.
+-	if !strings.HasPrefix(release.HtmlURL, "https://github.com/") {
+-		return "", "", common.NewError("release check: unexpected URL in the answer")
+-	}
+-	return release.TagName, release.HtmlURL, nil
+-}
+-
+-// isNewerVersion compares dotted numeric versions. Anything that does not
+-// parse is never newer, so a malformed tag cannot raise a false alert.
+-func isNewerVersion(latest, current string) bool {
+-	l, ok := parseVersion(latest)
+-	if !ok {
+-		return false
+-	}
+-	c, ok := parseVersion(current)
+-	if !ok {
+-		return false
+-	}
+-	for i := 0; i < len(l) || i < len(c); i++ {
+-		var lv, cv int
+-		if i < len(l) {
+-			lv = l[i]
+-		}
+-		if i < len(c) {
+-			cv = c[i]
+-		}
+-		if lv != cv {
+-			return lv > cv
+-		}
+-	}
+-	return false
+-}
+-
+-func parseVersion(v string) ([]int, bool) {
+-	v = strings.TrimPrefix(strings.TrimSpace(v), "v")
+-	if v == "" {
+-		return nil, false
+-	}
+-	parts := strings.Split(v, ".")
+-	nums := make([]int, len(parts))
+-	for i, p := range parts {
+-		n, err := strconv.Atoi(p)
+-		if err != nil || n < 0 {
+-			return nil, false
+-		}
+-		nums[i] = n
+-	}
+-	return nums, true
+-}
+diff -ruN
+--- a/service/update_test.go	2026-12-15 22:57:45.267034100 +0800
++++ b/service/update_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -1,97 +0,0 @@
+-package service
+-
+-import (
+-	"archive/tar"
+-	"compress/gzip"
+-	"os"
+-	"path/filepath"
+-	"testing"
+-)
+-
+-func TestIsNewerVersion(t *testing.T) {
+-	cases := []struct {
+-		latest, current string
+-		want            bool
+-	}{
+-		{"1.6.7", "1.6.6", true},
+-		{"v1.7.0", "1.6.6", true},
+-		{"1.10.0", "1.9.9", true},
+-		{"1.6.6", "1.6.6", false},
+-		{"1.6.5", "1.6.6", false},
+-		{"1.6.6.1", "1.6.6", true},
+-		{"1.6", "1.6.0", false},
+-		{"1.7.0-beta", "1.6.6", false},
+-		{"", "1.6.6", false},
+-		{"1.6.7", "dev", false},
+-	}
+-	for _, tc := range cases {
+-		if got := isNewerVersion(tc.latest, tc.current); got != tc.want {
+-			t.Errorf("isNewerVersion(%q, %q) = %v, want %v", tc.latest, tc.current, got, tc.want)
+-		}
+-	}
+-}
+-
+-func TestChecksumFor(t *testing.T) {
+-	sums := "aaa  s-ui-linux-amd64.tar.gz\nBBB *s-ui-linux-arm64.tar.gz\nccc  s-ui-windows-amd64.zip\n"
+-	if got := checksumFor(sums, "s-ui-linux-amd64.tar.gz"); got != "aaa" {
+-		t.Errorf("plain entry = %q", got)
+-	}
+-	if got := checksumFor(sums, "s-ui-linux-arm64.tar.gz"); got != "bbb" {
+-		t.Errorf("binary entry = %q", got)
+-	}
+-	if got := checksumFor(sums, "s-ui-linux-386.tar.gz"); got != "" {
+-		t.Errorf("missing entry = %q", got)
+-	}
+-}
+-
+-func TestExtractReleaseIgnoresOtherPaths(t *testing.T) {
+-	dir := t.TempDir()
+-	archive := filepath.Join(dir, "r.tar.gz")
+-	f, err := os.Create(archive)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	gz := gzip.NewWriter(f)
+-	tw := tar.NewWriter(gz)
+-	for name, body := range map[string]string{
+-		"s-ui/sui":          "bin",
+-		"s-ui/s-ui.sh":      "sh",
+-		"../sui":            "evil",
+-		"s-ui/../../x":      "evil",
+-		"other/s-ui.sh":     "evil",
+-		"s-ui/s-ui.service": "unit",
+-	} {
+-		tw.WriteHeader(&tar.Header{Name: name, Mode: 0644, Size: int64(len(body)), Typeflag: tar.TypeReg})
+-		tw.Write([]byte(body))
+-	}
+-	tw.Close()
+-	gz.Close()
+-	f.Close()
+-
+-	out := filepath.Join(dir, "out")
+-	os.Mkdir(out, 0700)
+-	if err := extractRelease(archive, out); err != nil {
+-		t.Fatal(err)
+-	}
+-	entries, _ := os.ReadDir(out)
+-	if len(entries) != 3 {
+-		t.Fatalf("extracted %d files, want 3", len(entries))
+-	}
+-	if b, _ := os.ReadFile(filepath.Join(out, "sui")); string(b) != "bin" {
+-		t.Errorf("sui = %q", b)
+-	}
+-	if b, _ := os.ReadFile(filepath.Join(out, "s-ui.sh")); string(b) != "sh" {
+-		t.Errorf("s-ui.sh = %q", b)
+-	}
+-	if _, err := os.Stat(filepath.Join(dir, "x")); err == nil {
+-		t.Error("an entry escaped the destination")
+-	}
+-}
+-
+-func TestReleaseTagPattern(t *testing.T) {
+-	for tag, want := range map[string]bool{"v1.6.7": true, "1.7.0": true, "v1.7.0-beta": false, "v1;rm": false, "": false} {
+-		if got := releaseTagPattern.MatchString(tag); got != want {
+-			t.Errorf("tag %q: got %v, want %v", tag, got, want)
+-		}
+-	}
+-}
+diff -ruN
+--- a/service/upgrade.go	2026-12-15 22:57:45.269028400 +0800
++++ b/service/upgrade.go	1970-01-01 08:00:00.000000000 +0800
+@@ -1,359 +0,0 @@
+-package service
+-
+-import (
+-	"archive/tar"
+-	"bufio"
+-	"compress/gzip"
+-	"context"
+-	"crypto/sha256"
+-	"encoding/hex"
+-	"io"
+-	"net/http"
+-	"os"
+-	"os/exec"
+-	"path"
+-	"path/filepath"
+-	"regexp"
+-	"runtime"
+-	"runtime/debug"
+-	"strings"
+-	"sync/atomic"
+-	"time"
+-
+-	"github.com/alireza0/s-ui/logger"
+-	"github.com/alireza0/s-ui/util/common"
+-)
+-
+-const (
+-	releaseDownloadURL = "https://github.com/alireza0/s-ui/releases/download/"
+-	// The unit install.sh writes. Upgrading in place only makes sense for the
+-	// installation that unit runs; anything else was set up by hand.
+-	systemdUnit = "s-ui.service"
+-	// Well above the size of a release archive, so a broken or hostile answer
+-	// cannot fill the disk.
+-	maxArchiveSize = 512 << 20
+-)
+-
+-// Only a plain dotted tag reaches a URL or the restart script.
+-var releaseTagPattern = regexp.MustCompile(`^v?[0-9]+(\.[0-9]+)*$`)
+-
+-var upgrading atomic.Bool
+-
+-// updateMethod tells a container, the systemd service install.sh sets up, and
+-// everything else apart.
+-func updateMethod() string {
+-	if runtime.GOOS != "linux" {
+-		return UpdateManual
+-	}
+-	// Only the image runtimes: an LXC or nspawn guest sets $container too, and
+-	// install.sh inside one runs under systemd like anywhere else.
+-	switch os.Getenv("container") {
+-	case "docker", "podman":
+-		return UpdateDocker
+-	}
+-	for _, marker := range []string{"/.dockerenv", "/run/.containerenv"} {
+-		if _, err := os.Stat(marker); err == nil {
+-			return UpdateDocker
+-		}
+-	}
+-	if runsAsSystemdUnit() {
+-		if _, err := exec.LookPath("systemd-run"); err == nil {
+-			return UpdateSystemd
+-		}
+-	}
+-	return UpdateManual
+-}
+-
+-// runsAsSystemdUnit reports whether this process lives in s-ui.service's
+-// cgroup, which is the one the restart below acts on.
+-func runsAsSystemdUnit() bool {
+-	f, err := os.Open("/proc/self/cgroup")
+-	if err != nil {
+-		return false
+-	}
+-	defer f.Close()
+-	scanner := bufio.NewScanner(f)
+-	for scanner.Scan() {
+-		if strings.HasSuffix(scanner.Text(), "/"+systemdUnit) {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+-// releaseArch names the archive built for this binary, as release.yml does.
+-func releaseArch() (string, error) {
+-	switch runtime.GOARCH {
+-	case "amd64", "arm64", "386", "s390x":
+-		return runtime.GOARCH, nil
+-	case "arm":
+-		goarm := "7"
+-		if info, ok := debug.ReadBuildInfo(); ok {
+-			for _, s := range info.Settings {
+-				// Go 1.22 may append ",softfloat" or ",hardfloat".
+-				if s.Key == "GOARM" && s.Value != "" {
+-					goarm = s.Value[:1]
+-				}
+-			}
+-		}
+-		return "armv" + goarm, nil
+-	}
+-	return "", common.NewErrorf("no release is built for %s", runtime.GOARCH)
+-}
+-
+-// Upgrade installs the latest release over this one and has systemd restart
+-// the panel on it. The files are fetched, checked and swapped in while the
+-// panel keeps running, so a failure on the way leaves it as it was; only the
+-// stop, migration and start run outside it, in a transient unit that outlives
+-// the service it restarts.
+-func (s *UpdateService) Upgrade() error {
+-	info := s.CheckUpdate()
+-	if info.Method != UpdateSystemd {
+-		return common.NewError("this installation cannot be updated from the panel")
+-	}
+-	if !info.HasUpdate {
+-		return common.NewError("already on the latest version")
+-	}
+-	if !releaseTagPattern.MatchString(info.tag) {
+-		return common.NewError("unexpected release tag: ", info.tag)
+-	}
+-	if !upgrading.CompareAndSwap(false, true) {
+-		return common.NewError("an update is already running")
+-	}
+-	err := s.upgradeTo(info.tag)
+-	if err != nil {
+-		upgrading.Store(false)
+-	}
+-	return err
+-}
+-
+-func (s *UpdateService) upgradeTo(tag string) error {
+-	arch, err := releaseArch()
+-	if err != nil {
+-		return err
+-	}
+-	exe, err := os.Executable()
+-	if err != nil {
+-		return err
+-	}
+-	if exe, err = filepath.EvalSymlinks(exe); err != nil {
+-		return err
+-	}
+-	// It is quoted into the restart script.
+-	if strings.ContainsAny(exe, "'\n") {
+-		return common.NewError("unsupported install path: ", exe)
+-	}
+-
+-	// Next to the binary, so the final rename stays on one filesystem.
+-	stage, err := os.MkdirTemp(filepath.Dir(exe), ".update-")
+-	if err != nil {
+-		return err
+-	}
+-	defer os.RemoveAll(stage)
+-
+-	archiveName := "s-ui-linux-" + arch + ".tar.gz"
+-	base := releaseDownloadURL + tag + "/"
+-	sums, err := downloadText(base + "SHA256SUMS")
+-	if err != nil {
+-		return common.NewError("unable to fetch checksums: ", err)
+-	}
+-	expected := checksumFor(sums, archiveName)
+-	if expected == "" {
+-		return common.NewError("no checksum published for ", archiveName)
+-	}
+-	archive := filepath.Join(stage, archiveName)
+-	actual, err := downloadFile(base+archiveName, archive)
+-	if err != nil {
+-		return common.NewError("unable to download ", archiveName, ": ", err)
+-	}
+-	if actual != expected {
+-		return common.NewError("checksum mismatch for ", archiveName)
+-	}
+-	logger.Info("downloaded and verified ", archiveName, " ", tag)
+-
+-	if err := extractRelease(archive, stage); err != nil {
+-		return common.NewError("unable to extract ", archiveName, ": ", err)
+-	}
+-	newBin := filepath.Join(stage, "sui")
+-	if err := checkBinary(newBin, strings.TrimPrefix(tag, "v")); err != nil {
+-		return err
+-	}
+-
+-	// The running process keeps its own inode; the rename only changes what
+-	// the next start executes.
+-	if err := os.Rename(newBin, exe); err != nil {
+-		return err
+-	}
+-	// The same files install.sh refreshes. Neither is needed to come back up,
+-	// so a failure is reported and the update goes on.
+-	if err := replaceFile(filepath.Join(stage, "s-ui.sh"), "/usr/bin/s-ui", 0755); err != nil {
+-		logger.Warning("update: unable to replace /usr/bin/s-ui:", err)
+-	}
+-	if err := replaceFile(filepath.Join(stage, systemdUnit), "/etc/systemd/system/"+systemdUnit, 0644); err != nil {
+-		logger.Warning("update: unable to replace the systemd unit:", err)
+-	}
+-
+-	return scheduleRestart(exe)
+-}
+-
+-func downloadText(url string) (string, error) {
+-	client := &http.Client{Timeout: 30 * time.Second}
+-	resp, err := client.Get(url)
+-	if err != nil {
+-		return "", err
+-	}
+-	defer resp.Body.Close()
+-	if resp.StatusCode != http.StatusOK {
+-		return "", common.NewErrorf("unexpected status code %d", resp.StatusCode)
+-	}
+-	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+-	return string(body), err
+-}
+-
+-// downloadFile saves url to dst and returns its SHA-256.
+-func downloadFile(url, dst string) (string, error) {
+-	client := &http.Client{Timeout: 10 * time.Minute}
+-	resp, err := client.Get(url)
+-	if err != nil {
+-		return "", err
+-	}
+-	defer resp.Body.Close()
+-	if resp.StatusCode != http.StatusOK {
+-		return "", common.NewErrorf("unexpected status code %d", resp.StatusCode)
+-	}
+-	f, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
+-	if err != nil {
+-		return "", err
+-	}
+-	defer f.Close()
+-	h := sha256.New()
+-	n, err := io.Copy(io.MultiWriter(f, h), io.LimitReader(resp.Body, maxArchiveSize+1))
+-	if err != nil {
+-		return "", err
+-	}
+-	if n > maxArchiveSize {
+-		return "", common.NewError("archive is too large")
+-	}
+-	return hex.EncodeToString(h.Sum(nil)), f.Close()
+-}
+-
+-// checksumFor finds name in a sha256sum listing, with or without the * a
+-// binary entry carries.
+-func checksumFor(sums, name string) string {
+-	for _, line := range strings.Split(sums, "\n") {
+-		fields := strings.Fields(line)
+-		if len(fields) == 2 && strings.TrimPrefix(fields[1], "*") == name {
+-			return strings.ToLower(fields[0])
+-		}
+-	}
+-	return ""
+-}
+-
+-// extractRelease takes the three files a release ships from its s-ui/
+-// directory and ignores everything else, so no entry name can reach a path
+-// outside dst.
+-func extractRelease(archive, dst string) error {
+-	f, err := os.Open(archive)
+-	if err != nil {
+-		return err
+-	}
+-	defer f.Close()
+-	gz, err := gzip.NewReader(f)
+-	if err != nil {
+-		return err
+-	}
+-	defer gz.Close()
+-
+-	wanted := map[string]os.FileMode{"sui": 0755, "s-ui.sh": 0755, systemdUnit: 0644}
+-	found := make(map[string]bool)
+-	tr := tar.NewReader(gz)
+-	for {
+-		hdr, err := tr.Next()
+-		if err == io.EOF {
+-			break
+-		}
+-		if err != nil {
+-			return err
+-		}
+-		if hdr.Typeflag != tar.TypeReg {
+-			continue
+-		}
+-		dir, name := path.Split(strings.TrimPrefix(path.Clean(hdr.Name), "./"))
+-		mode, ok := wanted[name]
+-		if dir != "s-ui/" || !ok {
+-			continue
+-		}
+-		out, err := os.OpenFile(filepath.Join(dst, name), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
+-		if err != nil {
+-			return err
+-		}
+-		_, err = io.Copy(out, io.LimitReader(tr, maxArchiveSize))
+-		if cerr := out.Close(); err == nil {
+-			err = cerr
+-		}
+-		if err != nil {
+-			return err
+-		}
+-		found[name] = true
+-	}
+-	if !found["sui"] {
+-		return common.NewError("no s-ui/sui in the archive")
+-	}
+-	return nil
+-}
+-
+-// checkBinary runs the new binary once, so one that cannot start on this host
+-// never replaces the one that can.
+-func checkBinary(bin, version string) error {
+-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+-	defer cancel()
+-	out, err := exec.CommandContext(ctx, bin, "-v").CombinedOutput()
+-	if err != nil {
+-		return common.NewError("the new binary does not run on this server: ", err)
+-	}
+-	if !strings.Contains(string(out), version) {
+-		return common.NewError("the new binary reports an unexpected version")
+-	}
+-	return nil
+-}
+-
+-// replaceFile swaps src in for dst through a rename beside dst, so a reader
+-// never sees half a file.
+-func replaceFile(src, dst string, mode os.FileMode) error {
+-	data, err := os.ReadFile(src)
+-	if err != nil {
+-		return err
+-	}
+-	tmp := dst + ".new"
+-	if err := os.WriteFile(tmp, data, mode); err != nil {
+-		return err
+-	}
+-	if err := os.Rename(tmp, dst); err != nil {
+-		os.Remove(tmp)
+-		return err
+-	}
+-	return nil
+-}
+-
+-// scheduleRestart stops the service, migrates the database with the new
+-// binary and starts it again, from a transient unit: a child of this process
+-// would be killed with the rest of the service's cgroup on the stop. The pause
+-// lets the answer to this request reach the panel first.
+-func scheduleRestart(exe string) error {
+-	script := "sleep 2; systemctl daemon-reload; systemctl stop s-ui; '" + exe + "' migrate; systemctl start s-ui"
+-	args := []string{
+-		"--no-block", "--collect",
+-		"--unit", "s-ui-update-" + time.Now().Format("20060102150405"),
+-		"--description", "s-ui panel update",
+-	}
+-	if dbFolder, ok := os.LookupEnv("SUI_DB_FOLDER"); ok {
+-		args = append(args, "--setenv", "SUI_DB_FOLDER="+dbFolder)
+-	}
+-	args = append(args, "/bin/sh", "-c", script)
+-	out, err := exec.Command("systemd-run", args...).CombinedOutput()
+-	if err != nil {
+-		return common.NewError("unable to schedule the restart: ", err, " ", strings.TrimSpace(string(out)))
+-	}
+-	logger.Info("update installed, restarting the panel")
+-	return nil
+-}
+diff -ruN
+--- a/service/user.go	2026-12-15 22:57:45.270024300 +0800
++++ b/service/user.go	2026-12-15 22:35:44.038805400 +0800
 @@ -217,6 +217,27 @@
  // DeleteToken removes one of the caller's own API tokens. The owner check is
  // the point: the id came from the form with no constraint, so any logged-in
@@ -2458,7 +3145,7 @@ diff -ruN
  		return common.NewError("not logged in")
 diff -ruN
 --- a/setrepo.sh	1970-01-01 08:00:00.000000000 +0800
-+++ b/setrepo.sh	2026-10-23 21:48:46.604431600 +0800
++++ b/setrepo.sh	2026-12-15 22:35:44.045136500 +0800
 @@ -0,0 +1,43 @@
 +#!/bin/bash
 +# Point this checkout at the repository that will publish it.
@@ -2504,8 +3191,78 @@ diff -ruN
 +*) echo "note: install.sh and the updater assume the default branch is 'main' and the script is at its root." ;;
 +esac
 diff -ruN
---- a/util/genLink.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/util/genLink.go	2026-12-01 09:53:33.762909900 +0800
+--- a/util/dnsCheck.go	1970-01-01 08:00:00.000000000 +0800
++++ b/util/dnsCheck.go	2026-12-16 00:15:46.932285600 +0800
+@@ -0,0 +1,66 @@
++package util
++
++// dnsCheck.go —— 服务器侧 DNS 解析自检。
++//
++// 背景：sing-box 的 Reality 服务端握手时要 dial 伪装域名（如 sony.com:443），
++// 域名解析走系统 DNS。有些 VPS 镜像 systemd-resolved 被禁用但 /etc/resolv.conf
++// 仍指向 127.0.0.53 stub —— 面板本身一切正常，唯独 Reality 握手报
++// "failed to dial dest: lookup xxx: ... resolve1.service not found"，
++// 客户端表现就是 URL 测试超时（38.84.202.97 实测踩过）。
++//
++// 这里提供两个能力：
++//   1. CheckServerDns：纯函数，给定域名做一次带超时的 net.LookupHost；
++//   2. api/dnsCheck 接口（见 api/apiService.go GetDnsCheck），
++//      前端在选完伪装域名后调它做兜底验证，DNS 坏了当场报警，
++//      而不是等用户导入客户端后对着「超时」排查半天。
++
++import (
++	"context"
++	"fmt"
++	"net"
++	"strings"
++	"time"
++)
++
++// DnsCheckResult 是 api/dnsCheck 返回给前端的对象。
++type DnsCheckResult struct {
++	Ok    bool     `json:"ok"`
++	Domain string  `json:"domain"`
++	Ips   []string `json:"ips,omitempty"`
++	Error string   `json:"error,omitempty"`
++}
++
++// CheckServerDns 用系统解析器解析 domain，带 3 秒超时。
++// 返回解析出的 IP 列表；失败返回错误（含根因，如 resolve1.service not found）。
++func CheckServerDns(domain string) ([]string, error) {
++	return lookupHost(domain)
++}
++
++func lookupHost(domain string) ([]string, error) {
++	domain = trimDomain(domain)
++	if domain == "" {
++		return nil, fmt.Errorf("empty domain")
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
++	defer cancel()
++	ips, err := net.DefaultResolver.LookupHost(ctx, domain)
++	if err != nil {
++		return nil, fmt.Errorf("lookup %s: %w", domain, err)
++	}
++	if len(ips) == 0 {
++		return nil, fmt.Errorf("lookup %s: no A/AAAA records", domain)
++	}
++	return ips, nil
++}
++
++// trimDomain 去掉可能带上的 scheme / 端口 / 路径，只留主机名。
++func trimDomain(domain string) string {
++	domain = strings.TrimSpace(domain)
++	if i := strings.Index(domain, "://"); i >= 0 {
++		domain = domain[i+3:]
++	}
++	if i := strings.IndexAny(domain, "/:"); i > 0 {
++		domain = domain[:i]
++	}
++	return strings.TrimSpace(domain)
++}
+diff -ruN
+--- a/util/genLink.go	2026-12-15 22:57:45.326143600 +0800
++++ b/util/genLink.go	2026-12-15 22:35:44.057709400 +0800
 @@ -142,7 +142,21 @@
  			}
  			clientReality["enabled"] = reality["enabled"]
@@ -2528,8 +3285,8 @@ diff -ruN
 +				clientReality["short_id"] = shortIDs[pick]
  			}
  			oTls["reality"] = clientReality
- 		}
-@@ -479,8 +493,12 @@
+ 		case "ech":
+@@ -486,8 +500,12 @@
  
  	uuid, _ := userConfig["uuid"].(string)
  	baseParams := getTransportParams(inbound["transport"])
@@ -2543,7 +3300,7 @@ diff -ruN
  		isTcp = true
  	}
  	var links []string
-@@ -489,6 +507,16 @@
+@@ -496,6 +514,16 @@
  		params := make([]LinkParam, len(baseParams))
  		copy(params, baseParams)
  		if tls, ok := addr["tls"].(map[string]interface{}); ok && boolOr(tls["enabled"]) {
@@ -2558,13 +3315,13 @@ diff -ruN
 +					LinkParam{"headerType", "none"})
 +			}
  			getTlsParams(&params, tls, "vless")
- 			if flow, ok := userConfig["flow"].(string); ok && isTcp {
- 				params = append(params, LinkParam{"flow", flow})
+ 			if host := DefaultTransportHost(inbound["transport"], tls); host != "" {
+ 				params = append(params, LinkParam{"host", host})
 diff -ruN
---- a/util/genlink_test.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/util/genlink_test.go	2026-12-01 09:53:33.865397100 +0800
-@@ -236,3 +236,60 @@
- 		t.Errorf("path = %v, want MyService -- the grpc service name was dropped", obj["path"])
+--- a/util/genlink_test.go	2026-12-15 22:57:45.327120800 +0800
++++ b/util/genlink_test.go	2026-12-15 22:35:44.067157400 +0800
+@@ -392,3 +392,60 @@
+ 		t.Error("the shared transport was changed")
  	}
  }
 +
@@ -2626,8 +3383,8 @@ diff -ruN
 +}
 diff -ruN
 --- a/util/realitySni.go	1970-01-01 08:00:00.000000000 +0800
-+++ b/util/realitySni.go	2026-12-01 09:53:33.669918700 +0800
-@@ -0,0 +1,191 @@
++++ b/util/realitySni.go	2026-12-16 00:15:41.577784100 +0800
+@@ -0,0 +1,225 @@
 +package util
 +
 +// realitySni.go —— VLESS+Reality 的「按 IP 归属国自动挑伪装域名」。
@@ -2642,7 +3399,7 @@ diff -ruN
 +//   3. serverNames = [SNI, www.SNI]（或反过来）
 +//
 +// 查询 IP 归属国走几个公开接口，逐个带超时；全部失败就退回通用候选表
-+// （lightnode.com / inet.ws），绝不因为查不到国家就报错建不了站。
++// （sony.com / inet.ws，与 reality.sh 的 OTHER 分支一致），绝不因为查不到国家就报错建不了站。
 +
 +import (
 +	"encoding/json"
@@ -2655,11 +3412,21 @@ diff -ruN
 +
 +// RealitySniResult 是 api/realitySni 返回给前端的对象。
 +type RealitySniResult struct {
-+	Sni         string   `json:"sni"`
++	Sni       string   `json:"sni"`
 +	ServerNames []string `json:"serverNames"`
-+	Country     string   `json:"country"`
-+	LatencyMs   int64    `json:"latencyMs"`
-+	Detail      []SniProbe `json:"detail"`
++	Country   string   `json:"country"`
++	LatencyMs int64    `json:"latencyMs"`
++	Detail    []SniProbe `json:"detail"`
++	// AllFailed=true 表示所有候选域名的 TCP 443 探测都失败了 —— 此时 sni
++	// 只是候选表第一项的兜底值，直接拿去当 Reality 伪装域名握手必失败。
++	// 前端必须把它当失败处理，而不是当成功结果填进表单。
++	AllFailed bool `json:"allFailed"`
++	// DnsOk / DnsError 是 AllFailed 时的附带诊断：服务器自己能否解析候选域名。
++	// DnsOk=false 几乎总是 systemd-resolved 没起、resolv.conf 指向无人监听的
++	// 127.0.0.53 这类系统 DNS 故障（38.84.202.97 实测踩过），前端据此给出
++	// 修复指引，而不是让用户对着「客户端超时」一头雾水。
++	DnsOk    bool   `json:"dnsOk"`
++	DnsError string `json:"dnsError,omitempty"`
 +}
 +
 +// SniProbe 记录单个候选域名的探测结果，前端可展开看为什么选了它。
@@ -2681,13 +3448,16 @@ diff -ruN
 +	"MY": {"iamm.org.my", "www.royalselangor.com", "museumvolunteersjmm.com", "www.gamudaland.com.my"},
 +	"TW": {"beitoumuseum.org.tw", "www.huashan1914.com", "www.opentix.life", "www.nmtl.gov.tw", "www.ntm.gov.tw", "www.ntmofa.gov.tw", "www.nmp.gov.tw"},
 +	"HK": {"www.kfbg.org", "hk.science.museum", "www.hkmemory.hk", "www.mplus.org.hk"},
-+	"OTHER": {"lightnode.com", "inet.ws"},
++	// 与 reality.sh 的 get_sni_candidates 的 *) 分支逐字一致。
++	"OTHER": {"sony.com", "inet.ws"},
 +}
 +
++// 与 reality.sh 的 get_country_code 顺序一致：ipinfo -> ipapi.co -> ipwho.is -> ip-api.com。
 +var sniCountryURLs = []string{
 +	"https://ipinfo.io/%s/json",
 +	"https://ipapi.co/%s/json/",
 +	"https://ipwho.is/%s",
++	"http://ip-api.com/json/%s?fields=status,countryCode",
 +}
 +
 +var httpClientSni = &http.Client{Timeout: 4 * time.Second}
@@ -2721,7 +3491,7 @@ diff -ruN
 +		if decodeErr != nil {
 +			continue
 +		}
-+		// ipinfo.io -> country, ipapi.co -> country_code, ipwho.is -> country_code
++		// ipinfo.io -> country；ipapi.co/ipwho.is -> country_code；ip-api.com -> countryCode
 +		for _, key := range []string{"country", "country_code", "countryCode"} {
 +			if v, ok := raw[key].(string); ok {
 +				cc := strings.ToUpper(strings.TrimSpace(v))
@@ -2811,17 +3581,38 @@ diff -ruN
 +	for _, r := range results {
 +		detail = append(detail, SniProbe{Domain: r.domain, LatencyMs: r.ms, Ok: r.ok})
 +	}
-+	return &RealitySniResult{
++
++	result := &RealitySniResult{
 +		Sni:         best.domain,
 +		ServerNames: makeServerNames(best.domain),
 +		Country:     country,
 +		LatencyMs:   best.ms,
 +		Detail:      detail,
 +	}
++	// 探测成功本身就意味着 DNS 解析 + TCP 连接都通了，DnsOk 报 true。
++	if best.ok {
++		result.DnsOk = true
++	}
++
++	// 所有候选都探测失败时，sni 没有意义，还得告诉前端为什么失败。
++	// 单独做一次 DNS 解析诊断区分两种情况：
++	//   DNS 也解析不了 -> 服务器系统 DNS 坏了（sing-box Reality 握手同样会
++	//     failed to dial dest，客户端表现就是超时），DnsOk=false；
++	//   DNS 正常但 TCP 443 不通 -> 出口被封/防火墙问题，DnsOk=true。
++	if !best.ok {
++		result.AllFailed = true
++		if _, err := CheckServerDns(best.domain); err != nil {
++			result.DnsOk = false
++			result.DnsError = err.Error()
++		} else {
++			result.DnsOk = true
++		}
++	}
++	return result
 +}
 diff -ruN
 --- a/util/realitySni_test.go	1970-01-01 08:00:00.000000000 +0800
-+++ b/util/realitySni_test.go	2026-12-01 09:53:33.713843700 +0800
++++ b/util/realitySni_test.go	2026-12-16 00:15:56.527569200 +0800
 @@ -0,0 +1,56 @@
 +package util
 +
@@ -2861,7 +3652,7 @@ diff -ruN
 +	for _, d := range sniCandidates["OTHER"] {
 +		found[d] = true
 +	}
-+	if !found["lightnode.com"] || !found["inet.ws"] {
++	if !found["sony.com"] || !found["inet.ws"] {
 +		t.Errorf("OTHER candidates missing script defaults: %v", sniCandidates["OTHER"])
 +	}
 +}
@@ -2880,8 +3671,8 @@ diff -ruN
 +	}
 +}
 diff -ruN
---- a/util/shadowsocks.go	2026-10-15 19:44:34.000000000 +0800
-+++ b/util/shadowsocks.go	2026-10-23 21:48:02.646459300 +0800
+--- a/util/shadowsocks.go	2026-12-15 22:57:45.345073900 +0800
++++ b/util/shadowsocks.go	2026-12-15 22:35:44.089016500 +0800
 @@ -4,6 +4,8 @@
  	switch method {
  	case "2022-blake3-aes-128-gcm":

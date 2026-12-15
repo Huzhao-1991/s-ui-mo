@@ -107,6 +107,7 @@ export default {
     unlisted: "Bound to the entry inbound but not in the relay's user list, so their traffic bypasses this relay:",
     modeAttach: "Attach to existing inbounds",
     modeProvision: "Create inbound + user",
+    provisionOnlyHint: "Each relay creates its own inbound, users and outbound. Existing inbounds/users are not reused, so deleting a relay cleans up everything it created.",
     bulkLinks: "Landing node links (one per line)",
     bulkLinksHint: "Paste several SOCKS5 links, one per line. Each line becomes its own inbound, its own user and its own landing outbound, joined by one route rule.",
     bulkCount: "{n} link(s) detected — each one gets an inbound, a user and an outbound.",

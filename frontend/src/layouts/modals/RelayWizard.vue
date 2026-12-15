@@ -2,19 +2,8 @@
   <!-- ======================================================================
     添加中转向导（RelayWizard）
     --------------------------------------------------------------------
-    两种建法，用顶部开关切换：
+    只有一种建法：自动建站。每个中转都是自包含的专属资源。
 
-    A. 接入已有入站（attach）
-       解析一条「落地节点分享链接」 -> 得到一个 sing-box 出站对象
-         - socks5 链接在前端直接解析（socks5:// 或 IP:端口[:用户:密码]）
-         - 其它协议（vless/vmess/trojan/ss/hysteria2/tuic...）调后端
-           api/linkConvert 转换（与出站页「从链接导入」同一接口）
-       然后往 config.route.rules 追加规则，把「已有入站 + 已有用户 + 新出站」
-       关联起来。规则按用户拆开，每个用户一条：
-         {inbound:[入口入站], auth_user:[用户名], action:'route', outbound:tag}
-       这样一个用户在「路由列表」里就是一条看得见、改得动的规则。
-
-    B. 自动建站（provision）
        一次粘贴多行落地链接，每行一条，逐条生成一整套：
          入站（协议见下）、用户（随机凭据）、出站（该行的 socks5 落地）、
          规则 {inbound:[新入站], auth_user:[新用户], action:'route', outbound:新出站}
@@ -33,8 +22,8 @@
          节点地址留空则用当前访问面板的域名/IP 拼链接，
          填了就写进入站的 addrs（链接里就用这个主机名）。
 
-    两种模式都只在最后保存一次 config —— 后端只有 config 这一个 object 会
-    重启核心，把规则攒到最后一起写，N 个节点也只重启一次。
+    只在最后保存一次 config —— 后端只有 config 这一个 object 会重启核心，
+    把规则攒到最后一起写，N 个节点也只重启一次。
 
     建完之后把新建的入口入站 tag 通过 created 事件交给中转页，
     由它打开「节点链接」弹窗（RelayLinks.vue）把 anytls / hysteria2 链接摊出来。
@@ -53,21 +42,17 @@
         <v-container style="padding: 0;">
           <p style="font-size: 0.85rem; opacity: 0.8; margin-bottom: 12px;">{{ $t('relay.desc') }}</p>
 
-          <!-- 建法开关。粘贴多行时会自动切到「自动建站」（见 links 的 watch） -->
-          <v-btn-toggle
-            v-model="mode"
-            mandatory
-            divided
-            density="compact"
-            style="margin-bottom: 14px;"
-          >
-            <v-btn value="attach" size="small">{{ $t('relay.modeAttach') }}</v-btn>
-            <v-btn value="provision" size="small">{{ $t('relay.modeProvision') }}</v-btn>
-          </v-btn-toggle>
+          <!-- 只保留「自动建站」：每个中转都新建专属入站 + 用户 + 出站。
+               过去有 attach（借用已有入站/用户）模式，删中转时借用资源无法干净清理，
+               还可能在数据库里留下指向已删出站的悬空路由规则，导致 sing-box 1.14.7
+               拒绝启动。现在一律自包含，删除才能彻底。 -->
+          <v-alert type="info" density="compact" variant="tonal" class="rounded-lg" style="margin-bottom: 14px;">
+            {{ $t('relay.provisionOnlyHint') }}
+          </v-alert>
 
           <v-row>
-            <!-- 入口协议：只影响「自动建站」。attach 模式不动已有入站，没有这一项 -->
-            <v-col cols="12" v-if="mode == 'provision'">
+            <!-- 入口协议：决定新建入站用哪种协议 -->
+            <v-col cols="12">
               <v-btn-toggle
                 v-model="form.protocol"
                 mandatory
@@ -86,23 +71,23 @@
             </v-col>
 
             <v-col cols="12">
-              <!-- 落地节点分享链接。attach 模式只用一行；provision 模式每行一条。
+              <!-- 落地节点分享链接，每行一条。
                    socks 模式（hy2/anytls）下这里是「住宅 socks5 列表」，只收 socks5 写法。 -->
               <v-textarea
                 :label="linkLabel"
                 :hint="linkHint"
                 persistent-hint
                 v-model="form.link"
-                :rows="mode == 'provision' ? 5 : 2"
+                :rows="5"
                 auto-grow
               />
-              <p v-if="mode == 'provision' && links.length > 0" style="font-size: 0.8rem; opacity: 0.75; margin-top: 6px;">
+              <p v-if="links.length > 0" style="font-size: 0.8rem; opacity: 0.75; margin-top: 6px;">
                 {{ $t('relay.bulkCount', { n: links.length }) }}
               </p>
               <!-- 逐行解析预览：socks 模式（hy2/anytls）只收 socks5，
                    写错的行当场标红，不用等建到一半才发现。 -->
               <v-card
-                v-if="mode == 'provision' && isSocks && links.length > 0"
+                v-if="isSocks && links.length > 0"
                 variant="outlined"
                 class="rounded-lg"
                 style="margin-top: 8px; max-height: 170px; overflow: auto;"
@@ -123,48 +108,8 @@
               </v-card>
             </v-col>
 
-            <!-- ---------------- attach：接入已有入站 ---------------- -->
-            <template v-if="mode == 'attach'">
-              <v-col cols="12" sm="6">
-                <v-text-field
-                  :label="$t('relay.name')"
-                  v-model="form.name"
-                  hide-details
-                />
-              </v-col>
-              <v-col cols="12">
-                <!-- 入口入站：多选。只有选中的入站流量会走落地，
-                     未选中的保持直连（这是刻意设计，见 reset() 注释） -->
-                <v-select
-                  :label="$t('relay.entry')"
-                  :hint="$t('relay.entryHint')"
-                  persistent-hint
-                  :items="inboundOptions"
-                  v-model="form.inbounds"
-                  multiple
-                  chips
-                />
-              </v-col>
-              <v-col cols="12">
-                <!-- 走这个落地的用户：多选，默认 = 所选入口入站上的全部现有客户端。
-                     每个用户生成一条带 auth_user 的路由规则，在路由列表里逐条可见；
-                     一个都不选则退回「整条入站转发」。 -->
-                <v-select
-                  :label="$t('relay.pickUsers')"
-                  :hint="userOptions.length > 0 ? $t('relay.pickUsersHint') : $t('relay.pickUsersEmpty')"
-                  persistent-hint
-                  :items="userOptions"
-                  v-model="form.users"
-                  :disabled="userOptions.length === 0"
-                  multiple
-                  chips
-                  clearable
-                />
-              </v-col>
-            </template>
-
-            <!-- ---------------- provision：自动生成入站+用户+出站 ---------------- -->
-            <template v-else>
+            <!-- ---------------- 自动建站：新建入站 + 用户 + 出站 ---------------- -->
+            <template>
               <v-col cols="12" sm="6">
                 <!-- 名称前缀：生成 <前缀><序号>-in / <前缀><序号> / <前缀><序号>-out -->
                 <v-text-field
@@ -297,7 +242,7 @@
           color="primary"
           variant="tonal"
           :loading="loading"
-          @click="mode == 'provision' ? createBulk() : createRelay()"
+          @click="createBulk()"
         >
           {{ $t('relay.create') }}
         </v-btn>
@@ -341,14 +286,11 @@ export default {
   data() {
     return {
       loading: false,
-      // attach = 接入已有入站；provision = 自动生成入站+用户+出站
-      mode: 'attach',
+      // 只保留自动建站：每个中转新建专属入站 + 用户 + 出站，删除时可整组清干净。
+      // （旧的 attach「接入已有入站」已移除，避免借用现有入站/用户导致删不干净）
       form: {
         link: '',
         name: '',
-        inbounds: <string[]>[],
-        users: <string[]>[],
-        // --- 以下只有 provision 模式用 ---
         // 入口协议：vless（VLESS+Reality）| hysteria2 / anytls（TLS 入口 + 住宅 socks5）
         protocol: 'vless',
         perNode: 1,
@@ -372,26 +314,14 @@ export default {
     visible(v: boolean) {
       if (v) this.reset()
     },
-    // 换了入口入站，可选的用户集合就变了：重置成「全选」。
-    // 不做增量保留 —— 换入口通常意味着想重新挑一遍用户。
-    'form.inbounds'() {
-      this.form.users = [...this.userOptions]
-    },
-    // 粘进来多行，说明想批量建。自动切到自动建站，省得先发现再手动切。
-    links(v: string[]) {
-      if (v.length > 1 && this.mode == 'attach') this.mode = 'provision'
-    },
     // 换协议，之前选的 TLS 就不适用了（reality 配置 vs 证书配置），归零重选
     'form.protocol'() {
       this.form.tlsId = 0
       this.result = null
     },
-    mode() {
-      this.result = null
-    },
   },
   computed: {
-    // 链接框按行拆开，去掉空行。attach 模式只用第一行。
+    // 链接框按行拆开，去掉空行。每行一个落地节点。
     links(): string[] {
       return (this.form.link || '')
         .split('\n')
@@ -413,11 +343,9 @@ export default {
       return currentHost()
     },
     linkLabel(): string {
-      if (this.mode != 'provision') return i18n.global.t('relay.link')
       return this.isSocks ? i18n.global.t('relay.sockList') : i18n.global.t('relay.bulkLinks')
     },
     linkHint(): string {
-      if (this.mode != 'provision') return i18n.global.t('relay.linkHint')
       return this.isSocks ? i18n.global.t('relay.sockListHint') : i18n.global.t('relay.bulkLinksHint')
     },
     // socks 模式的逐行解析预览。只做前端判断（socks5 写法固定），
@@ -434,23 +362,6 @@ export default {
         const detail = who + (parsed.remark ? ' · ' + parsed.remark : '')
         return { index: i + 1, ok: true, text: ob.server + ':' + ob.server_port, detail }
       })
-    },
-    // 可作为中转入口的入站 = 携带用户流量的入站（有 users 字段的）。
-    // 纯转发的入站（比如落地机上的）不该再被转出去。
-    inboundOptions(): string[] {
-      return (Data().inbounds || [])
-        .filter((i: any) => i.tag && i.users)
-        .map((i: any) => i.tag)
-    },
-    // 所选入口入站上已有的客户端。默认全部选中：
-    // 这些用户本来就在这几个入站上，建中转就是想让它们走这个落地。
-    userOptions(): string[] {
-      const ids = (Data().inbounds || [])
-        .filter((i: any) => this.form.inbounds.includes(i.tag))
-        .map((i: any) => i.id)
-      return (Data().clients || [])
-        .filter((c: any) => Array.isArray(c.inbounds) && c.inbounds.some((id: number) => ids.includes(id)))
-        .map((c: any) => c.name)
     },
     // TLS 下拉：按协议给不同的候选。
     //   vless          —— 只列开了 reality 的配置
@@ -475,15 +386,11 @@ export default {
   },
   methods: {
     reset() {
-      // 默认一个入口都不选。路由规则会把选中入站的出口整个改道到落地，
-      // 如果默认全选，会把现有所有节点一次性都推到落地 IP 后面
-      // （表现为"我原来的节点全变成中转的 IP 了"）。让用户自己挑。
       this.form = {
-        link: '', name: '', inbounds: [], users: [],
+        link: '', name: '',
         protocol: 'vless', perNode: 1, dest: 'www.apple.com', tlsId: 0,
         address: '', sni: '', obfs: false,
       }
-      this.mode = 'attach'
       this.result = null
       this.loading = false
       this.sniSearching = false
@@ -498,7 +405,7 @@ export default {
     //   user:pass@host:port
     //   host:port  /  host:port:user:pass
     // 末尾可带 #备注。host 可以是域名或 IPv4，IPv6 要带方括号。
-    // 解析不出返回 null —— attach 模式交给后端 linkConvert 兜底，
+    // 解析不出返回 null —— vless（自动建站）会交给后端 linkConvert 兜底，
     // socks 模式（hy2/anytls）则直接判定这一行不合法。
     // -----------------------------------------------------------------
     splitHostPort(s: string): { host: string, port: number } | null {
@@ -567,7 +474,7 @@ export default {
       }
       return { ob, remark }
     },
-    // attach 模式只要出站对象，备注用不到
+    // 只要出站对象，备注用不到
     parseSocks(raw: string): any | null {
       const parsed = this.parseSocksLine(raw)
       return parsed ? parsed.ob : null
@@ -800,84 +707,8 @@ export default {
       return saved.id
     },
     // =================================================================
-    // A. 接入已有入站
-    // =================================================================
-    async createRelay() {
-      const link = (this.form.link || '').trim()
-      if (!link) {
-        push.error({ message: i18n.global.t('error.invalidData') + ': ' + i18n.global.t('relay.link') })
-        return
-      }
-      if (this.form.inbounds.length === 0) {
-        push.error({ message: i18n.global.t('error.invalidData') + ': ' + i18n.global.t('relay.entry') })
-        return
-      }
-      this.loading = true
-      this.result = null
-      try {
-        // 1) 构造落地出站。SOCKS5 在前端解析；其它协议走后端分享链接转换。
-        let outbound: any = this.parseSocks(link)
-        if (!outbound) {
-          const conv = await HttpUtils.post<{ type?: string; tag?: string }>('api/linkConvert', { link })
-          if (!conv.success || !conv.obj || !conv.obj.type) {
-            push.error({ message: i18n.global.t('relay.convertFail') })
-            return
-          }
-          outbound = conv.obj
-        }
-
-        // 2) 选一个不与现有出站/端点/入站冲突的 tag。
-        //    优先用用户填的名称，其次用转换结果自带的 tag，最后随机生成。
-        const pickTag = this.makeTagPicker()
-        const base = (this.form.name || '').trim() || outbound.tag || ('relay-' + RandomUtil.randomLowerAndNum(6))
-        outbound.tag = pickTag(base)
-        // id 是后端数据库字段，新建时不能带过去
-        delete outbound.id
-
-        // 3) 保存落地出站。
-        if (!await Data().save('outbounds', 'new', outbound)) return
-
-        // 4) 追加路由规则。按用户分流：每个选中的用户一条
-        //    {inbound, auth_user:[用户名], action:'route', outbound}。
-        //    inbound 写本中转的全部入口入站：用户只能在自己绑定的入站上认证，
-        //    多写的永远匹配不上，但以后把用户挂到另一个入口入站时规则不用跟着改。
-        //    一个用户都没选则退回旧形态（整条入站转发，不限用户）——
-        //    不然建出来的中转一条规则都没有，页面也不会显示它。
-        const config = JSON.parse(JSON.stringify(Data().config || {}))
-        if (!config.route) config.route = {}
-        if (!Array.isArray(config.route.rules)) config.route.rules = []
-        const entryTags = [...this.form.inbounds]
-        const legacy = this.form.users.length === 0
-        if (legacy) {
-          config.route.rules.push({ inbound: entryTags, action: 'route', outbound: outbound.tag })
-        } else {
-          this.form.users.forEach((name: string) => {
-            config.route.rules.push({ inbound: [...entryTags], auth_user: [name], action: 'route', outbound: outbound.tag })
-          })
-        }
-
-        // 5) 保存完整 config（触发核心重启，出站与路由同时生效）。
-        if (!await Data().save('config', 'set', config)) return
-        if (legacy) push.info({ message: i18n.global.t('relay.legacyFallback') })
-
-        // 6) 探测落地连通性，把结果展示在弹窗里。
-        const test = await HttpUtils.get<{ OK: boolean; Delay?: number; Error?: string }>('api/checkOutbound', { tag: outbound.tag })
-        if (test.success && test.obj?.OK) {
-          this.result = { ok: true, text: i18n.global.t('relay.testOk') + ': ' + test.obj.Delay + i18n.global.t('date.ms') }
-          push.success({ title: i18n.global.t('success'), message: i18n.global.t('relay.success') })
-        } else {
-          this.result = { ok: false, text: i18n.global.t('relay.testFail') + ': ' + (test.obj?.Error || '') }
-          push.success({ title: i18n.global.t('success'), message: i18n.global.t('relay.successButTest') })
-        }
-        this.form.link = ''
-      } catch (e: any) {
-        push.error({ message: i18n.global.t('error.invalidData') + ': ' + (e?.toString() ?? '') })
-      } finally {
-        this.loading = false
-      }
-    },
-    // =================================================================
-    // B. 自动建站：N 行链接 -> N 组（入站 + 用户 + 出站）+ N×用户数 条规则
+    // 自动建站：N 行链接 -> N 组（入站 + 用户 + 出站）+ N×用户数 条规则。
+    // 每个中转都是自包含的专属资源，删除时可整组清干净（见 Relay.vue）。
     // =================================================================
     async createBulk() {
       const links = this.links
@@ -984,7 +815,7 @@ export default {
             continue
           }
 
-          // 3b) 用户。每节点 perNode 个，各占一条路由规则（与 attach 模式一致）。
+          // 3b) 用户。每节点 perNode 个，各占一条路由规则。
           //     hy2 的凭据是 config.hysteria2.password，anytls 是 config.anytls.password
           //     （sing-anytls 按密码认证，不用 uuid）；后端按这些字段生成入站的
           //     users 列表。name 也要一起写进去（sing-box 用它做会话/统计）。

@@ -1,7 +1,7 @@
 diff -ruN
---- a/package-lock.json	2026-10-15 18:53:46.000000000 +0800
-+++ b/package-lock.json	2026-10-23 21:48:03.070045500 +0800
-@@ -505,6 +505,7 @@
+--- a/package-lock.json	2026-12-15 22:57:45.381974300 +0800
++++ b/package-lock.json	2026-12-15 22:58:50.642279700 +0800
+@@ -512,6 +512,7 @@
        "version": "2.6.0",
        "resolved": "https://registry.npmjs.org/@parcel/watcher/-/watcher-2.6.0.tgz",
        "integrity": "sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==",
@@ -9,7 +9,7 @@ diff -ruN
        "hasInstallScript": true,
        "license": "MIT",
        "optional": true,
-@@ -543,6 +544,7 @@
+@@ -550,6 +551,7 @@
        "cpu": [
          "arm64"
        ],
@@ -17,7 +17,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -563,6 +565,7 @@
+@@ -570,6 +572,7 @@
        "cpu": [
          "arm64"
        ],
@@ -25,7 +25,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -583,6 +586,7 @@
+@@ -590,6 +593,7 @@
        "cpu": [
          "x64"
        ],
@@ -33,7 +33,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -603,6 +607,7 @@
+@@ -610,6 +614,7 @@
        "cpu": [
          "x64"
        ],
@@ -41,7 +41,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -623,9 +628,7 @@
+@@ -630,9 +635,7 @@
        "cpu": [
          "arm"
        ],
@@ -52,7 +52,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -646,9 +649,7 @@
+@@ -653,9 +656,7 @@
        "cpu": [
          "arm"
        ],
@@ -63,7 +63,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -669,9 +670,7 @@
+@@ -676,9 +677,7 @@
        "cpu": [
          "arm64"
        ],
@@ -74,7 +74,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -692,9 +691,7 @@
+@@ -699,9 +698,7 @@
        "cpu": [
          "arm64"
        ],
@@ -85,7 +85,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -715,9 +712,7 @@
+@@ -722,9 +719,7 @@
        "cpu": [
          "x64"
        ],
@@ -96,7 +96,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -738,9 +733,7 @@
+@@ -745,9 +740,7 @@
        "cpu": [
          "x64"
        ],
@@ -107,7 +107,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -761,6 +754,7 @@
+@@ -768,6 +761,7 @@
        "cpu": [
          "arm64"
        ],
@@ -115,7 +115,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -781,6 +775,7 @@
+@@ -788,6 +782,7 @@
        "cpu": [
          "x64"
        ],
@@ -123,7 +123,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -817,6 +812,7 @@
+@@ -824,6 +819,7 @@
        "cpu": [
          "arm"
        ],
@@ -131,7 +131,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -833,6 +829,7 @@
+@@ -840,6 +836,7 @@
        "cpu": [
          "arm64"
        ],
@@ -139,7 +139,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -849,6 +846,7 @@
+@@ -856,6 +853,7 @@
        "cpu": [
          "arm64"
        ],
@@ -147,7 +147,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -865,6 +863,7 @@
+@@ -872,6 +870,7 @@
        "cpu": [
          "x64"
        ],
@@ -155,7 +155,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -881,6 +880,7 @@
+@@ -888,6 +887,7 @@
        "cpu": [
          "x64"
        ],
@@ -163,7 +163,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -897,6 +897,7 @@
+@@ -904,6 +904,7 @@
        "cpu": [
          "arm"
        ],
@@ -171,7 +171,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -913,9 +914,7 @@
+@@ -920,9 +921,7 @@
        "cpu": [
          "arm64"
        ],
@@ -182,7 +182,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -932,9 +931,7 @@
+@@ -939,9 +938,7 @@
        "cpu": [
          "arm64"
        ],
@@ -193,7 +193,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -951,9 +948,7 @@
+@@ -958,9 +955,7 @@
        "cpu": [
          "ppc64"
        ],
@@ -204,7 +204,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -970,9 +965,7 @@
+@@ -977,9 +972,7 @@
        "cpu": [
          "s390x"
        ],
@@ -215,7 +215,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -989,9 +982,7 @@
+@@ -996,9 +989,7 @@
        "cpu": [
          "x64"
        ],
@@ -226,7 +226,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -1008,9 +999,7 @@
+@@ -1015,9 +1006,7 @@
        "cpu": [
          "x64"
        ],
@@ -237,7 +237,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -1027,6 +1016,7 @@
+@@ -1034,6 +1023,7 @@
        "cpu": [
          "arm64"
        ],
@@ -245,7 +245,15 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -1043,6 +1033,7 @@
+@@ -1050,6 +1040,7 @@
+       "cpu": [
+         "wasm32"
+       ],
++      "dev": true,
+       "license": "MIT",
+       "optional": true,
+       "dependencies": {
+@@ -1066,6 +1057,7 @@
        "cpu": [
          "arm64"
        ],
@@ -253,7 +261,7 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -1059,6 +1050,7 @@
+@@ -1082,6 +1074,7 @@
        "cpu": [
          "x64"
        ],
@@ -261,16 +269,25 @@ diff -ruN
        "license": "MIT",
        "optional": true,
        "os": [
-@@ -1117,7 +1109,7 @@
-       "version": "26.6.5",
-       "resolved": "https://registry.npmjs.org/@types/node/-/node-26.6.5.tgz",
-       "integrity": "sha512-uMzsv9stDdofIZBx4UGh4Z9ZgXnGC9seRDscilBcTHAeOFk67MZg/k9bWVfO+bk4qZmG+l52hRnLwUiH2LnJTg==",
+@@ -1139,7 +1132,7 @@
+       "version": "26.6.11",
+       "resolved": "https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz",
+       "integrity": "sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==",
 -      "devOptional": true,
 +      "dev": true,
        "license": "MIT",
        "dependencies": {
          "undici-types": "~8.9.0"
-@@ -2621,6 +2613,7 @@
+@@ -2079,7 +2072,7 @@
+       "version": "5.0.0",
+       "resolved": "https://registry.npmjs.org/chokidar/-/chokidar-5.0.0.tgz",
+       "integrity": "sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==",
+-      "devOptional": true,
++      "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "readdirp": "^5.0.0"
+@@ -2680,6 +2673,7 @@
        "version": "2.3.3",
        "resolved": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz",
        "integrity": "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==",
@@ -278,16 +295,16 @@ diff -ruN
        "hasInstallScript": true,
        "license": "MIT",
        "optional": true,
-@@ -2853,7 +2846,7 @@
-       "version": "5.1.9",
-       "resolved": "https://registry.npmjs.org/immutable/-/immutable-5.1.9.tgz",
-       "integrity": "sha512-m8nVez3rwrgmWxtLMt1ZYXB2Lv7OKYn/disyxAlSDYAlKSlFoPPfIAmAM/M5xqL4m4C/wAPw7S2/CNaUii1Hxg==",
+@@ -2912,7 +2906,7 @@
+       "version": "5.2.1",
+       "resolved": "https://registry.npmjs.org/immutable/-/immutable-5.2.1.tgz",
+       "integrity": "sha512-CgXNM1BhKqpMjFHTyqQSk09OWqzHNJ/U4BdeBgXoBdR2DdgBdOSv131cO1/YMgzopqnka3B/i949UaMLEKUxOA==",
 -      "devOptional": true,
 +      "dev": true,
        "license": "MIT"
      },
      "node_modules/imurmurhash": {
-@@ -2894,7 +2887,7 @@
+@@ -2953,7 +2947,7 @@
        "version": "2.1.1",
        "resolved": "https://registry.npmjs.org/is-extglob/-/is-extglob-2.1.1.tgz",
        "integrity": "sha512-SbKbANkN603Vi4jEZv49LeVJMn4yGwsbzZworEoyEiutsN3nJYdbO36zfhGJ6QEDpOZIFkDtnq5JRxmvl3jsoQ==",
@@ -296,7 +313,7 @@ diff -ruN
        "license": "MIT",
        "engines": {
          "node": ">=0.10.0"
-@@ -2904,7 +2897,7 @@
+@@ -2963,7 +2957,7 @@
        "version": "4.0.3",
        "resolved": "https://registry.npmjs.org/is-glob/-/is-glob-4.0.3.tgz",
        "integrity": "sha512-xelSayHH36ZgE7ZWhli7pW34hNbNl8Ojv5KVmkJD4hBdD3th8Tfk9vYasLM+mXWOZhFkgZfxhLSnrwRr4elSSg==",
@@ -305,7 +322,7 @@ diff -ruN
        "license": "MIT",
        "dependencies": {
          "is-extglob": "^2.1.1"
-@@ -3030,6 +3023,7 @@
+@@ -3089,6 +3083,7 @@
        "cpu": [
          "arm64"
        ],
@@ -313,7 +330,7 @@ diff -ruN
        "license": "MPL-2.0",
        "optional": true,
        "os": [
-@@ -3050,6 +3044,7 @@
+@@ -3109,6 +3104,7 @@
        "cpu": [
          "arm64"
        ],
@@ -321,7 +338,7 @@ diff -ruN
        "license": "MPL-2.0",
        "optional": true,
        "os": [
-@@ -3070,6 +3065,7 @@
+@@ -3129,6 +3125,7 @@
        "cpu": [
          "x64"
        ],
@@ -329,7 +346,7 @@ diff -ruN
        "license": "MPL-2.0",
        "optional": true,
        "os": [
-@@ -3090,6 +3086,7 @@
+@@ -3149,6 +3146,7 @@
        "cpu": [
          "x64"
        ],
@@ -337,7 +354,7 @@ diff -ruN
        "license": "MPL-2.0",
        "optional": true,
        "os": [
-@@ -3110,6 +3107,7 @@
+@@ -3169,6 +3167,7 @@
        "cpu": [
          "arm"
        ],
@@ -345,7 +362,7 @@ diff -ruN
        "license": "MPL-2.0",
        "optional": true,
        "os": [
-@@ -3130,9 +3128,7 @@
+@@ -3189,9 +3188,7 @@
        "cpu": [
          "arm64"
        ],
@@ -356,7 +373,7 @@ diff -ruN
        "license": "MPL-2.0",
        "optional": true,
        "os": [
-@@ -3153,9 +3149,7 @@
+@@ -3212,9 +3209,7 @@
        "cpu": [
          "arm64"
        ],
@@ -367,7 +384,7 @@ diff -ruN
        "license": "MPL-2.0",
        "optional": true,
        "os": [
-@@ -3176,9 +3170,7 @@
+@@ -3235,9 +3230,7 @@
        "cpu": [
          "x64"
        ],
@@ -378,7 +395,7 @@ diff -ruN
        "license": "MPL-2.0",
        "optional": true,
        "os": [
-@@ -3199,9 +3191,7 @@
+@@ -3258,9 +3251,7 @@
        "cpu": [
          "x64"
        ],
@@ -389,7 +406,7 @@ diff -ruN
        "license": "MPL-2.0",
        "optional": true,
        "os": [
-@@ -3222,6 +3212,7 @@
+@@ -3281,6 +3272,7 @@
        "cpu": [
          "arm64"
        ],
@@ -397,7 +414,7 @@ diff -ruN
        "license": "MPL-2.0",
        "optional": true,
        "os": [
-@@ -3242,6 +3233,7 @@
+@@ -3301,6 +3293,7 @@
        "cpu": [
          "x64"
        ],
@@ -405,7 +422,15 @@ diff -ruN
        "license": "MPL-2.0",
        "optional": true,
        "os": [
-@@ -3497,6 +3489,7 @@
+@@ -3557,6 +3550,7 @@
+         "x64",
+         "arm64"
+       ],
++      "dev": true,
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -3577,6 +3571,7 @@
        "version": "7.1.1",
        "resolved": "https://registry.npmjs.org/node-addon-api/-/node-addon-api-7.1.1.tgz",
        "integrity": "sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ==",
@@ -413,16 +438,16 @@ diff -ruN
        "license": "MIT",
        "optional": true
      },
-@@ -3994,7 +3987,7 @@
-       "version": "1.105.1",
-       "resolved": "https://registry.npmjs.org/sass/-/sass-1.105.1.tgz",
-       "integrity": "sha512-1CnAWPyrrnVQzXGB/DUep1vYCKCm1CIBr+YxjjiW6wk9qtzemnGP4qicH56T2F9S4Hjtv/Ne3jDz8JqfdDU4oA==",
+@@ -4065,7 +4060,7 @@
+       "version": "1.108.2",
+       "resolved": "https://registry.npmjs.org/sass/-/sass-1.108.2.tgz",
+       "integrity": "sha512-kugK8djotnG9HQRPTOf36asKYlxg8rWWsNLYHOgWDIVOiZQqlRfKBgF4XXM6kfw146kIDMvm57B4GIkvDSyTzA==",
 -      "devOptional": true,
 +      "dev": true,
        "license": "MIT",
        "dependencies": {
          "chokidar": "^5.0.0",
-@@ -4191,7 +4184,7 @@
+@@ -4262,7 +4257,7 @@
        "version": "8.9.0",
        "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz",
        "integrity": "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==",
@@ -432,8 +457,8 @@ diff -ruN
      },
      "node_modules/unplugin": {
 diff -ruN
---- a/src/components/Main.vue	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/components/Main.vue	2026-10-23 21:48:03.367250900 +0800
+--- a/src/components/Main.vue	2026-12-15 22:57:45.441720700 +0800
++++ b/src/components/Main.vue	2026-12-15 22:54:06.400091400 +0800
 @@ -49,6 +49,25 @@
                    </v-col>
                    <v-spacer />
@@ -458,9 +483,28 @@ diff -ruN
 +                  </v-col>
 +                  <v-col cols="auto">
                      <v-icon
+                       :aria-label="$t('actions.close')"
                        icon="mdi-close"
-                       @click="menu = false"
-@@ -430,7 +449,7 @@
+@@ -251,18 +270,6 @@
+                     >
+                       v{{ tilesData.sys?.appVersion }}
+                     </v-chip>
+-                    <v-chip
+-                      v-if="Data().update"
+-                      v-tooltip:top="$t('update.hint', { current: Data().update?.current })"
+-                      density="compact"
+-                      color="info"
+-                      variant="flat"
+-                      prepend-icon="mdi-update"
+-                      class="ms-1"
+-                      @click="Data().updateVisible = true"
+-                    >
+-                      v{{ Data().update?.latest }}
+-                    </v-chip>
+                   </v-col>
+                   <v-col cols="3">
+                     {{ $t('main.info.uptime') }}
+@@ -445,7 +452,7 @@
  <script lang="ts" setup>
  import HttpUtils from '@/plugins/httputil'
  import { HumanReadable } from '@/plugins/utils'
@@ -469,7 +513,7 @@ diff -ruN
  import Gauge from '@/components/tiles/Gauge.vue'
  import History from '@/components/tiles/History.vue'
  import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-@@ -523,17 +542,41 @@
+@@ -540,17 +547,41 @@
      if (Data().reloadItems.length == 0 && v.length>0) startTimer()
      if (Data().reloadItems.length > 0 && v.length == 0) stopTimer()
      Data().reloadItems = v
@@ -517,8 +561,70 @@ diff -ruN
  }
  
 diff -ruN
---- a/src/layouts/default/Drawer.vue	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/layouts/default/Drawer.vue	2026-11-21 22:20:43.021352400 +0800
+--- a/src/layouts/default/AppBar.vue	2026-12-15 22:57:45.516307700 +0800
++++ b/src/layouts/default/AppBar.vue	2026-12-15 22:54:06.401088000 +0800
+@@ -27,18 +27,6 @@
+     >
+       {{ $t('setting.maintenance') }}
+     </v-chip>
+-    <v-chip
+-      v-if="update"
+-      v-tooltip="$t('update.hint', { current: update.current })"
+-      color="info"
+-      variant="flat"
+-      density="comfortable"
+-      prepend-icon="mdi-update"
+-      class="mr-2"
+-      @click="Data().updateVisible = true"
+-    >
+-      {{ $t('update.available', { version: update.latest }) }}
+-    </v-chip>
+     <v-btn
+       v-tooltip="$t('donate')"
+       :aria-label="$t('donate')"
+@@ -126,5 +114,4 @@
+ }
+ const isActiveLocale = (l: string) => i18nLocale.value === l
+ const maintenance = computed((): boolean => Data().maintenance)
+-const update = computed(() => Data().update)
+ </script>
+diff -ruN
+--- a/src/layouts/default/Default.vue	2026-12-15 22:57:45.517058100 +0800
++++ b/src/layouts/default/Default.vue	2026-12-15 22:52:51.296041000 +0800
+@@ -10,19 +10,16 @@
+       @toggle-drawer="toggleDrawer"
+     />
+     <default-view />
+-    <update-modal v-model="updateVisible" />
+   </v-app>
+ </template>
+ 
+ <script lang="ts" setup>
+-import { computed, onMounted, ref, watch } from 'vue'
++import { computed, ref, watch } from 'vue'
+ import DefaultBar from './AppBar.vue'
+ import Drawer from './Drawer.vue'
+ import DefaultView from './View.vue'
+ import { useDisplay } from 'vuetify'
+ import Data from '@/store/modules/data'
+-import UpdateModal from '@/layouts/modals/Update.vue'
+-import { storeToRefs } from 'pinia'
+ 
+ const { smAndDown } = useDisplay()
+ const displayDrawer = ref(false)
+@@ -36,9 +33,6 @@
+ // keep the drawer open on desktop and closed on mobile
+ watch(smAndDown, (v) => { displayDrawer.value = !v }, { immediate: true })
+ 
+-const { updateVisible } = storeToRefs(Data())
+-
+-onMounted(() => { Data().checkUpdate() })
+ </script>
+ 
+ <style>
+diff -ruN
+--- a/src/layouts/default/Drawer.vue	2026-12-15 22:57:45.518061000 +0800
++++ b/src/layouts/default/Drawer.vue	2026-12-15 22:35:44.166725500 +0800
 @@ -11,6 +11,8 @@
        height="63"
        prepend-avatar="@/assets/logo.svg"
@@ -565,9 +671,9 @@ diff -ruN
    { title: 'pages.basics', icon: 'mdi-application-cog',  path: '/basics' },
    { title: 'pages.rules', icon: 'mdi-routes',  path: '/rules' },
 diff -ruN
---- a/src/layouts/modals/Client.vue	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/layouts/modals/Client.vue	2026-10-23 21:48:03.150829400 +0800
-@@ -454,6 +454,12 @@
+--- a/src/layouts/modals/Client.vue	2026-12-15 22:57:45.525727200 +0800
++++ b/src/layouts/modals/Client.vue	2026-12-15 22:35:44.175325000 +0800
+@@ -457,6 +457,12 @@
      id: { type: Number, required: true },
      inboundTags: { type: Array as PropType<InboundTag[]>, required: true },
      groups: { type: Array as PropType<string[]>, required: true },
@@ -580,7 +686,7 @@ diff -ruN
    },
    emits: ['close'],
    data() {
-@@ -540,6 +546,11 @@
+@@ -543,6 +549,11 @@
        }
        else {
          this.client = createClient()
@@ -593,16 +699,98 @@ diff -ruN
          this.clientConfig = randomConfigs('client')
        }
 diff -ruN
+--- a/src/layouts/modals/ClientLinks.test.ts	1970-01-01 08:00:00.000000000 +0800
++++ b/src/layouts/modals/ClientLinks.test.ts	2026-12-15 22:35:44.186201400 +0800
+@@ -0,0 +1,78 @@
++import { beforeEach, describe, expect, it, vi } from 'vitest'
++
++const get = vi.hoisted(() => vi.fn())
++const pushError = vi.hoisted(() => vi.fn())
++vi.mock('@/plugins/httputil', () => ({ default: { get } }))
++vi.mock('notivue', () => ({ push: { error: pushError, success: vi.fn() } }))
++vi.mock('clipboard', () => ({ default: class Clipboard {} }))
++
++async function loadComponent() {
++  return (await import('./ClientLinks.vue')).default as any
++}
++
++function makeVm(clientIds: number[]) {
++  return {
++    clientIds,
++    loading: false,
++    groups: [] as Array<{ name: string, links: string[] }>,
++    isNodeLink: (link: any) => /^(vless|vmess|trojan|hysteria2|anytls|ss|tuic):\/\//i.test(link?.uri ?? '') && link?.type === 'local',
++  }
++}
++
++describe('ClientLinks selected-client export', () => {
++  beforeEach(() => {
++    get.mockReset()
++    pushError.mockReset()
++    get.mockResolvedValue({
++      success: true,
++      msg: '',
++      obj: {
++        clients: [1, 2, 3, 4, 5].map(id => ({
++          id,
++          name: `u${id}`,
++          links: [
++            { type: 'local', uri: `hysteria2://user-${id}` },
++            { type: 'local', uri: `trojan://user-${id}` },
++            { type: 'local', uri: `socks5://landing-${id}` },
++            { type: 'sub', uri: `https://panel.example/sub/u${id}` },
++            { type: 'external', uri: `vless://external-${id}` },
++          ],
++        })),
++      },
++    })
++  })
++
++  it('requests only the selected users and keeps their order', async () => {
++    const component = await loadComponent()
++    const vm = makeVm([5, 3, 1])
++    await component.methods.load.call(vm)
++    expect(get).toHaveBeenCalledWith('api/clients', { id: '5,3,1' })
++    expect(vm.groups.map((g: any) => g.name)).toEqual(['u5', 'u3', 'u1'])
++    expect(vm.loading).toBe(false)
++  })
++
++  it('exports non-vless node protocols but excludes socks, subscriptions and external links', async () => {
++    const component = await loadComponent()
++    const vm = makeVm([1, 2, 3, 4, 5])
++    await component.methods.load.call(vm)
++    expect(vm.groups).toHaveLength(5)
++    expect(vm.groups[0].links).toEqual(['hysteria2://user-1', 'trojan://user-1'])
++  })
++
++  it('resets loading and reports request failures', async () => {
++    get.mockResolvedValue({ success: false, msg: 'boom', obj: null })
++    const component = await loadComponent()
++    const vm = makeVm([1])
++    await component.methods.load.call(vm)
++    expect(vm.loading).toBe(false)
++    expect(pushError).toHaveBeenCalledOnce()
++  })
++
++  it('does not request anything when no user is selected', async () => {
++    const component = await loadComponent()
++    const vm = makeVm([])
++    await component.methods.load.call(vm)
++    expect(get).not.toHaveBeenCalled()
++    expect(vm.loading).toBe(false)
++  })
++})
+diff -ruN
 --- a/src/layouts/modals/ClientLinks.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/layouts/modals/ClientLinks.vue	2026-10-23 21:48:03.148834500 +0800
-@@ -0,0 +1,205 @@
++++ b/src/layouts/modals/ClientLinks.vue	2026-12-15 22:35:44.192393000 +0800
+@@ -0,0 +1,218 @@
 +<template>
 +  <!-- ======================================================================
-+    导出选中用户的 vless 链接（ClientLinks）
++    导出选中用户的节点链接（ClientLinks）
 +    --------------------------------------------------------------------
 +    用户管理页勾选若干用户 -> 一次请求取回这些用户的完整行（带 links） ->
-+    只留本机入站生成的 vless 链接，按用户分块展示：一块一个用户，块内一行一条，
-+    既能单独复制某个人，也能「复制全部」拿走整批。
++    只留本机入站生成、客户端可导入的节点链接，按用户分块展示：一块一个用户，
++    块内一行一条，既能单独复制某个人，也能「复制全部」拿走整批。
 +
 +    为什么分块：一堆纯链接看不出哪条是谁的，挑人给链接时只能靠猜。
 +    分块之后「哪个用户 -> 哪几条」是一眼的事。
@@ -611,10 +799,10 @@ diff -ruN
 +      - type === 'local'：后端 updateLinksWithFixedInbounds 给本机入站生成的
 +        链接打的标记（同一处写入的 remark 是入站 tag）。用户自己添加的外部
 +        链接、订阅都不是 local，导出它们等于把别人的凭据发出去。
-+      - uri 以 vless:// 开头：批量建站生成的入口入站本来就是 vless + reality，
-+        reality 体现在 URI 的 security=reality 参数上、不在协议名里，所以按
-+        前缀筛 vless 而不是找并不存在的 reality://。落地的 socks 链接本来
-+        就不是 vless，顺带被排除。
++      - 协议前缀必须是客户端支持的节点协议：vless / vmess / trojan /
++        hysteria2 / anytls / ss / tuic。旧实现只收 vless，导致一键节点建出的
++        Hysteria2、Trojan、AnyTLS 用户明明有链接，导出弹窗却始终为空。
++        落地用的 socks 等非节点协议仍不导出。
 +    ====================================================================== -->
 +  <v-dialog transition="dialog-bottom-transition" width="760">
 +    <v-card
@@ -720,7 +908,11 @@ diff -ruN
 +import { push } from 'notivue'
 +
 +export default {
-+  props: ['visible', 'clientIds'],
++  props: {
++    visible: { type: Boolean, default: false },
++    // 用户管理页勾选的客户端 id；空数组表示没有勾选。
++    clientIds: { type: Array as () => number[], default: () => [] },
++  },
 +  emits: ['close'],
 +  data() {
 +    return {
@@ -745,27 +937,36 @@ diff -ruN
 +    },
 +  },
 +  methods: {
++    isNodeLink(link: any): boolean {
++      if (link?.type !== 'local' || typeof link.uri !== 'string') return false
++      // socks 是本机落地入口，不是发给客户端的节点；外部链接与订阅也不导出。
++      return /^(vless|vmess|trojan|hysteria2|anytls|ss|tuic):\/\//i.test(link.uri)
++    },
 +    async load() {
 +      this.loading = true
 +      this.groups = []
-+
-+      const ids = (this.clientIds ?? []).filter((x: number) => x)
-+      if (ids.length > 0) {
++      try {
++        const ids = (this.clientIds ?? []).filter((x: number) => x > 0)
++        if (ids.length === 0) return
 +        const msg = await HttpUtils.get<{ clients?: any[] }>('api/clients', { id: ids.join(',') })
-+        if (msg.success && msg.obj?.clients) {
-+          const groups: { name: string, links: string[] }[] = []
-+          msg.obj.clients.forEach((c: any) => {
-+            const links: string[] = []
-+            ;(c.links ?? []).forEach((l: any) => {
-+              if (l.type === 'local' && (l.uri ?? '').startsWith('vless://')) links.push(l.uri)
-+            })
-+            // 一条都没有的用户也列出来，否则「我明明勾了他却没出现」会以为漏了
-+            groups.push({ name: c.name, links: links })
-+          })
-+          this.groups = groups
++        if (!msg.success || !msg.obj?.clients) {
++          push.error({ message: i18n.global.t('client.exportFailed') })
++          return
 +        }
++        // 保留请求顺序，列表顺序与勾选顺序一致；空链接用户也列出，避免误以为漏选。
++        const byId = new Map<number, any>(msg.obj.clients.map((c: any) => [c.id, c]))
++        this.groups = ids.map((id: number) => {
++          const client = byId.get(id)
++          return {
++            name: client?.name ?? String(id),
++            links: (client?.links ?? []).filter((l: any) => this.isNodeLink(l)).map((l: any) => l.uri),
++          }
++        })
++      } catch {
++        push.error({ message: i18n.global.t('client.exportFailed') })
++      } finally {
++        this.loading = false
 +      }
-+      this.loading = false
 +    },
 +    // 复制到剪贴板。clipboard 库要求从真实 DOM 元素触发，
 +    // 所以临时建一个隐藏按钮，点击后立刻销毁。
@@ -802,9 +1003,101 @@ diff -ruN
 +}
 +</script>
 diff -ruN
+--- a/src/layouts/modals/ExportLinks.test.ts	1970-01-01 08:00:00.000000000 +0800
++++ b/src/layouts/modals/ExportLinks.test.ts	2026-12-15 22:35:44.198941800 +0800
+@@ -0,0 +1,88 @@
++import { beforeEach, describe, expect, it, vi } from 'vitest'
++
++const state = vi.hoisted(() => ({
++  clients: [
++    { id: 1, name: 'u1' },
++    { id: 2, name: 'u2' },
++    { id: 3, name: 'u3' },
++    { id: 4, name: 'u4' },
++    { id: 5, name: 'u5' },
++    { id: 6, name: 'u6' },
++  ],
++  subURI: 'https://panel.example/sub/',
++}))
++
++const get = vi.hoisted(() => vi.fn())
++
++vi.mock('@/store/modules/data', () => ({ default: () => state }))
++vi.mock('@/plugins/httputil', () => ({ default: { get } }))
++vi.mock('notivue', () => ({ push: { error: vi.fn(), success: vi.fn() } }))
++vi.mock('clipboard', () => ({ default: class Clipboard {} }))
++
++async function loadComponent() {
++  return (await import('./ExportLinks.vue')).default as any
++}
++
++function makeVm(clientIds: number[]) {
++  return {
++    clientIds,
++    loading: false,
++    tab: 'sub',
++    format: 'plain',
++    text: '',
++    count: 0,
++    subList: [] as Array<{ name: string, uri: string }>,
++  }
++}
++
++describe('ExportLinks selected-client export', () => {
++  beforeEach(() => {
++    get.mockReset()
++    get.mockImplementation(async (_url: string, params: { id: string }) => {
++      const ids = params.id.split(',').map(Number)
++      return {
++        success: true,
++        msg: '',
++        obj: {
++          clients: ids.map(id => ({
++            id,
++            links: [
++              { type: 'local', uri: `vless://user-${id}` },
++              { type: 'sub', uri: `https://panel.example/sub/u${id}` },
++            ],
++          })),
++        },
++      }
++    })
++  })
++
++  it('declares the clientIds prop passed by Clients.vue', async () => {
++    const component = await loadComponent()
++    expect(component.props.clientIds).toBeDefined()
++  })
++
++  it('exports only the five selected users, not the whole table', async () => {
++    const component = await loadComponent()
++    const vm = makeVm([1, 2, 3, 4, 5])
++
++    await component.methods.load.call(vm)
++
++    expect(get).toHaveBeenCalledTimes(1)
++    expect(get).toHaveBeenCalledWith('api/clients', { id: '1,2,3,4,5' })
++    expect(vm.subList.map((s: { name: string }) => s.name)).toEqual(['u1', 'u2', 'u3', 'u4', 'u5'])
++    expect(vm.count).toBe(5)
++    expect(vm.text).toBe(['vless://user-1', 'vless://user-2', 'vless://user-3', 'vless://user-4', 'vless://user-5'].join('\n'))
++    expect(vm.loading).toBe(false)
++  })
++
++  it('exports all users when nothing is selected', async () => {
++    const component = await loadComponent()
++    const vm = makeVm([])
++
++    await component.methods.load.call(vm)
++
++    expect(get).toHaveBeenCalledWith('api/clients', { id: '1,2,3,4,5,6' })
++    expect(vm.subList).toHaveLength(6)
++    expect(vm.count).toBe(6)
++  })
++})
+diff -ruN
 --- a/src/layouts/modals/ExportLinks.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/layouts/modals/ExportLinks.vue	2026-10-23 21:48:03.140856000 +0800
-@@ -0,0 +1,197 @@
++++ b/src/layouts/modals/ExportLinks.vue	2026-12-15 22:35:44.206418000 +0800
+@@ -0,0 +1,213 @@
 +<template>
 +  <!-- ======================================================================
 +    导出链接（ExportLinks）
@@ -904,7 +1197,13 @@ diff -ruN
 +import { push } from 'notivue'
 +
 +export default {
-+  props: ['visible'],
++  props: {
++    visible: { type: Boolean, default: false },
++    // 用户管理页勾选的客户端 id；空数组表示导出全部。
++    // 必须真正使用这个 prop —— 以前只传不接，选中 5 个实际会请求全部用户，
++    // 用户多时把全部 id 拼成超长 URL，接口直接失败，表现为“选中后反而导不出来”。
++    clientIds: { type: Array as () => number[], default: () => [] },
++  },
 +  emits: ['close'],
 +  data() {
 +    return {
@@ -944,28 +1243,38 @@ diff -ruN
 +      this.text = ''
 +      this.count = 0
 +
-+      // 订阅 URL：一个客户端一条（覆盖它的全部协议，且自动更新）。
-+      // subURI 来自面板设置（订阅根路径，形如 http://host:port/sub/）。
-+      const subBase = Data().subURI
-+      this.subList = Data().clients.map((c: any) => ({ name: c.name, uri: subBase + c.name }))
++      try {
++        // 只导出勾选的用户；一行没勾才是全部。选中后不能退回 Data().clients
++        // 全集，否则既会多导，又可能在用户很多时触发 URL 过长导致接口失败。
++        const selectedIds = new Set(this.clientIds)
++        const clients = selectedIds.size > 0
++          ? Data().clients.filter((c: any) => selectedIds.has(c.id))
++          : Data().clients
 +
-+      // 全部链接：一次请求取回完整客户端行（带 links 数组），
-+      // 过滤掉 type === 'sub' 的项（那是订阅链接，不是分享链接）。
-+      const ids = Data().clients.map((c: any) => c.id).filter((x: any) => x)
-+      if (ids.length > 0) {
-+        const msg = await HttpUtils.get<{ clients?: any[] }>('api/clients', { id: ids.join(',') })
-+        if (msg.success && msg.obj?.clients) {
-+          const uris: string[] = []
-+          msg.obj.clients.forEach((c: any) => {
-+            (c.links || []).forEach((l: any) => {
-+              if (l.type !== 'sub' && l.uri) uris.push(l.uri)
++        // 订阅 URL：一个客户端一条（覆盖它的全部协议，且自动更新）。
++        // subURI 来自面板设置（订阅根路径，形如 http://host:port/sub/）。
++        const subBase = Data().subURI
++        this.subList = clients.map((c: any) => ({ name: c.name, uri: subBase + c.name }))
++
++        // 全部链接：一次请求取回完整客户端行（带 links 数组），
++        // 过滤掉 type === 'sub' 的项（那是订阅链接，不是分享链接）。
++        const ids = clients.map((c: any) => c.id).filter((x: any) => x)
++        if (ids.length > 0) {
++          const msg = await HttpUtils.get<{ clients?: any[] }>('api/clients', { id: ids.join(',') })
++          if (msg.success && msg.obj?.clients) {
++            const uris: string[] = []
++            msg.obj.clients.forEach((c: any) => {
++              (c.links || []).forEach((l: any) => {
++                if (l.type !== 'sub' && l.uri) uris.push(l.uri)
++              })
 +            })
-+          })
-+          this.text = uris.join('\n')
-+          this.count = uris.length
++            this.text = uris.join('\n')
++            this.count = uris.length
++          }
 +        }
++      } finally {
++        this.loading = false
 +      }
-+      this.loading = false
 +    },
 +    // 复制到剪贴板。clipboard 库要求从一个真实 DOM 元素上触发，
 +    // 所以这里临时创建一个隐藏按钮，点击后立刻销毁。
@@ -1004,7 +1313,7 @@ diff -ruN
 +</script>
 diff -ruN
 --- a/src/layouts/modals/InboundUsers.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/layouts/modals/InboundUsers.vue	2026-10-23 21:48:03.142852100 +0800
++++ b/src/layouts/modals/InboundUsers.vue	2026-12-15 22:35:44.212649500 +0800
 @@ -0,0 +1,468 @@
 +<template>
 +  <!-- ======================================================================
@@ -1476,7 +1785,7 @@ diff -ruN
 +</script>
 diff -ruN
 --- a/src/layouts/modals/RelayLinks.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/layouts/modals/RelayLinks.vue	2026-10-31 11:02:11.633399200 +0800
++++ b/src/layouts/modals/RelayLinks.vue	2026-12-15 22:35:44.219713300 +0800
 @@ -0,0 +1,240 @@
 +<template>
 +  <!-- ======================================================================
@@ -1720,7 +2029,7 @@ diff -ruN
 +</script>
 diff -ruN
 --- a/src/layouts/modals/RelayUsers.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/layouts/modals/RelayUsers.vue	2026-10-23 21:48:03.144846100 +0800
++++ b/src/layouts/modals/RelayUsers.vue	2026-12-15 22:35:44.227565900 +0800
 @@ -0,0 +1,494 @@
 +<template>
 +  <!-- ======================================================================
@@ -2218,25 +2527,14 @@ diff -ruN
 +</script>
 diff -ruN
 --- a/src/layouts/modals/RelayWizard.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/layouts/modals/RelayWizard.vue	2026-12-01 10:01:16.696891200 +0800
-@@ -0,0 +1,1037 @@
++++ b/src/layouts/modals/RelayWizard.vue	2026-12-16 00:10:29.379105600 +0800
+@@ -0,0 +1,905 @@
 +<template>
 +  <!-- ======================================================================
 +    添加中转向导（RelayWizard）
 +    --------------------------------------------------------------------
-+    两种建法，用顶部开关切换：
++    只有一种建法：自动建站。每个中转都是自包含的专属资源。
 +
-+    A. 接入已有入站（attach）
-+       解析一条「落地节点分享链接」 -> 得到一个 sing-box 出站对象
-+         - socks5 链接在前端直接解析（socks5:// 或 IP:端口[:用户:密码]）
-+         - 其它协议（vless/vmess/trojan/ss/hysteria2/tuic...）调后端
-+           api/linkConvert 转换（与出站页「从链接导入」同一接口）
-+       然后往 config.route.rules 追加规则，把「已有入站 + 已有用户 + 新出站」
-+       关联起来。规则按用户拆开，每个用户一条：
-+         {inbound:[入口入站], auth_user:[用户名], action:'route', outbound:tag}
-+       这样一个用户在「路由列表」里就是一条看得见、改得动的规则。
-+
-+    B. 自动建站（provision）
 +       一次粘贴多行落地链接，每行一条，逐条生成一整套：
 +         入站（协议见下）、用户（随机凭据）、出站（该行的 socks5 落地）、
 +         规则 {inbound:[新入站], auth_user:[新用户], action:'route', outbound:新出站}
@@ -2255,8 +2553,8 @@ diff -ruN
 +         节点地址留空则用当前访问面板的域名/IP 拼链接，
 +         填了就写进入站的 addrs（链接里就用这个主机名）。
 +
-+    两种模式都只在最后保存一次 config —— 后端只有 config 这一个 object 会
-+    重启核心，把规则攒到最后一起写，N 个节点也只重启一次。
++    只在最后保存一次 config —— 后端只有 config 这一个 object 会重启核心，
++    把规则攒到最后一起写，N 个节点也只重启一次。
 +
 +    建完之后把新建的入口入站 tag 通过 created 事件交给中转页，
 +    由它打开「节点链接」弹窗（RelayLinks.vue）把 anytls / hysteria2 链接摊出来。
@@ -2275,21 +2573,17 @@ diff -ruN
 +        <v-container style="padding: 0;">
 +          <p style="font-size: 0.85rem; opacity: 0.8; margin-bottom: 12px;">{{ $t('relay.desc') }}</p>
 +
-+          <!-- 建法开关。粘贴多行时会自动切到「自动建站」（见 links 的 watch） -->
-+          <v-btn-toggle
-+            v-model="mode"
-+            mandatory
-+            divided
-+            density="compact"
-+            style="margin-bottom: 14px;"
-+          >
-+            <v-btn value="attach" size="small">{{ $t('relay.modeAttach') }}</v-btn>
-+            <v-btn value="provision" size="small">{{ $t('relay.modeProvision') }}</v-btn>
-+          </v-btn-toggle>
++          <!-- 只保留「自动建站」：每个中转都新建专属入站 + 用户 + 出站。
++               过去有 attach（借用已有入站/用户）模式，删中转时借用资源无法干净清理，
++               还可能在数据库里留下指向已删出站的悬空路由规则，导致 sing-box 1.14.7
++               拒绝启动。现在一律自包含，删除才能彻底。 -->
++          <v-alert type="info" density="compact" variant="tonal" class="rounded-lg" style="margin-bottom: 14px;">
++            {{ $t('relay.provisionOnlyHint') }}
++          </v-alert>
 +
 +          <v-row>
-+            <!-- 入口协议：只影响「自动建站」。attach 模式不动已有入站，没有这一项 -->
-+            <v-col cols="12" v-if="mode == 'provision'">
++            <!-- 入口协议：决定新建入站用哪种协议 -->
++            <v-col cols="12">
 +              <v-btn-toggle
 +                v-model="form.protocol"
 +                mandatory
@@ -2308,23 +2602,23 @@ diff -ruN
 +            </v-col>
 +
 +            <v-col cols="12">
-+              <!-- 落地节点分享链接。attach 模式只用一行；provision 模式每行一条。
++              <!-- 落地节点分享链接，每行一条。
 +                   socks 模式（hy2/anytls）下这里是「住宅 socks5 列表」，只收 socks5 写法。 -->
 +              <v-textarea
 +                :label="linkLabel"
 +                :hint="linkHint"
 +                persistent-hint
 +                v-model="form.link"
-+                :rows="mode == 'provision' ? 5 : 2"
++                :rows="5"
 +                auto-grow
 +              />
-+              <p v-if="mode == 'provision' && links.length > 0" style="font-size: 0.8rem; opacity: 0.75; margin-top: 6px;">
++              <p v-if="links.length > 0" style="font-size: 0.8rem; opacity: 0.75; margin-top: 6px;">
 +                {{ $t('relay.bulkCount', { n: links.length }) }}
 +              </p>
 +              <!-- 逐行解析预览：socks 模式（hy2/anytls）只收 socks5，
 +                   写错的行当场标红，不用等建到一半才发现。 -->
 +              <v-card
-+                v-if="mode == 'provision' && isSocks && links.length > 0"
++                v-if="isSocks && links.length > 0"
 +                variant="outlined"
 +                class="rounded-lg"
 +                style="margin-top: 8px; max-height: 170px; overflow: auto;"
@@ -2345,48 +2639,8 @@ diff -ruN
 +              </v-card>
 +            </v-col>
 +
-+            <!-- ---------------- attach：接入已有入站 ---------------- -->
-+            <template v-if="mode == 'attach'">
-+              <v-col cols="12" sm="6">
-+                <v-text-field
-+                  :label="$t('relay.name')"
-+                  v-model="form.name"
-+                  hide-details
-+                />
-+              </v-col>
-+              <v-col cols="12">
-+                <!-- 入口入站：多选。只有选中的入站流量会走落地，
-+                     未选中的保持直连（这是刻意设计，见 reset() 注释） -->
-+                <v-select
-+                  :label="$t('relay.entry')"
-+                  :hint="$t('relay.entryHint')"
-+                  persistent-hint
-+                  :items="inboundOptions"
-+                  v-model="form.inbounds"
-+                  multiple
-+                  chips
-+                />
-+              </v-col>
-+              <v-col cols="12">
-+                <!-- 走这个落地的用户：多选，默认 = 所选入口入站上的全部现有客户端。
-+                     每个用户生成一条带 auth_user 的路由规则，在路由列表里逐条可见；
-+                     一个都不选则退回「整条入站转发」。 -->
-+                <v-select
-+                  :label="$t('relay.pickUsers')"
-+                  :hint="userOptions.length > 0 ? $t('relay.pickUsersHint') : $t('relay.pickUsersEmpty')"
-+                  persistent-hint
-+                  :items="userOptions"
-+                  v-model="form.users"
-+                  :disabled="userOptions.length === 0"
-+                  multiple
-+                  chips
-+                  clearable
-+                />
-+              </v-col>
-+            </template>
-+
-+            <!-- ---------------- provision：自动生成入站+用户+出站 ---------------- -->
-+            <template v-else>
++            <!-- ---------------- 自动建站：新建入站 + 用户 + 出站 ---------------- -->
++            <template>
 +              <v-col cols="12" sm="6">
 +                <!-- 名称前缀：生成 <前缀><序号>-in / <前缀><序号> / <前缀><序号>-out -->
 +                <v-text-field
@@ -2477,6 +2731,14 @@ diff -ruN
 +                      {{ $t('relay.destAutoDone', { sni: sniPicked.sni, country: sniPicked.country, ms: sniPicked.latencyMs }) }}
 +                    </span>
 +                  </div>
++                  <!-- 服务器解析不了伪装域名：Reality 握手必失败，客户端表现为超时 -->
++                  <v-alert
++                    v-if="dnsBroken"
++                    type="error"
++                    variant="tonal"
++                    density="compact"
++                    style="margin-top: 8px; font-size: 0.8rem;"
++                  >{{ $t('relay.dnsBrokenHint') }}</v-alert>
 +                  <p style="font-size: 0.72rem; opacity: 0.7; margin-top: 4px;">{{ $t('relay.destAutoHint') }}</p>
 +                </v-col>
 +                <v-col cols="12" sm="5">
@@ -2511,7 +2773,7 @@ diff -ruN
 +          color="primary"
 +          variant="tonal"
 +          :loading="loading"
-+          @click="mode == 'provision' ? createBulk() : createRelay()"
++          @click="createBulk()"
 +        >
 +          {{ $t('relay.create') }}
 +        </v-btn>
@@ -2555,14 +2817,11 @@ diff -ruN
 +  data() {
 +    return {
 +      loading: false,
-+      // attach = 接入已有入站；provision = 自动生成入站+用户+出站
-+      mode: 'attach',
++      // 只保留自动建站：每个中转新建专属入站 + 用户 + 出站，删除时可整组清干净。
++      // （旧的 attach「接入已有入站」已移除，避免借用现有入站/用户导致删不干净）
 +      form: {
 +        link: '',
 +        name: '',
-+        inbounds: <string[]>[],
-+        users: <string[]>[],
-+        // --- 以下只有 provision 模式用 ---
 +        // 入口协议：vless（VLESS+Reality）| hysteria2 / anytls（TLS 入口 + 住宅 socks5）
 +        protocol: 'vless',
 +        perNode: 1,
@@ -2576,6 +2835,9 @@ diff -ruN
 +      // 自动选域名：后端 api/realitySni 的结果与加载态
 +      sniSearching: false,
 +      sniPicked: <any>null,
++      // 服务器 DNS 自检失败标记：true 时在伪装域名下显示修复指引。
++      // 服务器解析不了伪装域名 = Reality 握手必失败（failed to dial dest）。
++      dnsBroken: false,
 +    }
 +  },
 +  watch: {
@@ -2583,26 +2845,14 @@ diff -ruN
 +    visible(v: boolean) {
 +      if (v) this.reset()
 +    },
-+    // 换了入口入站，可选的用户集合就变了：重置成「全选」。
-+    // 不做增量保留 —— 换入口通常意味着想重新挑一遍用户。
-+    'form.inbounds'() {
-+      this.form.users = [...this.userOptions]
-+    },
-+    // 粘进来多行，说明想批量建。自动切到自动建站，省得先发现再手动切。
-+    links(v: string[]) {
-+      if (v.length > 1 && this.mode == 'attach') this.mode = 'provision'
-+    },
 +    // 换协议，之前选的 TLS 就不适用了（reality 配置 vs 证书配置），归零重选
 +    'form.protocol'() {
 +      this.form.tlsId = 0
 +      this.result = null
 +    },
-+    mode() {
-+      this.result = null
-+    },
 +  },
 +  computed: {
-+    // 链接框按行拆开，去掉空行。attach 模式只用第一行。
++    // 链接框按行拆开，去掉空行。每行一个落地节点。
 +    links(): string[] {
 +      return (this.form.link || '')
 +        .split('\n')
@@ -2624,11 +2874,9 @@ diff -ruN
 +      return currentHost()
 +    },
 +    linkLabel(): string {
-+      if (this.mode != 'provision') return i18n.global.t('relay.link')
 +      return this.isSocks ? i18n.global.t('relay.sockList') : i18n.global.t('relay.bulkLinks')
 +    },
 +    linkHint(): string {
-+      if (this.mode != 'provision') return i18n.global.t('relay.linkHint')
 +      return this.isSocks ? i18n.global.t('relay.sockListHint') : i18n.global.t('relay.bulkLinksHint')
 +    },
 +    // socks 模式的逐行解析预览。只做前端判断（socks5 写法固定），
@@ -2645,23 +2893,6 @@ diff -ruN
 +        const detail = who + (parsed.remark ? ' · ' + parsed.remark : '')
 +        return { index: i + 1, ok: true, text: ob.server + ':' + ob.server_port, detail }
 +      })
-+    },
-+    // 可作为中转入口的入站 = 携带用户流量的入站（有 users 字段的）。
-+    // 纯转发的入站（比如落地机上的）不该再被转出去。
-+    inboundOptions(): string[] {
-+      return (Data().inbounds || [])
-+        .filter((i: any) => i.tag && i.users)
-+        .map((i: any) => i.tag)
-+    },
-+    // 所选入口入站上已有的客户端。默认全部选中：
-+    // 这些用户本来就在这几个入站上，建中转就是想让它们走这个落地。
-+    userOptions(): string[] {
-+      const ids = (Data().inbounds || [])
-+        .filter((i: any) => this.form.inbounds.includes(i.tag))
-+        .map((i: any) => i.id)
-+      return (Data().clients || [])
-+        .filter((c: any) => Array.isArray(c.inbounds) && c.inbounds.some((id: number) => ids.includes(id)))
-+        .map((c: any) => c.name)
 +    },
 +    // TLS 下拉：按协议给不同的候选。
 +    //   vless          —— 只列开了 reality 的配置
@@ -2686,15 +2917,11 @@ diff -ruN
 +  },
 +  methods: {
 +    reset() {
-+      // 默认一个入口都不选。路由规则会把选中入站的出口整个改道到落地，
-+      // 如果默认全选，会把现有所有节点一次性都推到落地 IP 后面
-+      // （表现为"我原来的节点全变成中转的 IP 了"）。让用户自己挑。
 +      this.form = {
-+        link: '', name: '', inbounds: [], users: [],
++        link: '', name: '',
 +        protocol: 'vless', perNode: 1, dest: 'www.apple.com', tlsId: 0,
 +        address: '', sni: '', obfs: false,
 +      }
-+      this.mode = 'attach'
 +      this.result = null
 +      this.loading = false
 +      this.sniSearching = false
@@ -2709,7 +2936,7 @@ diff -ruN
 +    //   user:pass@host:port
 +    //   host:port  /  host:port:user:pass
 +    // 末尾可带 #备注。host 可以是域名或 IPv4，IPv6 要带方括号。
-+    // 解析不出返回 null —— attach 模式交给后端 linkConvert 兜底，
++    // 解析不出返回 null —— vless（自动建站）会交给后端 linkConvert 兜底，
 +    // socks 模式（hy2/anytls）则直接判定这一行不合法。
 +    // -----------------------------------------------------------------
 +    splitHostPort(s: string): { host: string, port: number } | null {
@@ -2778,7 +3005,7 @@ diff -ruN
 +      }
 +      return { ob, remark }
 +    },
-+    // attach 模式只要出站对象，备注用不到
++    // 只要出站对象，备注用不到
 +    parseSocks(raw: string): any | null {
 +      const parsed = this.parseSocksLine(raw)
 +      return parsed ? parsed.ob : null
@@ -2837,7 +3064,9 @@ diff -ruN
 +        // 传用户填的节点地址；留空则后端用访问来源 IP。
 +        const addr = normalizeHost(this.form.address)
 +        const res = await HttpUtils.get<any>('api/realitySni', addr ? { ip: addr } : {})
-+        if (res.success && res.obj?.sni) {
++        // allFailed=true 时 sni 只是候选表第一项的兜底值，DNS 坏的话握手必失败，
++        // 必须当失败处理，不能当成功填进表单。
++        if (res.success && res.obj?.sni && !res.obj.allFailed) {
 +          this.form.dest = res.obj.sni
 +          this.sniPicked = {
 +            sni: res.obj.sni,
@@ -2845,15 +3074,35 @@ diff -ruN
 +            latencyMs: res.obj.latencyMs ?? 0,
 +            detail: res.obj.detail || [],
 +          }
++          this.dnsBroken = false
 +          push.success({ message: i18n.global.t('relay.destAutoDone', {
 +            sni: res.obj.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
++        } else if (res.success && res.obj?.allFailed && res.obj.dnsOk === false) {
++          // 所有候选都探测失败且服务器自己也解析不了域名：系统 DNS 坏了
++          this.dnsBroken = true
++          push.error({ message: i18n.global.t('relay.destDnsFail') })
 +        } else {
++          this.dnsBroken = false
 +          push.error({ message: i18n.global.t('relay.destAutoFail') })
 +        }
 +      } catch (e) {
 +        push.error({ message: i18n.global.t('relay.destAutoFail') })
 +      } finally {
 +        this.sniSearching = false
++      }
++    },
++    // 服务器侧 DNS 兜底验证：伪装域名必须能被服务器自己解析（Reality 握手
++    // 要 dial dest），解析不了当场报警。失败只警告不拦建站 —— 修好 DNS 后
++    // 立即生效，无需重启面板。
++    async verifyServerDns(domain: string): Promise<boolean> {
++      try {
++        const res = await HttpUtils.get<any>('api/dnsCheck', { domain })
++        const ok = !!(res.success && res.obj?.ok)
++        this.dnsBroken = !ok
++        return ok
++      } catch (e) {
++        // 接口异常不能误报成 DNS 坏了
++        return true
 +      }
 +    },
 +    // -----------------------------------------------------------------
@@ -2883,6 +3132,10 @@ diff -ruN
 +      const name = safeName(this.form.name) || 'relay'
 +      const tlsName = name + '-reality-' + RandomUtil.randomLowerAndNum(4)
 +      const dest = (this.form.dest || '').trim()
++      // 兜底验证：伪装域名必须能被服务器自己解析（握手要 dial dest）。
++      // 服务器 DNS 坏（如 systemd-resolved 没起）时面板一切正常、客户端却
++      // 必然超时 —— 这里当场报警给出修复指引，失败只警告不拦建站。
++      await this.verifyServerDns(dest)
 +      // 对齐 rainbowgag/Reality- 脚本的参数规范：
 +      //   shortIds = ["", 4字节hex]（脚本用 openssl rand -hex 4）
 +      //   fingerprint = chrome / firefox / safari 随机（脚本三选一）
@@ -2985,84 +3238,8 @@ diff -ruN
 +      return saved.id
 +    },
 +    // =================================================================
-+    // A. 接入已有入站
-+    // =================================================================
-+    async createRelay() {
-+      const link = (this.form.link || '').trim()
-+      if (!link) {
-+        push.error({ message: i18n.global.t('error.invalidData') + ': ' + i18n.global.t('relay.link') })
-+        return
-+      }
-+      if (this.form.inbounds.length === 0) {
-+        push.error({ message: i18n.global.t('error.invalidData') + ': ' + i18n.global.t('relay.entry') })
-+        return
-+      }
-+      this.loading = true
-+      this.result = null
-+      try {
-+        // 1) 构造落地出站。SOCKS5 在前端解析；其它协议走后端分享链接转换。
-+        let outbound: any = this.parseSocks(link)
-+        if (!outbound) {
-+          const conv = await HttpUtils.post<{ type?: string; tag?: string }>('api/linkConvert', { link })
-+          if (!conv.success || !conv.obj || !conv.obj.type) {
-+            push.error({ message: i18n.global.t('relay.convertFail') })
-+            return
-+          }
-+          outbound = conv.obj
-+        }
-+
-+        // 2) 选一个不与现有出站/端点/入站冲突的 tag。
-+        //    优先用用户填的名称，其次用转换结果自带的 tag，最后随机生成。
-+        const pickTag = this.makeTagPicker()
-+        const base = (this.form.name || '').trim() || outbound.tag || ('relay-' + RandomUtil.randomLowerAndNum(6))
-+        outbound.tag = pickTag(base)
-+        // id 是后端数据库字段，新建时不能带过去
-+        delete outbound.id
-+
-+        // 3) 保存落地出站。
-+        if (!await Data().save('outbounds', 'new', outbound)) return
-+
-+        // 4) 追加路由规则。按用户分流：每个选中的用户一条
-+        //    {inbound, auth_user:[用户名], action:'route', outbound}。
-+        //    inbound 写本中转的全部入口入站：用户只能在自己绑定的入站上认证，
-+        //    多写的永远匹配不上，但以后把用户挂到另一个入口入站时规则不用跟着改。
-+        //    一个用户都没选则退回旧形态（整条入站转发，不限用户）——
-+        //    不然建出来的中转一条规则都没有，页面也不会显示它。
-+        const config = JSON.parse(JSON.stringify(Data().config || {}))
-+        if (!config.route) config.route = {}
-+        if (!Array.isArray(config.route.rules)) config.route.rules = []
-+        const entryTags = [...this.form.inbounds]
-+        const legacy = this.form.users.length === 0
-+        if (legacy) {
-+          config.route.rules.push({ inbound: entryTags, action: 'route', outbound: outbound.tag })
-+        } else {
-+          this.form.users.forEach((name: string) => {
-+            config.route.rules.push({ inbound: [...entryTags], auth_user: [name], action: 'route', outbound: outbound.tag })
-+          })
-+        }
-+
-+        // 5) 保存完整 config（触发核心重启，出站与路由同时生效）。
-+        if (!await Data().save('config', 'set', config)) return
-+        if (legacy) push.info({ message: i18n.global.t('relay.legacyFallback') })
-+
-+        // 6) 探测落地连通性，把结果展示在弹窗里。
-+        const test = await HttpUtils.get<{ OK: boolean; Delay?: number; Error?: string }>('api/checkOutbound', { tag: outbound.tag })
-+        if (test.success && test.obj?.OK) {
-+          this.result = { ok: true, text: i18n.global.t('relay.testOk') + ': ' + test.obj.Delay + i18n.global.t('date.ms') }
-+          push.success({ title: i18n.global.t('success'), message: i18n.global.t('relay.success') })
-+        } else {
-+          this.result = { ok: false, text: i18n.global.t('relay.testFail') + ': ' + (test.obj?.Error || '') }
-+          push.success({ title: i18n.global.t('success'), message: i18n.global.t('relay.successButTest') })
-+        }
-+        this.form.link = ''
-+      } catch (e: any) {
-+        push.error({ message: i18n.global.t('error.invalidData') + ': ' + (e?.toString() ?? '') })
-+      } finally {
-+        this.loading = false
-+      }
-+    },
-+    // =================================================================
-+    // B. 自动建站：N 行链接 -> N 组（入站 + 用户 + 出站）+ N×用户数 条规则
++    // 自动建站：N 行链接 -> N 组（入站 + 用户 + 出站）+ N×用户数 条规则。
++    // 每个中转都是自包含的专属资源，删除时可整组清干净（见 Relay.vue）。
 +    // =================================================================
 +    async createBulk() {
 +      const links = this.links
@@ -3169,7 +3346,7 @@ diff -ruN
 +            continue
 +          }
 +
-+          // 3b) 用户。每节点 perNode 个，各占一条路由规则（与 attach 模式一致）。
++          // 3b) 用户。每节点 perNode 个，各占一条路由规则。
 +          //     hy2 的凭据是 config.hysteria2.password，anytls 是 config.anytls.password
 +          //     （sing-anytls 按密码认证，不用 uuid）；后端按这些字段生成入站的
 +          //     users 列表。name 也要一起写进去（sing-box 用它做会话/统计）。
@@ -3259,7 +3436,7 @@ diff -ruN
 +</script>
 diff -ruN
 --- a/src/layouts/modals/Server.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/layouts/modals/Server.vue	2026-10-23 21:48:03.147837300 +0800
++++ b/src/layouts/modals/Server.vue	2026-12-15 22:35:44.243214300 +0800
 @@ -0,0 +1,136 @@
 +<template>
 +  <v-dialog
@@ -3398,9 +3575,197 @@ diff -ruN
 +}
 +</script>
 diff -ruN
---- a/src/locales/en.ts	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/locales/en.ts	2026-12-01 10:18:12.878053500 +0800
-@@ -52,6 +52,167 @@
+--- a/src/layouts/modals/Update.vue	2026-12-15 22:57:45.551487000 +0800
++++ b/src/layouts/modals/Update.vue	1970-01-01 08:00:00.000000000 +0800
+@@ -1,184 +0,0 @@
+-<template>
+-  <v-dialog
+-    v-model="visible"
+-    transition="dialog-bottom-transition"
+-    width="90%"
+-    max-width="550"
+-    :persistent="state == 'restarting'"
+-  >
+-    <v-card class="rounded-lg">
+-      <v-card-title>
+-        <v-row>
+-          <v-col>{{ $t('update.title') }}</v-col>
+-          <v-spacer />
+-          <v-col
+-            v-if="state != 'restarting'"
+-            cols="auto"
+-          >
+-            <v-icon
+-              :aria-label="$t('actions.close')"
+-              icon="mdi-close"
+-              @click="visible = false"
+-            />
+-          </v-col>
+-        </v-row>
+-      </v-card-title>
+-      <v-divider />
+-      <v-card-text v-if="update">
+-        <p class="mb-4">
+-          <v-chip
+-            density="compact"
+-            color="primary"
+-          >
+-            v{{ update.current }}
+-          </v-chip>
+-          <v-icon
+-            :icon="$vuetify.locale.isRtl ? 'mdi-arrow-left' : 'mdi-arrow-right'"
+-            class="mx-2"
+-          />
+-          <v-chip
+-            density="compact"
+-            color="info"
+-            variant="flat"
+-          >
+-            v{{ update.latest }}
+-          </v-chip>
+-          <a
+-            :href="update.url"
+-            target="_blank"
+-            rel="noopener"
+-            class="ms-4"
+-          >{{ $t('update.notes') }}</a>
+-        </p>
+-
+-        <template v-if="update.method == 'docker'">
+-          <v-alert
+-            type="warning"
+-            variant="tonal"
+-            :text="$t('update.dockerHint')"
+-          />
+-          <pre class="command">docker compose pull &amp;&amp; docker compose up -d</pre>
+-        </template>
+-
+-        <template v-else-if="update.method == 'systemd'">
+-          <v-alert
+-            v-if="state == 'idle'"
+-            type="info"
+-            variant="tonal"
+-            :text="$t('update.systemdHint')"
+-          />
+-          <div
+-            v-else-if="state == 'restarting'"
+-            class="text-center"
+-          >
+-            <v-progress-circular
+-              indeterminate
+-              color="primary"
+-              class="mb-2"
+-            />
+-            <div>{{ $t('update.restarting') }}</div>
+-          </div>
+-          <v-alert
+-            v-else-if="state == 'timeout'"
+-            type="error"
+-            variant="tonal"
+-            :text="$t('update.timeout')"
+-          />
+-        </template>
+-
+-        <template v-else>
+-          <v-alert
+-            type="info"
+-            variant="tonal"
+-            :text="$t('update.manualHint')"
+-          />
+-          <pre class="command">s-ui update</pre>
+-        </template>
+-      </v-card-text>
+-      <v-card-actions v-if="update?.method == 'systemd' && state == 'idle'">
+-        <v-spacer />
+-        <v-btn
+-          color="primary"
+-          variant="flat"
+-          prepend-icon="mdi-update"
+-          :loading="loading"
+-          @click="upgrade"
+-        >
+-          {{ $t('update.now') }}
+-        </v-btn>
+-      </v-card-actions>
+-    </v-card>
+-  </v-dialog>
+-</template>
+-
+-<script setup lang="ts">
+-import { computed, onBeforeUnmount, ref } from 'vue'
+-import { i18n } from '@/locales'
+-import api from '@/plugins/api'
+-import HttpUtils from '@/plugins/httputil'
+-import Data from '@/store/modules/data'
+-import type { UpdateInfo } from '@/store/modules/data'
+-
+-const visible = defineModel<boolean>({ required: true })
+-
+-const update = computed(() => Data().update)
+-const loading = ref(false)
+-const state = ref<'idle' | 'restarting' | 'timeout'>('idle')
+-
+-// How long the download, migration and restart may take before the panel
+-// gives up waiting and tells the operator to look at the server.
+-const restartTimeout = 5 * 60 * 1000
+-let pollId: ReturnType<typeof setInterval> | null = null
+-
+-const upgrade = async () => {
+-  if (!update.value || !confirm(i18n.global.t('update.confirm'))) return
+-  loading.value = true
+-  const msg = await HttpUtils.post('api/update', null)
+-  loading.value = false
+-  if (msg.success) waitForRestart(update.value.current)
+-}
+-
+-// Polled with the bare client: while the panel is down every request fails,
+-// and HttpUtils would raise each failure as an error.
+-const waitForRestart = (oldVersion: string) => {
+-  state.value = 'restarting'
+-  const started = Date.now()
+-  pollId = setInterval(async () => {
+-    if (Date.now() - started > restartTimeout) {
+-      stopPolling()
+-      state.value = 'timeout'
+-      return
+-    }
+-    try {
+-      const resp = await api.get<{ success: boolean, obj: UpdateInfo }>('api/checkUpdate')
+-      if (resp.data?.success && resp.data.obj?.current && resp.data.obj.current != oldVersion) {
+-        stopPolling()
+-        window.location.reload()
+-      }
+-    } catch {
+-      // Still restarting.
+-    }
+-  }, 3000)
+-}
+-
+-const stopPolling = () => {
+-  if (pollId) {
+-    clearInterval(pollId)
+-    pollId = null
+-  }
+-}
+-
+-onBeforeUnmount(stopPolling)
+-</script>
+-
+-<style scoped>
+-.command {
+-  direction: ltr;
+-  margin-top: 12px;
+-  padding: 8px 12px;
+-  border-radius: 4px;
+-  background: rgba(var(--v-theme-on-surface), 0.08);
+-  white-space: pre-wrap;
+-  user-select: all;
+-}
+-</style>
+diff -ruN
+--- a/src/locales/en.ts	2026-12-15 22:57:45.555476700 +0800
++++ b/src/locales/en.ts	2026-12-16 00:10:42.342077900 +0800
+@@ -65,6 +65,172 @@
      dns: "DNS",
      admins: "Admins",
      settings: "Settings",
@@ -3446,6 +3811,7 @@ diff -ruN
 +    unlisted: "Bound to the entry inbound but not in the relay's user list, so their traffic bypasses this relay:",
 +    modeAttach: "Attach to existing inbounds",
 +    modeProvision: "Create inbound + user",
++    provisionOnlyHint: "Each relay creates its own inbound, users and outbound. Existing inbounds/users are not reused, so deleting a relay cleans up everything it created.",
 +    bulkLinks: "Landing node links (one per line)",
 +    bulkLinksHint: "Paste several SOCKS5 links, one per line. Each line becomes its own inbound, its own user and its own landing outbound, joined by one route rule.",
 +    bulkCount: "{n} link(s) detected — each one gets an inbound, a user and an outbound.",
@@ -3460,6 +3826,8 @@ diff -ruN
 +    destAutoSearching: "Probing...",
 +    destAutoDone: "Picked {sni} ({country}, {ms} ms)",
 +    destAutoFail: "Auto-pick failed, fill it in manually.",
++    destDnsFail: "Auto-pick failed: the server cannot resolve any candidate domain (server DNS is broken)",
++    dnsBrokenHint: "The server cannot resolve the camouflage domain — the Reality handshake must resolve it, so the node will time out until DNS is fixed. On the server run: systemctl enable --now systemd-resolved, or put a public DNS in /etc/resolv.conf (nameserver 223.5.5.5). No panel restart needed — it takes effect immediately.",
 +    tls: "Reality TLS config",
 +    tlsHint: "Reuse an existing Reality config, or leave it on auto to generate a fresh keypair.",
 +    tlsAuto: "Auto (generate new)",
@@ -3534,6 +3902,8 @@ diff -ruN
 +    sniAutoHint: "By this machine's IP country, test candidate sites' TCP 443 latency and pick the lowest",
 +    sniAutoDone: "Picked {sni} ({country}, {ms} ms)",
 +    sniAutoFail: "Auto-pick failed — please enter the camouflage domain manually",
++    sniDnsFail: "Auto-pick failed: the server cannot resolve any candidate domain (server DNS is broken)",
++    dnsBrokenHint: "The server cannot resolve the camouflage domain — the Reality handshake must resolve it, so the node will time out until DNS is fixed. On the server run: systemctl enable --now systemd-resolved, or put a public DNS in /etc/resolv.conf (nameserver 223.5.5.5). No panel restart needed — it takes effect immediately.",
 +    obfs: "salamander obfuscation",
 +    obfsHint: "One random password per inbound; the link carries the obfs parameters",
 +    create: "Create",
@@ -3568,7 +3938,7 @@ diff -ruN
    },
    main: {
      tiles: "Tiles",
-@@ -95,6 +256,8 @@
+@@ -115,6 +281,8 @@
        title: "Usage & Counts",
        totalUsage: "Total Usage",
      },
@@ -3577,7 +3947,7 @@ diff -ruN
    },
    objects: {
      inbound: "Inbound",
-@@ -117,6 +280,7 @@
+@@ -137,6 +305,7 @@
      headers: "Headers",
      key: "Key",
      value: "Value",
@@ -3585,7 +3955,7 @@ diff -ruN
    },
    actions: {
      action: "Action",
-@@ -146,6 +310,29 @@
+@@ -166,6 +335,29 @@
      closeSessions: "Disconnect User",
      moveUp: "Move up",
      moveDown: "Move down",
@@ -3615,15 +3985,16 @@ diff -ruN
    },
    urlTest: {
      custom: "Custom test URL",
-@@ -243,6 +430,20 @@
+@@ -273,6 +465,21 @@
      autoReset: "Auto Reset",
      resetDays: "Reset Days",
      nextReset: "Next Reset",
-+    exportTitle: "vless node links",
-+    exportHint: "Only vless links generated by this panel's own inbounds (reality included). External links and subscriptions are left out.",
++    exportTitle: "Node links",
++    exportHint: "Only node links generated by this panel's own inbounds (VLESS/Reality, Hysteria2, Trojan, AnyTLS, etc.). External links, subscriptions and socks landing links are left out.",
++    exportFailed: "Export failed. Please close and try again.",
 +    exportAll: "Export all vless links",
 +    linksCount: "{n} link(s)",
-+    exportEmpty: "No vless link to export",
++    exportEmpty: "No node links to export for the selected users",
 +    exportSelected: "Export vless links of {n} selected user(s)",
 +    clearSelection: "Clear selection",
 +    delSelected: "Delete {n} selected user(s)",
@@ -3636,7 +4007,7 @@ diff -ruN
    },
    bulk: {
      order: "Order",
-@@ -488,6 +689,13 @@
+@@ -539,6 +746,13 @@
      multiDomain: "Multi Domain",
      remark: "Remark",
      mdOption: "Multi Domain Options",
@@ -3651,9 +4022,9 @@ diff -ruN
    listen: {
      options: "Listen Options",
 diff -ruN
---- a/src/locales/zhcn.ts	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/locales/zhcn.ts	2026-12-01 10:18:12.830008000 +0800
-@@ -52,6 +52,167 @@
+--- a/src/locales/zhcn.ts	2026-12-15 22:57:45.561725100 +0800
++++ b/src/locales/zhcn.ts	2026-12-16 00:10:46.326681900 +0800
+@@ -65,6 +65,172 @@
      dns: "DNS",
      admins: "管理员",
      settings: "设置",
@@ -3699,6 +4070,7 @@ diff -ruN
 +    unlisted: "挂在入口入站上、但不在名单里(流量不会走这个中转):",
 +    modeAttach: "接入已有入站",
 +    modeProvision: "自动建站",
++    provisionOnlyHint: "每个中转都会新建专属的入站、用户和出站，不借用现有入站/用户；删除中转时会把它创建的资源一并清理干净。",
 +    bulkLinks: "落地节点链接(每行一条)",
 +    bulkLinksHint: "一次粘贴多条 socks5 链接,每行一条。每条会各自生成入站、用户、落地出站,并用一条路由规则把三者关联起来。",
 +    bulkCount: "已识别 {n} 条链接,每条生成一个入站、一个用户、一个出站。",
@@ -3713,6 +4085,8 @@ diff -ruN
 +    destAutoSearching: "正在测速...",
 +    destAutoDone: "已选 {sni}({country},延迟 {ms} ms)",
 +    destAutoFail: "自动选域名失败,请手工填写。",
++    destDnsFail: "自动选域名失败:服务器无法解析任何候选域名(服务器 DNS 异常)",
++    dnsBrokenHint: "服务器无法解析伪装域名 —— Reality 握手时需要解析该域名,解析不了节点必然超时。请在服务器上修复 DNS,例如:systemctl enable --now systemd-resolved,或在 /etc/resolv.conf 写入公共 DNS(nameserver 223.5.5.5),修复后无需重启面板,立即生效。",
 +    tls: "Reality TLS 配置",
 +    tlsHint: "复用一份已有的 Reality 配置,或保持「自动生成」现场生成一对密钥。",
 +    tlsAuto: "自动生成(新的)",
@@ -3787,6 +4161,8 @@ diff -ruN
 +    sniAutoHint: "按本机 IP 归属国,从候选站点里测 TCP 443 延迟,挑最低的填入",
 +    sniAutoDone: "已选 {sni}({country},{ms} ms)",
 +    sniAutoFail: "自动选域名失败,请手动填写伪装域名",
++    sniDnsFail: "自动选域名失败:服务器无法解析任何候选域名(服务器 DNS 异常)",
++    dnsBrokenHint: "服务器无法解析伪装域名 —— Reality 握手时需要解析该域名,解析不了节点必然超时。请在服务器上修复 DNS,例如:systemctl enable --now systemd-resolved,或在 /etc/resolv.conf 写入公共 DNS(nameserver 223.5.5.5),修复后无需重启面板,立即生效。",
 +    obfs: "salamander 混淆",
 +    obfsHint: "每个入站一把随机密码,链接自动带 obfs 参数",
 +    create: "一键创建",
@@ -3821,7 +4197,7 @@ diff -ruN
    },
    main: {
      tiles: "信息卡",
-@@ -95,6 +256,8 @@
+@@ -115,6 +281,8 @@
        title: "使用量与统计",
        totalUsage: "总用量",
      },
@@ -3830,7 +4206,7 @@ diff -ruN
    },
    objects: {
      inbound: "入站",
-@@ -117,6 +280,7 @@
+@@ -137,6 +305,7 @@
      headers: "标头",
      key: "键",
      value: "值",
@@ -3838,7 +4214,7 @@ diff -ruN
    },
    actions: {
      action: "操作",
-@@ -146,6 +310,29 @@
+@@ -166,6 +335,29 @@
      closeSessions: "断开该用户",
      moveUp: "上移",
      moveDown: "下移",
@@ -3868,15 +4244,16 @@ diff -ruN
    },
    urlTest: {
      custom: "自定义测试 URL",
-@@ -243,6 +430,20 @@
+@@ -273,6 +465,21 @@
      autoReset: "自动重置",
      resetDays: "重置天数",
      nextReset: "下次重置",
-+    exportTitle: "vless 节点链接",
-+    exportHint: "只导出本面板入站生成的 vless 链接（含 reality）；外部链接与订阅不会出现。",
++    exportTitle: "节点链接",
++    exportHint: "只导出本面板入站生成的节点链接（支持 VLESS/Reality、Hysteria2、Trojan、AnyTLS 等）；外部链接、订阅与 socks 落地链接不会出现。",
++    exportFailed: "导出失败，请关闭后重试",
 +    exportAll: "导出全部 vless 链接",
 +    linksCount: "共 {n} 条",
-+    exportEmpty: "没有可导出的 vless 链接",
++    exportEmpty: "所选用户没有可导出的节点链接",
 +    exportSelected: "导出选中 {n} 个用户的 vless 链接",
 +    clearSelection: "取消选择",
 +    delSelected: "删除选中的 {n} 个用户",
@@ -3889,7 +4266,7 @@ diff -ruN
    },
    bulk: {
      order: "排序",
-@@ -488,6 +689,13 @@
+@@ -539,6 +746,13 @@
      multiDomain: "多域名",
      remark: "备注",
      mdOption: "多域名选项",
@@ -3904,9 +4281,9 @@ diff -ruN
    listen: {
      options: "监听选项",
 diff -ruN
---- a/src/locales/zhtw.ts	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/locales/zhtw.ts	2026-10-23 21:48:03.170777600 +0800
-@@ -52,6 +52,7 @@
+--- a/src/locales/zhtw.ts	2026-12-15 22:57:45.562724900 +0800
++++ b/src/locales/zhtw.ts	2026-12-15 22:35:44.271816700 +0800
+@@ -65,6 +65,7 @@
      dns: "DNS",
      admins: "管理員",
      settings: "設定",
@@ -3914,7 +4291,7 @@ diff -ruN
    },
    main: {
      tiles: "資訊卡",
-@@ -117,6 +118,7 @@
+@@ -137,6 +138,7 @@
      headers: "標頭",
      key: "金鑰",
      value: "值",
@@ -3922,7 +4299,7 @@ diff -ruN
    },
    actions: {
      action: "操作",
-@@ -146,6 +148,29 @@
+@@ -166,6 +168,29 @@
      closeSessions: "中斷此用戶連線",
      moveUp: "上移",
      moveDown: "下移",
@@ -3953,8 +4330,8 @@ diff -ruN
    urlTest: {
      custom: "自訂測試 URL",
 diff -ruN
---- a/src/plugins/api.ts	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/plugins/api.ts	2026-10-23 21:48:03.187730800 +0800
+--- a/src/plugins/api.ts	2026-12-15 22:57:45.564379300 +0800
++++ b/src/plugins/api.ts	2026-12-15 22:35:44.281288300 +0800
 @@ -1,5 +1,6 @@
  import axios from 'axios'
  import type { CancelTokenSource } from 'axios'
@@ -3962,7 +4339,7 @@ diff -ruN
  
  // Everything below is configured on the instance this module exports. It used
  // to be set on the global axios default and the exported instance was created
-@@ -56,6 +57,17 @@
+@@ -58,6 +59,17 @@
          if (config.data instanceof FormData) {
              config.headers['Content-Type'] = 'multipart/form-data'
          }
@@ -3981,45 +4358,48 @@ diff -ruN
      },
      (error) => Promise.reject(error),
 diff -ruN
---- a/src/plugins/httputil.ts	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/plugins/httputil.ts	2026-10-23 21:48:53.925693200 +0800
-@@ -1,4 +1,5 @@
- import api from './api'
-+import axios from 'axios'
- import { i18n } from '@/locales'
- import router from '@/router'
- import { push } from 'notivue'
-@@ -104,6 +105,16 @@
-         const resp = await api.get(url, { params: data, ...options })
-         msg = _respToMsg<T>(resp)
-     } catch (e: unknown) {
-+        // A request cancelled by the duplicate-request interceptor is
-+        // superseded, not failed -- a newer call with the same key is already
-+        // on the wire and will answer for it. Reporting it as an error pops a
-+        // spurious "failed" toast (e.g. "CanceledError: Duplicate request
-+        // cancelled") while nothing actually went wrong. success=false keeps
-+        // batch loops honest (the cancelled item really did not happen), and
-+        // the empty msg keeps _handleMsg quiet.
-+        if (axios.isCancel(e)) {
-+            return _objectlessMsg<T>(false, "")
-+        }
-         const err = e as RequestError
-         if (_sessionExpired(err?.response?.status, err?.response?.data?.msg)) {
-             push.error({ title: i18n.global.t('invalidLogin') })
-@@ -121,6 +132,9 @@
-         const resp = await api.post(url, data, options)
-         msg = _respToMsg<T>(resp)
-     } catch (e: unknown) {
-+        if (axios.isCancel(e)) {
-+            return _objectlessMsg<T>(false, "")
-+        }
-         const err = e as RequestError
-         if (_sessionExpired(err?.response?.status, err?.response?.data?.msg)) {
-             push.error({ title: i18n.global.t('invalidLogin') })
+--- a/src/plugins/naming.test.ts	1970-01-01 08:00:00.000000000 +0800
++++ b/src/plugins/naming.test.ts	2026-12-15 22:35:44.305467800 +0800
+@@ -0,0 +1,35 @@
++import { describe, it, expect } from 'vitest'
++import { isIpAddress, normalizeHost } from './naming'
++
++// VLESS+Reality 的伪装域名不能是 IP（否则握手失败、客户端超时）。
++// isIpAddress 决定「一键建站时是否要自动挑冷门域名」，这里锁住它的判定。
++describe('isIpAddress', () => {
++  it('recognises IPv4 (including out-of-range octets — still an IP shape)', () => {
++    expect(isIpAddress('82.139.242.24')).toBe(true)
++    expect(isIpAddress('127.0.0.1')).toBe(true)
++    expect(isIpAddress('999.1.1.1')).toBe(true)
++  })
++
++  it('recognises IPv6', () => {
++    expect(isIpAddress('::1')).toBe(true)
++    expect(isIpAddress('2606:4700:4700::1111')).toBe(true)
++  })
++
++  it('accepts real hostnames used as Reality SNI', () => {
++    expect(isIpAddress('computerhistory.org')).toBe(false)
++    expect(isIpAddress('www.technik-museum.de')).toBe(false)
++    expect(isIpAddress('www.apple.com')).toBe(false)
++  })
++
++  it('returns false for empty input', () => {
++    expect(isIpAddress('')).toBe(false)
++  })
++})
++
++// normalizeHost 会把误粘的 scheme/path 去掉，再交给 isIpAddress 判定。
++describe('normalizeHost + isIpAddress', () => {
++  it('strips scheme before deciding it is an IP', () => {
++    expect(isIpAddress(normalizeHost('http://82.139.242.24/app/'))).toBe(true)
++    expect(isIpAddress(normalizeHost('https://computerhistory.org/x'))).toBe(false)
++  })
++})
 diff -ruN
 --- a/src/plugins/naming.ts	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/plugins/naming.ts	2026-10-31 11:02:11.585509600 +0800
-@@ -0,0 +1,38 @@
++++ b/src/plugins/naming.ts	2026-12-15 22:35:44.312474600 +0800
+@@ -0,0 +1,51 @@
 +// 建入站 / 建用户时共用的几个命名小工具。
 +// 抽出来是因为「中转向导」和「一键 Hy2」两个页面都要用，
 +// 各写一份的话，改了一处忘另一处就会出现两套命名规则。
@@ -4050,6 +4430,19 @@ diff -ruN
 +  return h.trim()
 +}
 +
++// 判断一个 host 是不是「纯 IP」（IPv4 / IPv6）。
++// VLESS+Reality 的伪装域名必须是真域名，填 IP 会导致握手失败/客户端超时，
++// 所以建站时要靠它决定是否需要自动挑一个冷门域名。
++export function isIpAddress(host: string): boolean {
++  const h = (host || '').trim()
++  if (!h) return false
++  // IPv4：四段纯数字（末段可能带端口前的冒号，先按点拆第一段判断）
++  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h)) return true
++  // IPv6：含冒号即视为 IP（normalizeHost 已去掉 scheme/path，端口另算）
++  if (h.includes(':')) return true
++  return false
++}
++
 +// 分享链接末尾的 #备注。socks5 链接没有统一标准，但各家导出的都带 fragment。
 +export function remarkOf(link: string): string {
 +  const hash = link.indexOf('#')
@@ -4059,8 +4452,223 @@ diff -ruN
 +  return safeName(remark)
 +}
 diff -ruN
+--- a/src/plugins/relayCleanup.test.ts	1970-01-01 08:00:00.000000000 +0800
++++ b/src/plugins/relayCleanup.test.ts	2026-12-16 00:07:16.806709200 +0800
+@@ -0,0 +1,102 @@
++import { describe, it, expect } from 'vitest'
++import {
++  relayBaseOf,
++  isProvisionUser,
++  ownedInboundTags,
++  ownedClientIds,
++  collectOwnedResources,
++} from './relayCleanup'
++
++const inbounds = [
++  { id: 1, tag: 'anytls-De01' },      // attach 借用的老入站
++  { id: 2, tag: 'shop-in' },          // provision 专属入站
++  { id: 3, tag: 'shop2-in' },         // 另一个 provision 专属入站
++  { id: 4, tag: 'vless' },            // 普通入站
++]
++
++const clients = [
++  { id: 10, name: 'De001', inbounds: [1] },        // attach 借用的用户
++  { id: 20, name: 'shop', inbounds: [2] },         // provision 单用户
++  { id: 21, name: 'shop-1', inbounds: [2] },       // provision 多用户之一
++  { id: 22, name: 'shop-2', inbounds: [2] },       // provision 多用户之二
++  { id: 30, name: 'shop2', inbounds: [3, 4] },     // 用户还挂在外部入站 -> 共享, 不删
++  { id: 40, name: 'guest', inbounds: [2] },        // 名字不属于 base -> 不删
++]
++
++describe('relayBaseOf', () => {
++  it('extracts base only from <base>-out tags', () => {
++    expect(relayBaseOf('shop-out')).toBe('shop')
++    expect(relayBaseOf('relay1-out')).toBe('relay1')
++  })
++  it('rejects attach tags and malformed out tags', () => {
++    expect(relayBaseOf('anytls-De01')).toBeNull()
++    expect(relayBaseOf('relay-zuboa9')).toBeNull()
++    expect(relayBaseOf('-out')).toBeNull()
++    expect(relayBaseOf('shop')).toBeNull()
++  })
++})
++
++describe('isProvisionUser', () => {
++  it('matches base and <base>-N', () => {
++    expect(isProvisionUser('shop', 'shop')).toBe(true)
++    expect(isProvisionUser('shop-1', 'shop')).toBe(true)
++    expect(isProvisionUser('shop-12', 'shop')).toBe(true)
++  })
++  it('rejects other names and non-numeric suffixes', () => {
++    expect(isProvisionUser('shop-vip', 'shop')).toBe(false)
++    expect(isProvisionUser('shop2', 'shop')).toBe(false)
++    expect(isProvisionUser('De001', 'shop')).toBe(false)
++  })
++})
++
++describe('ownedInboundTags', () => {
++  it('finds the paired <base>-in for a provision outbound', () => {
++    const r = { outbound: 'shop-out', inbounds: ['shop-in'], users: ['shop'] }
++    expect(ownedInboundTags(r, inbounds)).toEqual(['shop-in'])
++  })
++  it('returns nothing for attach relays', () => {
++    const r = { outbound: 'relay-zuboa9', inbounds: ['anytls-De01'], users: ['De001'] }
++    expect(ownedInboundTags(r, inbounds)).toEqual([])
++  })
++  it('ignores <base>-in that does not exist in the inbound table', () => {
++    const r = { outbound: 'ghost-out', inbounds: ['ghost-in'], users: [] }
++    expect(ownedInboundTags(r, inbounds)).toEqual([])
++  })
++})
++
++describe('ownedClientIds', () => {
++  it('returns only provision users bound solely to the owned inbound', () => {
++    const r = { outbound: 'shop-out', inbounds: ['shop-in'], users: ['shop', 'shop-1', 'shop-2'] }
++    expect(ownedClientIds(r, inbounds, clients)).toEqual([20, 21, 22])
++  })
++  it('excludes users also bound to an external inbound', () => {
++    const r = { outbound: 'shop2-out', inbounds: ['shop2-in'], users: ['shop2'] }
++    // shop2 (id 30) is also on inbound 4 (vless) -> shared, must be kept
++    expect(ownedClientIds(r, inbounds, clients)).toEqual([])
++  })
++  it('returns nothing for attach relays', () => {
++    const r = { outbound: 'relay-zuboa9', inbounds: ['anytls-De01'], users: ['De001'] }
++    expect(ownedClientIds(r, inbounds, clients)).toEqual([])
++  })
++})
++
++describe('collectOwnedResources', () => {
++  it('deduplicates across multiple provision relays', () => {
++    const relays = [
++      { outbound: 'shop-out', inbounds: ['shop-in'], users: ['shop'] },
++      { outbound: 'shop-out', inbounds: ['shop-in'], users: ['shop'] }, // duplicate card
++      { outbound: 'relay-zuboa9', inbounds: ['anytls-De01'], users: ['De001'] }, // attach
++    ]
++    const res = collectOwnedResources(relays, inbounds, clients)
++    expect(res.inboundTags).toEqual(['shop-in'])
++    expect(res.clientIds).toEqual([20, 21, 22])
++  })
++  it('returns empty for attach-only relays', () => {
++    const relays = [
++      { outbound: 'relay-zuboa9', inbounds: ['anytls-De01'], users: ['De001'] },
++    ]
++    const res = collectOwnedResources(relays, inbounds, clients)
++    expect(res.inboundTags).toEqual([])
++    expect(res.clientIds).toEqual([])
++  })
++})
+diff -ruN
+--- a/src/plugins/relayCleanup.ts	1970-01-01 08:00:00.000000000 +0800
++++ b/src/plugins/relayCleanup.ts	2026-12-16 00:12:24.074939500 +0800
+@@ -0,0 +1,105 @@
++// 中转删除时的「专属资源」判定。
++//
++// 中转向导有两种形态，删中转时必须区分，否则会误删别的节点正在用的东西：
++//   - attach（接入已有入站）：入站/用户是控制面板里现成的，中转只借用来接流量。
++//     删中转时这些入站/用户要保留，只清 route 规则 + 落地出站。
++//   - provision（自动建站）：向导成套新建 <base>-in 入站 + <base>-out 出站 +
++//     <base> / <base>-N 用户。这套资源是这个中转专用的，删中转要一并清掉，
++//     否则「入站管理」「用户管理」里会留下没人用的垃圾。
++//
++// 判定只信命名配套关系（<base>-in 与 <base>-out 同源）+ 独占引用：
++// 宁可漏删（留垃圾），不可误删（弄坏别的节点）。
++
++interface RelayCard {
++  outbound: string
++  inbounds: string[]
++  users: string[]
++}
++
++interface InboundLike {
++  id?: number
++  tag: string
++}
++
++interface ClientLike {
++  id?: number
++  name: string
++  inbounds: number[]
++}
++
++// provision 建站给落地出站打的 tag 形如 <base>-out。
++// 只有这个形状才可能配套专属入站；attach 的 tag 形形色色，一律判为非专属。
++export function relayBaseOf(outTag: string): string | null {
++  if (typeof outTag !== 'string' || !outTag.endsWith('-out')) return null
++  const base = outTag.slice(0, -4)
++  return base.length > 0 ? base : null
++}
++
++// 用户名是否属于 base：build 向导里 perNode==1 时用户名就是 base，
++// perNode>1 时是 <base>-1 / <base>-2 ……（见 RelayWizard.createBulk）。
++export function isProvisionUser(name: string, base: string): boolean {
++  if (name === base) return true
++  if (!name.startsWith(base + '-')) return false
++  const tail = name.slice(base.length + 1)
++  return /^\d+$/.test(tail)
++}
++
++// 找出某个中转「专属」的入口入站 tag。
++// 条件：出站是 <base>-out 形态；入站 tag 恰好是 <base>-in。
++// 这里不检查别的规则是否也引用这个入站——同一个 <base>-in 只会被建它的那个中转用，
++// 而 attach 中转借用的入站名字不会是 <base>-in（除非用户手动撞名，极小概率）。
++export function ownedInboundTags(r: RelayCard, allInbounds: InboundLike[]): string[] {
++  const base = relayBaseOf(r.outbound)
++  if (!base) return []
++  const ownedTag = base + '-in'
++  // 必须真的存在于入站表里（卡片上的 tag 可能来自历史残留规则）
++  return allInbounds.some((i) => i.tag === ownedTag) ? [ownedTag] : []
++}
++
++// 找出某个中转「专属」的用户 id。
++// 条件：用户名形如 <base> / <base>-N；且该用户只挂在专属入站上
++// （若用户还挂在别的入站，说明它在别处也有用，删了会出事，保守跳过）。
++export function ownedClientIds(
++  r: RelayCard,
++  allInbounds: InboundLike[],
++  allClients: ClientLike[]
++): number[] {
++  const base = relayBaseOf(r.outbound)
++  if (!base) return []
++  const owned = ownedInboundTags(r, allInbounds)
++  if (owned.length === 0) return []
++
++  const ownedInboundTagsSet = new Set(owned)
++  const ownedIds = new Set<number | undefined>(
++    allInbounds.filter((i) => ownedInboundTagsSet.has(i.tag)).map((i) => i.id)
++  )
++
++  const ids: number[] = []
++  for (const c of allClients) {
++    // 未落库（无 id）的用户无法按 id 删除，跳过
++    if (typeof c.id !== 'number') continue
++    if (!isProvisionUser(c.name, base)) continue
++    const bound = Array.isArray(c.inbounds) ? c.inbounds : []
++    if (bound.length === 0) continue
++    // 全部入站都必须落在专属集合里；但凡有一个外部入站，就当作共享用户保留
++    if (!bound.every((id) => ownedIds.has(id))) continue
++    ids.push(c.id)
++  }
++  return ids
++}
++
++// 一次性算出一组中转要清理的专属入站 tag 与用户 id（去重）。
++// 供「全部删除」使用：先收集再按序删除，避免边删边算导致数据漂移。
++export function collectOwnedResources(
++  relays: RelayCard[],
++  allInbounds: InboundLike[],
++  allClients: ClientLike[]
++): { inboundTags: string[]; clientIds: number[] } {
++  const inboundTags = new Set<string>()
++  const clientIds = new Set<number>()
++  for (const r of relays) {
++    for (const t of ownedInboundTags(r, allInbounds)) inboundTags.add(t)
++    for (const id of ownedClientIds(r, allInbounds, allClients)) clientIds.add(id)
++  }
++  return { inboundTags: [...inboundTags], clientIds: [...clientIds] }
++}
+diff -ruN
 --- a/src/plugins/remote.ts	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/plugins/remote.ts	2026-10-23 21:48:03.189725500 +0800
++++ b/src/plugins/remote.ts	2026-12-15 22:35:44.317434500 +0800
 @@ -0,0 +1,26 @@
 +// Which panel the UI is currently driving. Empty means "the one that served
 +// this page".
@@ -4089,8 +4697,8 @@ diff -ruN
 +  return current
 +}
 diff -ruN
---- a/src/router/index.ts	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/router/index.ts	2026-11-21 22:20:42.989824400 +0800
+--- a/src/router/index.ts	2026-12-15 22:57:45.582140600 +0800
++++ b/src/router/index.ts	2026-12-15 22:35:44.325441000 +0800
 @@ -26,6 +26,19 @@
          component: () => import('@/views/Inbounds.vue'),
        },
@@ -4135,8 +4743,8 @@ diff -ruN
      Data().loadData()
    }, 10000)
 diff -ruN
---- a/src/store/modules/data.ts	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/store/modules/data.ts	2026-10-23 21:48:03.197704500 +0800
+--- a/src/store/modules/data.ts	2026-12-15 22:57:45.586281500 +0800
++++ b/src/store/modules/data.ts	2026-12-15 22:52:51.307038700 +0800
 @@ -9,6 +9,8 @@
  import { Endpoint } from '@/types/endpoints'
  import { Config } from '@/types/config'
@@ -4146,10 +4754,22 @@ diff -ruN
  
  // Online tags, by kind. The backend marks each list `omitempty`, so a poll
  // with nobody online answers with {} rather than three empty lists. Every
-@@ -37,16 +39,36 @@
+@@ -37,37 +39,42 @@
    services?: Srv[]
    endpoints?: Endpoint[]
    tls?: tls[]
+-}
+-
+-// What api/checkUpdate answers with. The server caches the lookup and answers
+-// with an empty `latest` when GitHub could not be reached. `method` is how this
+-// installation can take the update: in place under systemd, by pulling the
+-// image under docker, or by hand from the shell.
+-export interface UpdateInfo {
+-  current: string
+-  latest: string
+-  url: string
+-  hasUpdate: boolean
+-  method: 'systemd' | 'docker' | 'manual'
 +  // The launcher list. Only ever arrives from api/servers, never from the
 +  // api/load poll: api/load is proxied to whichever panel is being managed and
 +  // the list of panels is a property of this one.
@@ -4184,7 +4804,16 @@ diff -ruN
      subURI: "",
      os: "",
      enableTraffic: false,
-@@ -61,6 +83,10 @@
+     // The core is stopped on purpose. Polled with the rest so every page can
+     // say so, not just the one that turned it on.
+     maintenance: false,
+-    // A newer release, looked up once per page load.
+-    update: <UpdateInfo | null>null,
+-    updateVisible: false,
+     onlines: <Onlines>{inbound: [], outbound: [], user: []},
+     config: <Config>{},
+     inbounds: <Inbound[]>[],
+@@ -76,6 +83,10 @@
      endpoints: <Endpoint[]>[],
      clients: <Client[]>[],
      tlsConfigs: <tls[]>[],
@@ -4195,7 +4824,18 @@ diff -ruN
    }),
    actions: {
      async loadData() {
-@@ -96,6 +122,26 @@
+@@ -96,10 +107,6 @@
+         }
+       }
+     },
+-    async checkUpdate() {
+-      const msg = await HttpUtils.get<UpdateInfo>('api/checkUpdate')
+-      if (msg.success && msg.obj?.hasUpdate) this.update = msg.obj
+-    },
+     setNewData(data: LoadedData) {
+       this.lastLoad = Math.floor((new Date()).getTime()/1000)
+       if (data.subURI) this.subURI = data.subURI
+@@ -115,6 +122,26 @@
        if (Object.hasOwn(data, 'services')) this.services = data.services ?? []
        if (Object.hasOwn(data, 'endpoints')) this.endpoints = data.endpoints ?? []
        if (Object.hasOwn(data, 'tls')) this.tlsConfigs = data.tls ?? []
@@ -4224,7 +4864,7 @@ diff -ruN
        const options = ids.length > 0 ? {id: ids.join(",")} : {}
 diff -ruN
 --- a/src/types/servers.ts	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/types/servers.ts	2026-10-23 21:48:03.226627500 +0800
++++ b/src/types/servers.ts	2026-12-15 22:35:44.348561900 +0800
 @@ -0,0 +1,10 @@
 +// A saved panel address — one row of the launcher, mirroring
 +// database/model/server.go. Two uses share the shape: with an empty token the
@@ -4237,8 +4877,8 @@ diff -ruN
 +  remark?: string
 +}
 diff -ruN
---- a/src/views/Clients.vue	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/views/Clients.vue	2026-10-23 21:48:03.244578600 +0800
+--- a/src/views/Clients.vue	2026-12-15 22:57:45.609495900 +0800
++++ b/src/views/Clients.vue	2026-12-15 22:35:44.355703200 +0800
 @@ -42,6 +42,49 @@
      :tag="sessions.tag"
      @close="closeSessions"
@@ -4330,7 +4970,7 @@ diff -ruN
        <v-menu
          v-model="actionMenu"
          :close-on-content-click="false"
-@@ -216,6 +293,8 @@
+@@ -218,6 +295,8 @@
    <v-row>
      <v-col cols="12">
        <v-data-table
@@ -4339,7 +4979,7 @@ diff -ruN
          :headers="headers"
          :items="filterSettings.enabled ? filterSettings.filteredClients : clients"
          :hide-default-footer="filterSettings.enabled ? filterSettings.filteredClients.length<=10 : clients.length<=10"
-@@ -422,6 +501,7 @@
+@@ -428,6 +507,7 @@
  import QrCode from '@/layouts/modals/QrCode.vue'
  import Stats from '@/layouts/modals/Stats.vue'
  import Sessions from '@/layouts/modals/Sessions.vue'
@@ -4347,7 +4987,7 @@ diff -ruN
  import { Client } from '@/types/clients'
  import { Inbound } from '@/types/inbounds'
  import { computed, ref } from 'vue'
-@@ -429,6 +509,7 @@
+@@ -435,6 +515,7 @@
  import { i18n, locale } from '@/locales'
  import { useDisplay } from 'vuetify'
  import HttpUtils from '@/plugins/httputil'
@@ -4355,7 +4995,7 @@ diff -ruN
  
  const { smAndDown } = useDisplay()
  
-@@ -580,6 +661,73 @@
+@@ -586,6 +667,73 @@
    sessions.value.visible = false
  }
  
@@ -4430,9 +5070,9 @@ diff -ruN
    let filteredClients = clients.value.slice()
    if (filterSettings.value.group != '-') {
 diff -ruN
---- a/src/views/Inbounds.vue	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/views/Inbounds.vue	2026-10-23 21:48:03.249567500 +0800
-@@ -1,5 +1,18 @@
+--- a/src/views/Inbounds.vue	2026-12-15 22:57:45.613781100 +0800
++++ b/src/views/Inbounds.vue	2026-12-15 22:45:04.646434700 +0800
+@@ -1,5 +1,22 @@
  <template>
 -  <InboundVue 
 +  <!-- ======================================================================
@@ -4447,12 +5087,16 @@ diff -ruN
 +
 +    卡片上的四个操作（编辑 / 删除 / 克隆 / 流量统计）原样挪到操作列，
 +    图标和 tooltip 都没变。
++
++    1.6.10 合入：上游新增的 enable 开关（v-switch + toggleEnable）也搬进表格，
++    作为"启用"列；禁用态 tag 半透明（.inbound-disabled）。保留 mo 的批量删除、
++    用户管理入口、排序与分页。
 +    ====================================================================== -->
 +  <InboundVue
      :id="modal.id"
      v-model="modal.visible"
      :visible="modal.visible"
-@@ -21,12 +34,88 @@
+@@ -21,12 +38,86 @@
      :tag="sessions.tag"
      @close="closeSessions"
    />
@@ -4468,7 +5112,6 @@ diff -ruN
 +    :tag="usersModal.tag"
 +    @close="closeUsers"
 +  />
-+  <!-- 单个入站删除：确认框 -->
 +  <v-dialog
 +    v-model="del.visible"
 +    width="380"
@@ -4476,7 +5119,7 @@ diff -ruN
 +    <v-card
 +      class="rounded-lg"
 +      :title="$t('actions.del')"
-+    >
+     >
 +      <v-divider />
 +      <v-card-text>{{ $t('confirm') }} — {{ del.tag }}</v-card-text>
 +      <v-card-actions>
@@ -4499,7 +5142,6 @@ diff -ruN
 +      </v-card-actions>
 +    </v-card>
 +  </v-dialog>
-+  <!-- 批量删除入站：确认框，列出全部待删 tag -->
 +  <v-dialog
 +    v-model="delBulk.visible"
 +    width="auto"
@@ -4507,7 +5149,7 @@ diff -ruN
 +    <v-card
 +      class="rounded-lg"
 +      :title="$t('actions.del')"
-     >
++    >
 +      <v-divider />
 +      <v-card-text>
 +        <p>{{ $t('in.delSelectedConfirm', { n: selected.length }) }}</p>
@@ -4546,7 +5188,7 @@ diff -ruN
        <v-btn
          color="primary"
          @click="showModal(0)"
-@@ -34,175 +123,132 @@
+@@ -34,24 +125,50 @@
          {{ $t('actions.add') }}
        </v-btn>
      </v-col>
@@ -4567,12 +5209,55 @@ diff -ruN
 -        elevation="5"
 -        min-width="200"
 -        :title="item.tag"
+-        :class="{ 'inbound-disabled': item.enable === false }"
 +      <v-btn
 +        color="error"
 +        variant="tonal"
 +        prepend-icon="mdi-delete"
 +        @click="delBulk.visible = true"
        >
+-        <template #append>
++        {{ $t('in.delSelected', { n: selected.length }) }}
++      </v-btn>
++    </v-col>
++    <v-col
++      v-if="selected.length > 0"
++      cols="auto"
++    >
++      <v-btn
++        variant="text"
++        @click="selected = []"
++      >
++        {{ $t('client.clearSelection') }}
++      </v-btn>
++    </v-col>
++  </v-row>
++  <v-row>
++    <v-col cols="12">
++      <v-data-table
++        v-model="selected"
++        show-select
++        :headers="headers"
++        :items="<any[]>inbounds"
++        :items-per-page="itemPerPage"
++        :hide-default-footer="inbounds.length<=10"
++        hide-no-data
++        fixed-header
++        item-value="tag"
++        :mobile="smAndDown"
++        mobile-breakpoint="sm"
++        width="100%"
++        class="elevation-3 rounded"
++        @update:items-per-page="setItemPerPage($event)"
++      >
++        <template #item.enable="{ item }">
+           <v-switch
+             :model-value="item.enable !== false"
+             :loading="toggling[item.id]"
+@@ -63,163 +180,91 @@
+             @update:model-value="(val:any) => toggleEnable(item, !!val)"
+           />
+         </template>
 -        <v-card-subtitle style="margin-top: -15px;">
 -          <v-row>
 -            <v-col>{{ item.type }}</v-col>
@@ -4648,47 +5333,17 @@ diff -ruN
 -        <v-divider />
 -        <v-card-actions style="padding: 0;">
 -          <v-btn
+-            :aria-label="$t('actions.edit')"
 -            icon="mdi-file-edit"
 -            @click="showModal(item.id)"
 -          >
 -            <v-icon />
-+        {{ $t('in.delSelected', { n: selected.length }) }}
-+      </v-btn>
-+    </v-col>
-+    <v-col
-+      v-if="selected.length > 0"
-+      cols="auto"
-+    >
-+      <v-btn
-+        variant="text"
-+        @click="selected = []"
-+      >
-+        {{ $t('client.clearSelection') }}
-+      </v-btn>
-+    </v-col>
-+  </v-row>
-+  <v-row>
-+    <v-col cols="12">
-+      <v-data-table
-+        v-model="selected"
-+        show-select
-+        :headers="headers"
-+        :items="<any[]>inbounds"
-+        :items-per-page="itemPerPage"
-+        :hide-default-footer="inbounds.length<=10"
-+        hide-no-data
-+        fixed-header
-+        item-value="tag"
-+        :mobile="smAndDown"
-+        mobile-breakpoint="sm"
-+        width="100%"
-+        class="elevation-3 rounded"
-+        @update:items-per-page="setItemPerPage($event)"
-+      >
++        <template #item.tag="{ item }">
++          <span :class="{ 'inbound-disabled': item.enable === false }">{{ item.tag }}</span>
++        </template>
 +        <template #item.tls_id="{ item }">
 +          {{ item.tls_id > 0 ? $t('enable') : $t('disable') }}
 +        </template>
-+        <!-- 挂在这个入站上的客户端：数字，悬停看全部用户名 -->
 +        <template #item.users="{ item }">
 +          <span>
              <v-tooltip
@@ -4699,6 +5354,7 @@ diff -ruN
 -            />
 -          </v-btn>
 -          <v-btn
+-            :aria-label="$t('actions.del')"
 -            icon="mdi-file-remove"
 -            style="margin-inline-start:0;"
 -            color="warning"
@@ -4785,6 +5441,7 @@ diff -ruN
 -            </v-card>
 -          </v-overlay>
 -          <v-btn
+-            :aria-label="$t('actions.clone')"
 -            icon="mdi-content-duplicate"
 -            :loading="cloneLoading"
 +            mdi-account-multiple
@@ -4812,6 +5469,7 @@ diff -ruN
 +          </v-icon>
 +          <v-icon
              v-if="Data().enableTraffic"
+-            :aria-label="$t('stats.graphTitle')"
              icon="mdi-chart-line"
              @click="showStats(item.tag)"
            >
@@ -4830,7 +5488,7 @@ diff -ruN
      </v-col>
    </v-row>
  </template>
-@@ -210,12 +256,19 @@
+@@ -227,12 +272,19 @@
  <script lang="ts" setup>
  import Data from '@/store/modules/data'
  import InboundVue from '@/layouts/modals/Inbound.vue'
@@ -4850,7 +5508,7 @@ diff -ruN
  
  const inbounds = computed((): Inbound[] => {
    return <Inbound[]> Data().inbounds
-@@ -238,8 +291,6 @@
+@@ -255,8 +307,6 @@
    id: 0,
  })
  
@@ -4859,21 +5517,31 @@ diff -ruN
  const showModal = (id: number) => {
    modal.value.id = id
    modal.value.visible = true
-@@ -248,12 +299,64 @@
+@@ -265,14 +315,7 @@
    modal.value.visible = false
  }
  
 -const delInbound = async (id: number) => {
 -  const index = inbounds.value.findIndex(i => i.id == id)
 -  const tag = inbounds.value[index].tag
+-
+-  const success = await Data().save("inbounds", "del", tag)
+-  if (success) delOverlay.value[index] = false
+-}
+-
++// 入站启用/禁用开关（来自上游 v1.6.10）
+ const toggling = ref<Record<number, boolean>>({})
+ 
+ const toggleEnable = async (item: Inbound, val: boolean) => {
+@@ -286,6 +329,62 @@
+   toggling.value = { ...toggling.value, [item.id]: false }
+ }
+ 
 +// 勾选：item-value 是 tag，所以存的是入站 tag（后端删除入站也按 tag 定位）
 +const selected = ref<string[]>([])
 +
-+// ---- 单个删除 ----------------------------------------------------------
 +const del = ref({ visible: false, loading: false, id: 0, tag: '' })
- 
--  const success = await Data().save("inbounds", "del", tag)
--  if (success) delOverlay.value[index] = false
++
 +const askDelInbound = (id: number, tag: string) => {
 +  del.value.id = id
 +  del.value.tag = tag
@@ -4887,10 +5555,7 @@ diff -ruN
 +  if (ok) del.value.visible = false
 +}
 +
-+// ---- 批量删除入站 ------------------------------------------------------
 +// 后端 api/save 的 inbounds/del 一次只收一个 tag，所以逐条发。
-+// 直接走 HttpUtils 而不是 Data().save：后者每成功一次就 push 一条通知，
-+// 删 20 个入站会刷 20 条。这里删完统一弹一条汇总。
 +const delBulk = ref({ visible: false, loading: false })
 +
 +const delBulkInbounds = async () => {
@@ -4926,17 +5591,16 @@ diff -ruN
 +      }),
 +    })
 +  }
- }
- 
++}
++
  let cloneLoading = ref(false)
-@@ -298,4 +401,35 @@
+ 
+ const clone = async (id: number) => {
+@@ -328,6 +427,37 @@
  const closeSessions = () => {
    sessions.value.visible = false
  }
--</script>
-\ No newline at end of file
 +
-+// ---- 某入站的用户管理弹窗 ----------------------------------------------
 +const usersModal = ref({ visible: false, id: 0, tag: '' })
 +
 +const showUsers = (id: number, tag: string) => {
@@ -4957,6 +5621,7 @@ diff -ruN
 +}
 +
 +const headers = [
++  { title: i18n.global.t('enable'), key: 'enable', width: 70, sortable: false },
 +  { title: i18n.global.t('objects.tag'), key: 'tag' },
 +  { title: i18n.global.t('type'), key: 'type' },
 +  { title: i18n.global.t('in.addr'), key: 'listen' },
@@ -4966,11 +5631,13 @@ diff -ruN
 +  { title: i18n.global.t('online'), key: 'online' },
 +  { title: i18n.global.t('actions.action'), key: 'actions', sortable: false },
 +]
-+</script>
+ </script>
+ <style scoped>
+ .inbound-disabled {
 diff -ruN
 --- a/src/views/Quick.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/views/Quick.vue	2026-12-01 10:18:12.782026000 +0800
-@@ -0,0 +1,685 @@
++++ b/src/views/Quick.vue	2026-12-15 22:35:44.383418600 +0800
+@@ -0,0 +1,748 @@
 +<template>
 +  <!-- ======================================================================
 +    一键搭建节点（Hysteria2 / Trojan / AnyTLS / VLESS+Reality）
@@ -5000,7 +5667,9 @@ diff -ruN
 +    后端不需要任何新接口，全部复用：
 +      - api/keypairs?k=tls&o=<SNI>   现场签自签证书（hy2/trojan/anytls）
 +      - api/keypairs?k=reality       现场生成 Reality 密钥对（vless）
-+      - api/realitySni?ip=<addr>     自动按 IP 归属国挑延迟最低的伪装域名（vless）
++      - api/realitySni?ip=<addr>     自动按 IP 归属国挑延迟最低的域名（四协议通用的手动按钮）
++      - api/dnsCheck?domain=<域名>   服务器侧 DNS 解析自检（选完伪装域名后兜底验证，
++                                     DNS 坏了当场报警，免得客户端超时才暴露）
 +      - api/save object=tls          保存证书 / Reality 配置
 +      - api/save object=inbounds     建入站
 +      - api/save object=clients      addbulk 一次建完一个入站上的全部用户
@@ -5106,19 +5775,28 @@ diff -ruN
 +                persistent-hint
 +                :placeholder="defaultHost"
 +              />
-+              <!-- VLESS+Reality:自动按 IP 归属国挑延迟最低的伪装域名 -->
-+              <div v-if="form.protocol === 'vless'" class="d-flex align-center flex-wrap" style="gap: 8px; margin-top: 6px;">
++              <!-- 自动按 IP 归属国挑延迟最低的域名（四协议通用：hy2/trojan/anytls 作自签证书 CN+客户端 SNI，vless 作 Reality 伪装域名） -->
++              <div class="d-flex align-center flex-wrap" style="gap: 8px; margin-top: 6px;">
 +                <v-btn
 +                  size="x-small"
 +                  variant="tonal"
 +                  color="primary"
 +                  :loading="sniSearching"
-+                  @click="autoPickSni"
++                  @click="autoPickSni()"
 +                >{{ $t('quick.sniAuto') }}</v-btn>
 +                <span v-if="sniPicked" style="font-size: 0.75rem; color: #4caf50;">
 +                  {{ $t('quick.sniAutoDone', { sni: sniPicked.sni, country: sniPicked.country, ms: sniPicked.latencyMs }) }}
 +                </span>
 +              </div>
++              <!-- 服务器解析不了伪装域名：Reality 握手必失败，客户端表现为超时。
++                   当场给出修复指引，别让用户对着「URL 测试超时」排查半天 -->
++              <v-alert
++                v-if="dnsBroken"
++                type="error"
++                variant="tonal"
++                density="compact"
++                style="margin-top: 8px; font-size: 0.8rem;"
++              >{{ $t('quick.dnsBrokenHint') }}</v-alert>
 +            </v-col>
 +            <v-col cols="12">
 +              <v-select
@@ -5213,7 +5891,7 @@ diff -ruN
 +import { InTypes, createInbound } from '@/types/inbounds'
 +import { createClient } from '@/types/clients'
 +import RelayLinks from '@/layouts/modals/RelayLinks.vue'
-+import { currentHost, normalizeHost, safeName } from '@/plugins/naming'
++import { currentHost, isIpAddress, normalizeHost, safeName } from '@/plugins/naming'
 +
 +// 端口随机范围，与「入站管理」页新建入站、「中转向导」用的是同一段。
 +const PORT_MIN = 10000
@@ -5263,9 +5941,13 @@ diff -ruN
 +        tlsId: 0,          // 0 = 现场自签；>0 = 复用已有证书配置
 +        obfs: false,       // salamander 混淆（仅 hysteria2）
 +      },
-+      // 自动选域名（仅 VLESS+Reality）：加载态与结果展示
++      // 自动选域名（四协议通用）：加载态与结果展示
 +      sniSearching: false,
 +      sniPicked: <any>null,
++      // 服务器 DNS 自检失败标记：true 时在 SNI 框下显示修复指引。
++      // 服务器解析不了伪装域名 = Reality 握手必失败（failed to dial dest），
++      // 客户端表现就是 URL 测试超时，提前报警省得用户对着超时排查半天。
++      dnsBroken: false,
 +      links: {
 +        visible: false,
 +        tags: <string[]>[],
@@ -5378,8 +6060,9 @@ diff -ruN
 +      }
 +    },
 +    // -----------------------------------------------------------------
-+    // VLESS+Reality 专用：随机数、自动选域名、现场签 Reality 密钥对。
-+    // 与中转向导保持同样的参数规范（mo7 对齐 rainbowgag/Reality- 脚本）。
++    // 随机数、自动选域名、现场签 Reality 密钥对。
++    // 自动选域名四协议通用（vless 建站时还会自动触发一次）；Reality 参数规范
++    // 与中转向导一致（mo7 对齐 rainbowgag/Reality- 脚本）。
 +    // -----------------------------------------------------------------
 +    randomHex(n: number): string {
 +      const buf = new Uint8Array(n)
@@ -5388,29 +6071,60 @@ diff -ruN
 +    },
 +    // 按本机 IP 归属国测候选域名的 TCP 443 延迟，挑最低的填进伪装域名。
 +    // 浏览器测不了任意域名的 TCP 延迟（跨域），必须走后端 api/realitySni。
-+    async autoPickSni() {
-+      if (this.sniSearching) return
++    // manual=false 表示建站时自动调用（不弹失败提示，返回是否成功）；
++    // manual=true 是用户点「自动选域名」按钮（成功/失败都弹提示）。
++    // 后端所有候选都探测失败时返回 allFailed=true 并附带 DNS 诊断 —— 这种
++    // 情况 sni 只是兜底值，DNS 坏的话拿去当 Reality 伪装域名握手必失败，
++    // 必须当失败处理并给出修复指引，不能当成功填进表单。
++    async autoPickSni(manual = true): Promise<boolean> {
++      if (this.sniSearching) return false
 +      this.sniSearching = true
 +      this.sniPicked = null
 +      try {
 +        const addr = normalizeHost(this.form.address)
 +        const res = await HttpUtils.get<any>('api/realitySni', addr ? { ip: addr } : {})
-+        if (res.success && res.obj?.sni) {
++        if (res.success && res.obj?.sni && !res.obj.allFailed) {
 +          this.form.sni = res.obj.sni
 +          this.sniPicked = {
 +            sni: res.obj.sni,
 +            country: res.obj.country || '?',
 +            latencyMs: res.obj.latencyMs ?? 0,
 +          }
-+          push.success({ message: i18n.global.t('quick.sniAutoDone', {
-+            sni: res.obj.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
-+        } else {
-+          push.error({ message: i18n.global.t('quick.sniAutoFail') })
++          this.dnsBroken = false
++          if (manual) {
++            push.success({ message: i18n.global.t('quick.sniAutoDone', {
++              sni: res.obj.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
++          }
++          return true
 +        }
++        // allFailed：后端已附带 DNS 诊断，区分「服务器解析不了域名」和「单纯 443 不通」
++        if (res.success && res.obj?.allFailed && res.obj.dnsOk === false) {
++          this.dnsBroken = true
++          if (manual) push.error({ message: i18n.global.t('quick.sniDnsFail') })
++          return false
++        }
++        this.dnsBroken = false
++        if (manual) push.error({ message: i18n.global.t('quick.sniAutoFail') })
++        return false
 +      } catch (e) {
-+        push.error({ message: i18n.global.t('quick.sniAutoFail') })
++        if (manual) push.error({ message: i18n.global.t('quick.sniAutoFail') })
++        return false
 +      } finally {
 +        this.sniSearching = false
++      }
++    },
++    // 服务器侧 DNS 兜底验证：伪装域名必须能被服务器自己解析（Reality 握手
++    // 要 dial dest），解析不了当场报警。失败只警告不拦建站 —— 用户可以先
++    // 把节点建出来，修好 DNS（如 systemctl enable --now systemd-resolved）后即用。
++    async verifyServerDns(domain: string): Promise<boolean> {
++      try {
++        const res = await HttpUtils.get<any>('api/dnsCheck', { domain })
++        const ok = !!(res.success && res.obj?.ok)
++        this.dnsBroken = !ok
++        return ok
++      } catch (e) {
++        // 接口异常不能误报成 DNS 坏了（老版本面板没有这个接口）
++        return true
 +      }
 +    },
 +    // Reality 密钥对：选了已有配置就复用；否则现场生成一对。
@@ -5435,7 +6149,23 @@ diff -ruN
 +        return 0
 +      }
 +
-+      const dest = normalizeHost(this.form.sni) || currentHost() || 'www.bing.com'
++      // 伪装域名必须是真域名：填 IP（面板地址常是 IP）会让 Reality 握手失败、
++      // 客户端表现为连接超时。空/纯 IP 时自动按冷门域名表挑 ping 最小的。
++      let dest = normalizeHost(this.form.sni)
++      if (!dest || isIpAddress(dest)) {
++        const picked = await this.autoPickSni(false)
++        dest = normalizeHost(this.form.sni)
++        if (!picked || !dest || isIpAddress(dest)) {
++          // 后端选域名失败也不能退回 IP，用一个稳定的公共域名兜底，
++          // 保证 Reality 至少有一个合法握手目标（用户可事后手填更优域名）。
++          dest = 'computerhistory.org'
++          this.form.sni = dest
++        }
++      }
++      // 兜底验证：伪装域名必须能被服务器自己解析（握手要 dial dest）。
++      // 服务器 DNS 坏（如 systemd-resolved 没起）时面板一切正常、客户端却
++      // 必然超时 —— 这里当场报警给出修复指引，失败只警告不拦建站。
++      await this.verifyServerDns(dest)
 +      const shortId = this.randomHex(4)
 +      const fingerprint = REALITY_FINGERPRINTS[RandomUtil.randomInt(REALITY_FINGERPRINTS.length)]
 +      const tlsName = prefix + '-reality-' + RandomUtil.randomLowerAndNum(4)
@@ -5658,8 +6388,8 @@ diff -ruN
 +</script>
 diff -ruN
 --- a/src/views/Relay.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/views/Relay.vue	2026-10-29 13:38:06.163954000 +0800
-@@ -0,0 +1,457 @@
++++ b/src/views/Relay.vue	2026-12-16 00:11:12.356437400 +0800
+@@ -0,0 +1,502 @@
 +<template>
 +  <!-- ======================================================================
 +    中转管理（Relay）
@@ -5898,6 +6628,7 @@ diff -ruN
 +import { i18n } from '@/locales'
 +import { push } from 'notivue'
 +import { computed, ref } from 'vue'
++import { ownedInboundTags, ownedClientIds } from '@/plugins/relayCleanup'
 +
 +const wizardModal = ref(false)   // 「添加中转」向导弹窗
 +const exportModal = ref(false)   // 「导出链接」弹窗
@@ -6078,14 +6809,29 @@ diff -ruN
 +}
 +
 +// ---------------------------------------------------------------------------
-+// 删除一个中转 = 两步，顺序不能反：
-+//   1) 先把指向该落地的路由规则从 config 里去掉并保存（会触发核心重启）
-+//   2) 再删掉落地出站本身
-+// 若先删出站，路由规则会短暂指向一个不存在的出站，核心可能起不来。
++// 删除一个中转：把它创建的东西全部清干净。
++// 现在中转一律由向导「自动建站」生成，入站/用户/出站都是专属的
++// （<base>-in 入站、<base>-out 出站、<base>/<base>-N 用户），所以删中转时
++// 要把这几样一并删掉，否则「入站管理」「用户管理」里会留下没人用的垃圾。
++//
++// 顺序不能反：
++//   1) 先把指向该落地的路由规则从 config 里去掉并保存（触发核心重启）。
++//      必须最先做——后端 outbounds del 有 checkRouteReferences 保护，
++//      规则还在时删出站会被拒绝。
++//   2) 删专属用户（clients del 传 id）
++//   3) 删专属入口入站（inbounds del 传 tag；会连带清理它的用户绑定）
++//   4) 最后删落地出站
++// 专属判定见 relayCleanup.ts：只认 <base>-in / <base>-out 配套命名，
++// 历史遗留的 attach 中转（借用现有入站）不会被误删入站/用户。
 +// ---------------------------------------------------------------------------
 +const delRelay = async (r: any, index: number) => {
 +  delLoading.value = true
-+  // 1) 深拷贝当前 config，过滤掉所有 action=route 且 outbound 指向该落地的规则
++  const inbounds = Data().inbounds || []
++  const clients = Data().clients || []
++  const inTags = ownedInboundTags(r, inbounds)
++  const clientIds = ownedClientIds(r, inbounds, clients)
++
++  // 1) 先清 route 规则并保存
 +  const config = JSON.parse(JSON.stringify(Data().config || {}))
 +  if (config.route?.rules) {
 +    config.route.rules = config.route.rules.filter(
@@ -6093,16 +6839,36 @@ diff -ruN
 +    )
 +  }
 +  await Data().save('config', 'set', config)
-+  // 2) 删除落地出站
++  // 2) 删专属用户
++  for (const id of clientIds) {
++    await Data().save('clients', 'del', id)
++  }
++  // 3) 删专属入口入站
++  for (const tag of inTags) {
++    await Data().save('inbounds', 'del', tag)
++  }
++  // 4) 删落地出站
 +  await Data().save('outbounds', 'del', r.outbound)
 +  delLoading.value = false
 +  delOverlay.value[index] = false
 +}
 +
-+// 全部删除：一次 config 保存去掉所有中转规则，再逐个删落地出站
++// 全部删除：一次 config 保存去掉所有中转规则，再按 用户 -> 入站 -> 出站 清掉专属资源
 +const clearAllRelays = async () => {
 +  clearLoading.value = true
-+  const tags = relays.value.map((r: any) => r.outbound)
++  const cards = [...relays.value]
++  const tags = cards.map((r: any) => r.outbound)
++  const inbounds = Data().inbounds || []
++  const clients = Data().clients || []
++  // 先按删除前的快照收集全部专属资源，避免边删边算导致数据漂移
++  const inTags = new Set<string>()
++  const clientIds = new Set<number>()
++  for (const r of cards) {
++    ownedInboundTags(r, inbounds).forEach((t: string) => inTags.add(t))
++    ownedClientIds(r, inbounds, clients).forEach((id: number) => clientIds.add(id))
++  }
++
++  // 1) 一次保存去掉所有中转规则
 +  const config = JSON.parse(JSON.stringify(Data().config || {}))
 +  if (config.route?.rules) {
 +    config.route.rules = config.route.rules.filter(
@@ -6110,6 +6876,15 @@ diff -ruN
 +    )
 +  }
 +  await Data().save('config', 'set', config)
++  // 2) 删专属用户
++  for (const id of clientIds) {
++    await Data().save('clients', 'del', id)
++  }
++  // 3) 删专属入口入站
++  for (const tag of inTags) {
++    await Data().save('inbounds', 'del', tag)
++  }
++  // 4) 删落地出站
 +  for (const tag of tags) {
 +    await Data().save('outbounds', 'del', tag)
 +  }
@@ -6119,7 +6894,7 @@ diff -ruN
 +</script>
 diff -ruN
 --- a/src/views/Servers.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/views/Servers.vue	2026-10-23 21:48:03.246574000 +0800
++++ b/src/views/Servers.vue	2026-12-15 22:35:44.400251300 +0800
 @@ -0,0 +1,337 @@
 +<template>
 +  <ServerModal
@@ -6459,8 +7234,8 @@ diff -ruN
 +}
 +</script>
 diff -ruN
---- a/src/views/Settings.vue	2026-10-15 18:53:46.000000000 +0800
-+++ b/src/views/Settings.vue	2026-10-23 21:48:03.247570700 +0800
+--- a/src/views/Settings.vue	2026-12-15 22:57:45.619936900 +0800
++++ b/src/views/Settings.vue	2026-12-15 22:35:44.408950600 +0800
 @@ -46,6 +46,23 @@
              {{ $t('actions.restartApp') }}
            </v-btn>
@@ -6485,7 +7260,7 @@ diff -ruN
          <!-- The core cannot be held down any other way: a plain stop is undone by
             the watchdog within five seconds. -->
          <v-col cols="auto">
-@@ -388,6 +405,17 @@
+@@ -400,6 +417,17 @@
  import Data from '@/store/modules/data'
  const tab = ref("t1")
  const loading:Ref = inject('loading')?? ref(false)
@@ -6503,7 +7278,7 @@ diff -ruN
  const oldSettings = ref<Record<string, string>>({})
  
  const settings = ref({
-@@ -460,6 +488,34 @@
+@@ -477,6 +505,34 @@
  
  const maintenance = computed((): boolean => Data().maintenance)
  

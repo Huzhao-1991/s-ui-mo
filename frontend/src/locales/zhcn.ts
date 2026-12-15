@@ -107,6 +107,7 @@ export default {
     unlisted: "挂在入口入站上、但不在名单里(流量不会走这个中转):",
     modeAttach: "接入已有入站",
     modeProvision: "自动建站",
+    provisionOnlyHint: "每个中转都会新建专属的入站、用户和出站，不借用现有入站/用户；删除中转时会把它创建的资源一并清理干净。",
     bulkLinks: "落地节点链接(每行一条)",
     bulkLinksHint: "一次粘贴多条 socks5 链接,每行一条。每条会各自生成入站、用户、落地出站,并用一条路由规则把三者关联起来。",
     bulkCount: "已识别 {n} 条链接,每条生成一个入站、一个用户、一个出站。",

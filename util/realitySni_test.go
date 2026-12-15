@@ -36,7 +36,7 @@ func TestSniCandidatesCoverage(t *testing.T) {
 	for _, d := range sniCandidates["OTHER"] {
 		found[d] = true
 	}
-	if !found["lightnode.com"] || !found["inet.ws"] {
+	if !found["sony.com"] || !found["inet.ws"] {
 		t.Errorf("OTHER candidates missing script defaults: %v", sniCandidates["OTHER"])
 	}
 }

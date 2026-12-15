@@ -12,7 +12,7 @@ package util
 //   3. serverNames = [SNI, www.SNI]（或反过来）
 //
 // 查询 IP 归属国走几个公开接口，逐个带超时；全部失败就退回通用候选表
-// （lightnode.com / inet.ws），绝不因为查不到国家就报错建不了站。
+// （sony.com / inet.ws，与 reality.sh 的 OTHER 分支一致），绝不因为查不到国家就报错建不了站。
 
 import (
 	"encoding/json"
@@ -61,13 +61,16 @@ var sniCandidates = map[string][]string{
 	"MY": {"iamm.org.my", "www.royalselangor.com", "museumvolunteersjmm.com", "www.gamudaland.com.my"},
 	"TW": {"beitoumuseum.org.tw", "www.huashan1914.com", "www.opentix.life", "www.nmtl.gov.tw", "www.ntm.gov.tw", "www.ntmofa.gov.tw", "www.nmp.gov.tw"},
 	"HK": {"www.kfbg.org", "hk.science.museum", "www.hkmemory.hk", "www.mplus.org.hk"},
-	"OTHER": {"lightnode.com", "inet.ws"},
+	// 与 reality.sh 的 get_sni_candidates 的 *) 分支逐字一致。
+	"OTHER": {"sony.com", "inet.ws"},
 }
 
+// 与 reality.sh 的 get_country_code 顺序一致：ipinfo -> ipapi.co -> ipwho.is -> ip-api.com。
 var sniCountryURLs = []string{
 	"https://ipinfo.io/%s/json",
 	"https://ipapi.co/%s/json/",
 	"https://ipwho.is/%s",
+	"http://ip-api.com/json/%s?fields=status,countryCode",
 }
 
 var httpClientSni = &http.Client{Timeout: 4 * time.Second}
@@ -101,7 +104,7 @@ func detectCountry(ip string) string {
 		if decodeErr != nil {
 			continue
 		}
-		// ipinfo.io -> country, ipapi.co -> country_code, ipwho.is -> country_code
+		// ipinfo.io -> country；ipapi.co/ipwho.is -> country_code；ip-api.com -> countryCode
 		for _, key := range []string{"country", "country_code", "countryCode"} {
 			if v, ok := raw[key].(string); ok {
 				cc := strings.ToUpper(strings.TrimSpace(v))

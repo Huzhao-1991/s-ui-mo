@@ -236,6 +236,7 @@ import ExportLinks from '@/layouts/modals/ExportLinks.vue'
 import { i18n } from '@/locales'
 import { push } from 'notivue'
 import { computed, ref } from 'vue'
+import { ownedInboundTags, ownedClientIds } from '@/plugins/relayCleanup'
 
 const wizardModal = ref(false)   // 「添加中转」向导弹窗
 const exportModal = ref(false)   // 「导出链接」弹窗
@@ -416,14 +417,29 @@ const checkOutbound = async (tag: string) => {
 }
 
 // ---------------------------------------------------------------------------
-// 删除一个中转 = 两步，顺序不能反：
-//   1) 先把指向该落地的路由规则从 config 里去掉并保存（会触发核心重启）
-//   2) 再删掉落地出站本身
-// 若先删出站，路由规则会短暂指向一个不存在的出站，核心可能起不来。
+// 删除一个中转：把它创建的东西全部清干净。
+// 现在中转一律由向导「自动建站」生成，入站/用户/出站都是专属的
+// （<base>-in 入站、<base>-out 出站、<base>/<base>-N 用户），所以删中转时
+// 要把这几样一并删掉，否则「入站管理」「用户管理」里会留下没人用的垃圾。
+//
+// 顺序不能反：
+//   1) 先把指向该落地的路由规则从 config 里去掉并保存（触发核心重启）。
+//      必须最先做——后端 outbounds del 有 checkRouteReferences 保护，
+//      规则还在时删出站会被拒绝。
+//   2) 删专属用户（clients del 传 id）
+//   3) 删专属入口入站（inbounds del 传 tag；会连带清理它的用户绑定）
+//   4) 最后删落地出站
+// 专属判定见 relayCleanup.ts：只认 <base>-in / <base>-out 配套命名，
+// 历史遗留的 attach 中转（借用现有入站）不会被误删入站/用户。
 // ---------------------------------------------------------------------------
 const delRelay = async (r: any, index: number) => {
   delLoading.value = true
-  // 1) 深拷贝当前 config，过滤掉所有 action=route 且 outbound 指向该落地的规则
+  const inbounds = Data().inbounds || []
+  const clients = Data().clients || []
+  const inTags = ownedInboundTags(r, inbounds)
+  const clientIds = ownedClientIds(r, inbounds, clients)
+
+  // 1) 先清 route 规则并保存
   const config = JSON.parse(JSON.stringify(Data().config || {}))
   if (config.route?.rules) {
     config.route.rules = config.route.rules.filter(
@@ -431,16 +447,36 @@ const delRelay = async (r: any, index: number) => {
     )
   }
   await Data().save('config', 'set', config)
-  // 2) 删除落地出站
+  // 2) 删专属用户
+  for (const id of clientIds) {
+    await Data().save('clients', 'del', id)
+  }
+  // 3) 删专属入口入站
+  for (const tag of inTags) {
+    await Data().save('inbounds', 'del', tag)
+  }
+  // 4) 删落地出站
   await Data().save('outbounds', 'del', r.outbound)
   delLoading.value = false
   delOverlay.value[index] = false
 }
 
-// 全部删除：一次 config 保存去掉所有中转规则，再逐个删落地出站
+// 全部删除：一次 config 保存去掉所有中转规则，再按 用户 -> 入站 -> 出站 清掉专属资源
 const clearAllRelays = async () => {
   clearLoading.value = true
-  const tags = relays.value.map((r: any) => r.outbound)
+  const cards = [...relays.value]
+  const tags = cards.map((r: any) => r.outbound)
+  const inbounds = Data().inbounds || []
+  const clients = Data().clients || []
+  // 先按删除前的快照收集全部专属资源，避免边删边算导致数据漂移
+  const inTags = new Set<string>()
+  const clientIds = new Set<number>()
+  for (const r of cards) {
+    ownedInboundTags(r, inbounds).forEach((t: string) => inTags.add(t))
+    ownedClientIds(r, inbounds, clients).forEach((id: number) => clientIds.add(id))
+  }
+
+  // 1) 一次保存去掉所有中转规则
   const config = JSON.parse(JSON.stringify(Data().config || {}))
   if (config.route?.rules) {
     config.route.rules = config.route.rules.filter(
@@ -448,6 +484,15 @@ const clearAllRelays = async () => {
     )
   }
   await Data().save('config', 'set', config)
+  // 2) 删专属用户
+  for (const id of clientIds) {
+    await Data().save('clients', 'del', id)
+  }
+  // 3) 删专属入口入站
+  for (const tag of inTags) {
+    await Data().save('inbounds', 'del', tag)
+  }
+  // 4) 删落地出站
   for (const tag of tags) {
     await Data().save('outbounds', 'del', tag)
   }
