@@ -158,7 +158,11 @@ cp install.sh "$OUT/install.sh"
 chmod +x "$OUT/install.sh"
 
 if [ -n "$(ls -A "$OUT" 2>/dev/null)" ]; then
-    ( cd "$OUT" && sha256sum ./*.tar.gz > SHA256SUMS )
+    # NOTE: do NOT use `sha256sum ./*.tar.gz` here — globbing with the ./
+    # prefix writes entries like "*./s-ui-linux-amd64.tar.gz", but install.sh's
+    # verify_checksum only matches "name" or "*name" (no ./ prefix), so a
+    # fail-closed install aborts with "could not be used to verify".
+    ( cd "$OUT" && sha256sum *.tar.gz > SHA256SUMS )
 fi
 
 echo
