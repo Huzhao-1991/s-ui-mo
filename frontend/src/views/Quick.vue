@@ -526,10 +526,10 @@ export default {
         await this.autoPickSni(false)
         dest = normalizeHost(this.form.sni)
         if (!dest || isIpAddress(dest)) {
-          // 后端连候选表都没给出（面板离线等）：用稳定的公共域名兜底，
-          // 保证 Reality 至少有一个合法握手目标（用户可事后手填更优域名）。
-          dest = 'www.apple.com'
-          this.form.sni = dest
+          // 后端连所在国候选表都没给出（接口异常等）：不再写死某个公共域名，
+          // 宁可报错让用户重试，也不能绕过「按服务器归属国选域名」的规则。
+          push.error({ message: i18n.global.t('quick.sniAutoFail') })
+          return 0
         }
       }
       // 兜底验证：伪装域名必须能被服务器自己解析（握手要 dial dest）。

@@ -149,8 +149,8 @@ diff -ruN
  LABEL org.opencontainers.image.authors="alireza7@gmail.com"
 diff -ruN
 --- a/README-mo.md	1970-01-01 08:00:00.000000000 +0800
-+++ b/README-mo.md	2026-12-16 00:48:49.944170900 +0800
-@@ -0,0 +1,761 @@
++++ b/README-mo.md	2026-12-16 00:58:46.439159300 +0800
+@@ -0,0 +1,776 @@
 +# S-UI 1.6.10 魔改版
 +
 +基于 [alireza0/s-ui](https://github.com/alireza0/s-ui) **v1.6.10**（当前上游最新）的二次开发版本。
@@ -619,6 +619,21 @@ diff -ruN
 +  targetIP 规则、四个接口的国家码字段解析、只探测本国候选且「他国更快也不选」、显式 IP 覆盖、
 +  未知国走 OTHER、全部失败兜底本国第一项），全部通过；前端 174 单测与 vue-tsc 通过。
 +
++### 2.17 1.6.10-mo5 修复
++
++- **中转向导默认 SNI 不再是写死的 `www.apple.com`**：`RelayWizard.vue` 表单默认值/重置值之前是
++  `www.apple.com`，用户在向导里不点「自动选域名」直接建站，生成的 VLESS+Reality 中转链接就带
++  `sni=www.apple.com`（完全不看服务器归属国，也违反候选表）。现在：
++  - 表单默认 `dest` 为空，打开向导（且协议为 vless）时立即调用 `api/realitySni`，按服务器公网 IP
++    归属国在该国候选表里测 TCP 443 延迟，挑最低者填入；并发调用复用同一个在途 Promise；
++  - 建站前 `ensureRealityTls` 发现 `dest` 为空或 IP 时再自动挑一次（兜底），仍拿不到该国候选就
++    报错中止，**不再有写死的公共域名兜底**；
++  - `Quick.vue` 同款兜底 `www.apple.com` 一并移除：全部候选探测失败时后端已返回服务器所在国候选表
++    第一项，自动建站直接用它，接口真的异常则报错中止；
++  - 候选表仍与 rainbowgag/Reality- 截图逐字一致（US/GB/DE/JP/KR/FR/SG/MY/TW/HK + OTHER).
++- 质量：前端 vue-tsc 零错误、174 单测全过、npm run build 成功（bundle `46e7af5d193bbf8f.js`），
++  前端产物内 `www.apple.com` 出现次数为 0；补丁在干净上游 v1.6.10 上零冲突。
++
 +## 3. 相对原魔改版实现上的改进
 +
 +
@@ -873,7 +888,7 @@ diff -ruN
 +| `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
 +| `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选）；mo11 注册 `api/dnsCheck`（GET，参数 domain）。mo4：`GetRealitySni` 不再用 `getRemoteIp(c)` 兜底，ip 仅作显式覆盖，留空即按服务器出口 IP 判国 |
 +| `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-+| `config/version` | `1.6.10-mo4` |
++| `config/version` | `1.6.10-mo5` |
 +
 +前端：
 +
@@ -885,7 +900,7 @@ diff -ruN
 +| `src/layouts/modals/ClientLinks.vue` | 用户管理实际调用的节点导出弹窗。mo13：从只导出 VLESS 改为支持 VLESS/VMess/Trojan/Hysteria2/AnyTLS/SS/TUIC，排除 socks/订阅/外部链接，按勾选顺序导出并补失败提示；新增 4 条回归测试 |
 +| `src/layouts/modals/RelayUsers.vue` | 新增：中转用户管理（列表 / 增删改 / 启用 / 二维码） |
 +| `src/layouts/modals/RelayLinks.vue` | 新增：中转节点链接弹窗（按用户列出 hy2 等链接 / 复制 / 二维码 / Base64） |
-+| `src/layouts/modals/RelayWizard.vue` | 新增：添加中转向导。两种模式：接入已有入站 / 批量自动建站（每行链接生成入站+用户+出站+规则）；自动建站支持 `vless+reality`、`hysteria2+住宅IP`、`anytls+住宅IP` 三种入口协议（socks5 列表与地址/SNI/证书字段 hy2 与 anytls 共用，混淆仅 hy2）。VLESS+Reality 新增「自动选域名」按钮（`api/realitySni`）；Reality 参数对齐 rainbowgag/Reality- 脚本（4字节 shortId / 随机指纹 / sniffing）。mo11：allFailed/DNS 坏识别 + `verifyServerDns` 建站前兜底验证 + DNS 坏红色警示条 |
++| `src/layouts/modals/RelayWizard.vue` | 新增：添加中转向导。mo5：默认 SNI 不再写死 `www.apple.com`，打开向导即按服务器公网 IP 归属国候选表测延迟自动选择，dest 为空/IP 建站前兜底、拿不到候选则中止。两种模式：接入已有入站 / 批量自动建站（每行链接生成入站+用户+出站+规则）；自动建站支持 `vless+reality`、`hysteria2+住宅IP`、`anytls+住宅IP` 三种入口协议（socks5 列表与地址/SNI/证书字段 hy2 与 anytls 共用，混淆仅 hy2）。VLESS+Reality 新增「自动选域名」按钮（`api/realitySni`）；Reality 参数对齐 rainbowgag/Reality- 脚本（4字节 shortId / 随机指纹 / sniffing）。mo11：allFailed/DNS 坏识别 + `verifyServerDns` 建站前兜底验证 + DNS 坏红色警示条 |
 +| `src/layouts/modals/Server.vue` | 新增：服务器增改弹窗 |
 +| `src/locales/{en,zhcn,zhtw}.ts` | 新增文案（三份的覆盖范围见 §8） |
 +| `src/plugins/api.ts` | 每个请求注入 `X-Remote-Server` |
@@ -1691,11 +1706,11 @@ diff -ruN
  }
 diff -ruN
 --- a/config/version	2026-12-15 22:34:54.525825700 +0800
-+++ b/config/version	2026-12-16 00:48:03.177182200 +0800
++++ b/config/version	2026-12-16 00:58:09.027626900 +0800
 @@ -1 +1 @@
 -1.6.10
 \ No newline at end of file
-+1.6.10-mo4
++1.6.10-mo5
 \ No newline at end of file
 diff -ruN
 --- a/database/model/server.go	1970-01-01 08:00:00.000000000 +0800

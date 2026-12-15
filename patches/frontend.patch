@@ -2527,8 +2527,8 @@ diff -ruN
 +</script>
 diff -ruN
 --- a/src/layouts/modals/RelayWizard.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/layouts/modals/RelayWizard.vue	2026-12-16 00:46:51.804295400 +0800
-@@ -0,0 +1,905 @@
++++ b/src/layouts/modals/RelayWizard.vue	2026-12-16 00:57:32.206830800 +0800
+@@ -0,0 +1,941 @@
 +<template>
 +  <!-- ======================================================================
 +    添加中转向导（RelayWizard）
@@ -2790,7 +2790,7 @@ diff -ruN
 +import { push } from 'notivue'
 +import { InTypes, createInbound } from '@/types/inbounds'
 +import { createClient } from '@/types/clients'
-+import { currentHost, normalizeHost, remarkOf, safeName } from '@/plugins/naming'
++import { currentHost, isIpAddress, normalizeHost, remarkOf, safeName } from '@/plugins/naming'
 +
 +// 自动建站默认的入口协议（旧行为：vless + reality）。
 +const PROVISION_TYPE = InTypes.VLESS
@@ -2825,7 +2825,7 @@ diff -ruN
 +        // 入口协议：vless（VLESS+Reality）| hysteria2 / anytls（TLS 入口 + 住宅 socks5）
 +        protocol: 'vless',
 +        perNode: 1,
-+        dest: 'www.apple.com',
++        dest: '', // 留空：打开向导时自动按服务器公网 IP 归属国测候选域名延迟挑选
 +        tlsId: 0, // 0 = 让向导现场生成（reality 密钥对 / 自签证书）
 +        address: '', // 节点链接里的主机名，留空则用当前访问面板的域名/IP
 +        sni: '',     // 自签证书的域名，同时作为客户端 SNI
@@ -2834,6 +2834,7 @@ diff -ruN
 +      result: <any>null,
 +      // 自动选域名：后端 api/realitySni 的结果与加载态
 +      sniSearching: false,
++      sniPromise: <any>null,
 +      sniPicked: <any>null,
 +      // 服务器 DNS 自检失败标记：true 时在伪装域名下显示修复指引。
 +      // 服务器解析不了伪装域名 = Reality 握手必失败（failed to dial dest）。
@@ -2843,12 +2844,17 @@ diff -ruN
 +  watch: {
 +    // 每次打开弹窗都重置表单，避免上一次的输入残留
 +    visible(v: boolean) {
-+      if (v) this.reset()
++      if (v) {
++        this.reset()
++        // 默认 SNI 必须是「服务器公网 IP 归属国」的候选域名，不能写死公共域名。
++        this.autoPickSni(false)
++      }
 +    },
 +    // 换协议，之前选的 TLS 就不适用了（reality 配置 vs 证书配置），归零重选
-+    'form.protocol'() {
++    'form.protocol'(v: string) {
 +      this.form.tlsId = 0
 +      this.result = null
++      if (v === 'vless' && !normalizeHost(this.form.dest)) this.autoPickSni(false)
 +    },
 +  },
 +  computed: {
@@ -2919,12 +2925,13 @@ diff -ruN
 +    reset() {
 +      this.form = {
 +        link: '', name: '',
-+        protocol: 'vless', perNode: 1, dest: 'www.apple.com', tlsId: 0,
++        protocol: 'vless', perNode: 1, dest: '', tlsId: 0,
 +        address: '', sni: '', obfs: false,
 +      }
 +      this.result = null
 +      this.loading = false
 +      this.sniSearching = false
++      this.sniPromise = null
 +      this.sniPicked = null
 +    },
 +    closeModal() {
@@ -3058,35 +3065,54 @@ diff -ruN
 +    // 服务器出口 IP，必须走后端。
 +    // 不传 ip：节点地址栏填的可能是 CDN 域名或 IP，与服务器归属地无关。
 +    // -----------------------------------------------------------------
-+    async autoPickSni() {
-+      if (this.sniSearching) return
++    autoPickSni(manual = true): Promise<boolean> {
++      // 同一时刻只跑一次（打开向导的自动挑选与用户点按钮/建站前兜底可能撞车），
++      // 复用在途 Promise，避免后到者直接拿到 false。
++      if (this.sniPromise) return this.sniPromise
++      this.sniPromise = this.doPickSni(manual).finally(() => { this.sniPromise = null })
++      return this.sniPromise
++    },
++    async doPickSni(manual = true): Promise<boolean> {
 +      this.sniSearching = true
 +      this.sniPicked = null
 +      try {
 +        const res = await HttpUtils.get<any>('api/realitySni')
-+        // allFailed=true 时 sni 只是该国候选表第一项的兜底值，DNS 坏的话握手必失败，
-+        // 必须当失败处理，不能当成功填进表单。
-+        if (res.success && res.obj?.sni && !res.obj.allFailed) {
-+          this.form.dest = res.obj.sni
-+          this.sniPicked = {
-+            sni: res.obj.sni,
-+            country: res.obj.country || '?',
-+            latencyMs: res.obj.latencyMs ?? 0,
-+            detail: res.obj.detail || [],
++        if (res.success && res.obj?.sni) {
++          const sni = String(res.obj.sni)
++          const country = res.obj.country || '?'
++          const allFailed = !!res.obj.allFailed
++          // 探测全部失败时，后端仍返回服务器所在国候选表的第一项（脚本兜底行为）。
++          // 自动流程（打开向导/建站）用它，保证永远是服务器归属国的候选域名；
++          // 手动点按钮时若失败则只报错、不把不可达域名悄悄填进表单。
++          const fill = !allFailed || !manual
++          if (fill) {
++            this.form.dest = sni
++            this.sniPicked = {
++              sni,
++              country,
++              latencyMs: res.obj.latencyMs ?? 0,
++              detail: res.obj.detail || [],
++            }
 +          }
-+          this.dnsBroken = false
-+          push.success({ message: i18n.global.t('relay.destAutoDone', {
-+            sni: res.obj.sni, country: this.sniPicked.country, ms: this.sniPicked.latencyMs }) })
-+        } else if (res.success && res.obj?.allFailed && res.obj.dnsOk === false) {
-+          // 所有候选都探测失败且服务器自己也解析不了域名：系统 DNS 坏了
-+          this.dnsBroken = true
-+          push.error({ message: i18n.global.t('relay.destDnsFail') })
-+        } else {
-+          this.dnsBroken = false
-+          push.error({ message: i18n.global.t('relay.destAutoFail') })
++          this.dnsBroken = allFailed ? res.obj.dnsOk === false : false
++          if (manual) {
++            if (!allFailed) {
++              push.success({ message: i18n.global.t('relay.destAutoDone', {
++                sni, country, ms: res.obj.latencyMs ?? 0 }) })
++            } else if (res.obj.dnsOk === false) {
++              push.error({ message: i18n.global.t('relay.destDnsFail') })
++            } else {
++              push.error({ message: i18n.global.t('relay.destAutoFail') })
++            }
++          }
++          return fill
 +        }
++        this.dnsBroken = false
++        if (manual) push.error({ message: i18n.global.t('relay.destAutoFail') })
++        return false
 +      } catch (e) {
-+        push.error({ message: i18n.global.t('relay.destAutoFail') })
++        if (manual) push.error({ message: i18n.global.t('relay.destAutoFail') })
++        return false
 +      } finally {
 +        this.sniSearching = false
 +      }
@@ -3131,7 +3157,17 @@ diff -ruN
 +
 +      const name = safeName(this.form.name) || 'relay'
 +      const tlsName = name + '-reality-' + RandomUtil.randomLowerAndNum(4)
-+      const dest = (this.form.dest || '').trim()
++      let dest = normalizeHost(this.form.dest)
++      if (!dest || isIpAddress(dest)) {
++        // 没填或填成 IP/内网地址：按服务器公网 IP 归属国自动挑（候选域名内 TCP 443 最低）。
++        await this.autoPickSni(false)
++        dest = normalizeHost(this.form.dest)
++        if (!dest || isIpAddress(dest)) {
++          // 拿不到候选域名就中止建站，绝不退回写死的公共域名。
++          push.error({ message: i18n.global.t('relay.destAutoFail') })
++          return 0
++        }
++      }
 +      // 兜底验证：伪装域名必须能被服务器自己解析（握手要 dial dest）。
 +      // 服务器 DNS 坏（如 systemd-resolved 没起）时面板一切正常、客户端却
 +      // 必然超时 —— 这里当场报警给出修复指引，失败只警告不拦建站。
@@ -5636,7 +5672,7 @@ diff -ruN
  .inbound-disabled {
 diff -ruN
 --- a/src/views/Quick.vue	1970-01-01 08:00:00.000000000 +0800
-+++ b/src/views/Quick.vue	2026-12-16 00:46:47.216694200 +0800
++++ b/src/views/Quick.vue	2026-12-16 00:57:32.202841700 +0800
 @@ -0,0 +1,758 @@
 +<template>
 +  <!-- ======================================================================
@@ -6166,10 +6202,10 @@ diff -ruN
 +        await this.autoPickSni(false)
 +        dest = normalizeHost(this.form.sni)
 +        if (!dest || isIpAddress(dest)) {
-+          // 后端连候选表都没给出（面板离线等）：用稳定的公共域名兜底，
-+          // 保证 Reality 至少有一个合法握手目标（用户可事后手填更优域名）。
-+          dest = 'www.apple.com'
-+          this.form.sni = dest
++          // 后端连所在国候选表都没给出（接口异常等）：不再写死某个公共域名，
++          // 宁可报错让用户重试，也不能绕过「按服务器归属国选域名」的规则。
++          push.error({ message: i18n.global.t('quick.sniAutoFail') })
++          return 0
 +        }
 +      }
 +      // 兜底验证：伪装域名必须能被服务器自己解析（握手要 dial dest）。
