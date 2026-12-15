@@ -1,9 +1,10 @@
-# S-UI 1.6.5 魔改版
+# S-UI 1.6.10 魔改版
 
-基于 [alireza0/s-ui](https://github.com/alireza0/s-ui) **v1.6.5**（2026-10-15 发布）的二次开发版本。
+基于 [alireza0/s-ui](https://github.com/alireza0/s-ui) **v1.6.10**（当前上游最新）的二次开发版本。
 
-这个仓库从 1.6.3 起步，1.6.5 那一版的功能（`1.6.3-mo1` → `1.6.3-mo9`）整体平移到新基线上，
-版本串跟着上游走：`1.6.5-mo1` 起的后缀计数从头开始。
+这个仓库从 1.6.3 起步，历经 1.6.5 基线（`1.6.5-mo1` → `1.6.5-mo13`），现整体平移到 1.6.10 基线，
+版本串跟着上游走：`1.6.10-mo1` 起的后缀计数从头开始。换基线时把 mo 全部魔改重放到完整的
+上游 1.6.10 源码上，一次性吸收上游 v1.6.6 → v1.6.10 的所有改进（详见 §2.13）。
 
 上游版权归原作者，本项目遵循 GPL-3.0。
 
@@ -11,7 +12,7 @@
 
 ## 1. 和魔改版的关系：为什么没有照搬
 
-原魔改版基于 **v1.4.2**，而 1.6.5 中间隔了 1.5.0 → 1.6.5 共十二个版本。逐文件比对后，
+原魔改版基于 **v1.4.2**，而 1.6.5 中间隔了 1.5.0 → 1.6.5 共十二个版本（下表是当初迁到 1.6.5 时的比对；1.6.10 沿用同样的判断）。逐文件比对后，
 **它 README 里主打的几项功能，上游早已并入，而且实现更好**，所以没有搬：
 
 | 魔改版声称的功能 | 1.6.5 现状 | 本次处置 |
@@ -389,6 +390,29 @@ SUI_AUTO=1 bash <(curl -Ls https://raw.githubusercontent.com/<你的仓库>/main
 > 提示：脚本里开 BBR 是系统级操作（`sysctl` 改内核参数），面板不代做；如需 BBR
 > 请自行在 VPS 上执行 `reality.sh` 的 `enable_bbr` 等价步骤。
 
+
+### 2.13 换基线到上游 v1.6.10（1.6.10-mo1）
+
+原本本项目基于上游 1.6.5。1.6.10-mo1 把基线整体换到上游 **v1.6.10**，
+以完整上游源码为底，重放全部 mo 魔改（一键节点 / 中转 / 服务器列表 / DNS 自检 /
+批量导出等），同时一次性吸收上游 v1.6.6 → v1.6.10 的改进：
+
+- **内核升级**：sing-box 1.14.3 → **1.14.7**，Go → **1.27.4**；期间上游合入大量
+  QUIC 会话泄漏、流量统计批量写、订阅兼容性（Happ / Clash UA 自适应、XHTTP、ECH、
+  Gecko 混淆、AnyTLS Padding）与安全加固（面板安全头、安装脚本校验和 fail-closed、DTLS/压缩库安全更新）。
+- **入站启用/禁用开关**（上游 v1.6.8）：入站表格新增"启用"列，禁用态半透明。
+  已与 mo 的入站表格（批量删除 / 用户管理入口）融合。
+- **备份恢复增强 / 设置页只存改动字段 / IP 作 SNI / 带方括号 IPv6**（v1.6.10）。
+
+取舍：
+- **保留 mo 自更新**（`api/updatePanel` + `api/updateInfo`，指向本仓库），删除上游 v1.6.7 起自带的
+  `api/update` + `UpdateService`（指向官方 alireza0 仓库），避免用户误点升级把魔改覆盖成官方版。
+  两者原有的 `isNewerVersion` 重复定义冲突随之消失。
+- 上游新增的 `api/hysteria-realm`、面板内"检查更新"入口（前端 `Update.vue`）随更新系统一并移除。
+
+合并方式：完整上游 v1.6.10 为新基线 + 重放 mo13 补丁。补丁在干净上游上重出，
+`patch --dry-run` 零冲突；前端 162 单测、后端 build/vet、vue-tsc 全部通过。
+
 ## 3. 相对原魔改版实现上的改进
 
 
@@ -577,7 +601,7 @@ CI 发布时会自动用 `-X .../config.PanelRepo=${{ github.repository }}` 把�
 ├── api/ cmd/ config/ core/ database/ service/ util/ ...     Go 后端
 ├── frontend/src/          前端源码（含 Relay.vue / RelayWizard.vue / ExportLinks.vue 等改动）
 ├── web/html/              前端构建产物，被 go:embed 打进二进制
-├── patches/               相对上游 1.6.5 的完整 diff
+├── patches/               相对上游 1.6.10 的完整 diff
 ├── install.sh             一键安装脚本
 ├── build-release.sh       跨平台交叉编译 + 打包
 └── README-mo.md           本文档
@@ -641,7 +665,7 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
 | `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选）；mo11 注册 `api/dnsCheck`（GET，参数 domain） |
 | `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-| `config/version` | `1.6.5-mo13` |
+| `config/version` | `1.6.10-mo1` |
 
 前端：
 

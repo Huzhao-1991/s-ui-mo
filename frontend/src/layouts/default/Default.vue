@@ -19,6 +19,7 @@ import DefaultBar from './AppBar.vue'
 import Drawer from './Drawer.vue'
 import DefaultView from './View.vue'
 import { useDisplay } from 'vuetify'
+import Data from '@/store/modules/data'
 
 const { smAndDown } = useDisplay()
 const displayDrawer = ref(false)
@@ -31,6 +32,7 @@ const isMobile = computed((): boolean => smAndDown.value)
 
 // keep the drawer open on desktop and closed on mobile
 watch(smAndDown, (v) => { displayDrawer.value = !v }, { immediate: true })
+
 </script>
 
 <style>

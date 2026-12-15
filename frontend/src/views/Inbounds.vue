@@ -11,6 +11,10 @@
 
     卡片上的四个操作（编辑 / 删除 / 克隆 / 流量统计）原样挪到操作列，
     图标和 tooltip 都没变。
+
+    1.6.10 合入：上游新增的 enable 开关（v-switch + toggleEnable）也搬进表格，
+    作为"启用"列；禁用态 tag 半透明（.inbound-disabled）。保留 mo 的批量删除、
+    用户管理入口、排序与分页。
     ====================================================================== -->
   <InboundVue
     :id="modal.id"
@@ -41,7 +45,6 @@
     :tag="usersModal.tag"
     @close="closeUsers"
   />
-  <!-- 单个入站删除：确认框 -->
   <v-dialog
     v-model="del.visible"
     width="380"
@@ -72,7 +75,6 @@
       </v-card-actions>
     </v-card>
   </v-dialog>
-  <!-- 批量删除入站：确认框，列出全部待删 tag -->
   <v-dialog
     v-model="delBulk.visible"
     width="auto"
@@ -166,10 +168,24 @@
         class="elevation-3 rounded"
         @update:items-per-page="setItemPerPage($event)"
       >
+        <template #item.enable="{ item }">
+          <v-switch
+            :model-value="item.enable !== false"
+            :loading="toggling[item.id]"
+            :disabled="toggling[item.id]"
+            :aria-label="$t('enable')"
+            color="success"
+            density="compact"
+            hide-details
+            @update:model-value="(val:any) => toggleEnable(item, !!val)"
+          />
+        </template>
+        <template #item.tag="{ item }">
+          <span :class="{ 'inbound-disabled': item.enable === false }">{{ item.tag }}</span>
+        </template>
         <template #item.tls_id="{ item }">
           {{ item.tls_id > 0 ? $t('enable') : $t('disable') }}
         </template>
-        <!-- 挂在这个入站上的客户端：数字，悬停看全部用户名 -->
         <template #item.users="{ item }">
           <span>
             <v-tooltip
@@ -299,10 +315,23 @@ const closeModal = () => {
   modal.value.visible = false
 }
 
+// 入站启用/禁用开关（来自上游 v1.6.10）
+const toggling = ref<Record<number, boolean>>({})
+
+const toggleEnable = async (item: Inbound, val: boolean) => {
+  if ((item.enable !== false) === val) return
+  toggling.value = { ...toggling.value, [item.id]: true }
+  const full = (await Data().loadInbounds([item.id]))[0]
+  if (full?.id) {
+    full.enable = val
+    await Data().save("inbounds", "edit", full)
+  }
+  toggling.value = { ...toggling.value, [item.id]: false }
+}
+
 // 勾选：item-value 是 tag，所以存的是入站 tag（后端删除入站也按 tag 定位）
 const selected = ref<string[]>([])
 
-// ---- 单个删除 ----------------------------------------------------------
 const del = ref({ visible: false, loading: false, id: 0, tag: '' })
 
 const askDelInbound = (id: number, tag: string) => {
@@ -318,10 +347,7 @@ const delInbound = async () => {
   if (ok) del.value.visible = false
 }
 
-// ---- 批量删除入站 ------------------------------------------------------
 // 后端 api/save 的 inbounds/del 一次只收一个 tag，所以逐条发。
-// 直接走 HttpUtils 而不是 Data().save：后者每成功一次就 push 一条通知，
-// 删 20 个入站会刷 20 条。这里删完统一弹一条汇总。
 const delBulk = ref({ visible: false, loading: false })
 
 const delBulkInbounds = async () => {
@@ -402,7 +428,6 @@ const closeSessions = () => {
   sessions.value.visible = false
 }
 
-// ---- 某入站的用户管理弹窗 ----------------------------------------------
 const usersModal = ref({ visible: false, id: 0, tag: '' })
 
 const showUsers = (id: number, tag: string) => {
@@ -423,6 +448,7 @@ const setItemPerPage = (items: number) => {
 }
 
 const headers = [
+  { title: i18n.global.t('enable'), key: 'enable', width: 70, sortable: false },
   { title: i18n.global.t('objects.tag'), key: 'tag' },
   { title: i18n.global.t('type'), key: 'type' },
   { title: i18n.global.t('in.addr'), key: 'listen' },
@@ -433,3 +459,8 @@ const headers = [
   { title: i18n.global.t('actions.action'), key: 'actions', sortable: false },
 ]
 </script>
+<style scoped>
+.inbound-disabled {
+  opacity: 0.6;
+}
+</style>

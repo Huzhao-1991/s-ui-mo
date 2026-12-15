@@ -263,6 +263,18 @@
                 hide-details
               />
             </v-col>
+            <v-col
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-switch
+                v-model="subRemarkPrefix"
+                color="primary"
+                :label="$t('setting.subRemarkPrefix')"
+                hide-details
+              />
+            </v-col>
           </v-row>
           <v-row>
             <v-col
@@ -439,6 +451,7 @@ const settings = ref({
 	subUpdates: "12",
 	subEncode: "true",
 	subShowInfo: "false",
+	subRemarkPrefix: "true",
 	subURI: "",
 	subCustomHeaders: "",
   subJsonExt: "",
@@ -474,7 +487,11 @@ const setData = (data: PanelSettings) => {
 
 const save = async () => {
   loading.value = true
-  const msg = await HttpUtils.post<{ settings: PanelSettings }>('api/save', { object: 'settings', action: 'set', data: JSON.stringify(settings.value) })
+  // Only what this form changed. Posting the whole form wrote back every value
+  // it was loaded with, so a page left open across a restore -- or in another
+  // tab -- silently undid whatever had changed since (#1374).
+  const changed = FindDiff.changed(settings.value, oldSettings.value)
+  const msg = await HttpUtils.post<{ settings: PanelSettings }>('api/save', { object: 'settings', action: 'set', data: JSON.stringify(changed) })
   if (msg.success) {
     push.success({
       title: i18n.global.t('success'),
@@ -575,6 +592,11 @@ const subEncode = computed({
 const subShowInfo = computed({
   get: () => { return settings.value.subShowInfo == "true" },
   set: (v:boolean) => { settings.value.subShowInfo = v ? "true" : "false" }
+})
+
+const subRemarkPrefix = computed({
+  get: () => { return settings.value.subRemarkPrefix == "true" },
+  set: (v:boolean) => { settings.value.subRemarkPrefix = v ? "true" : "false" }
 })
 
 const webPort = computed({

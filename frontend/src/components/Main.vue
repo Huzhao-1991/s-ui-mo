@@ -69,6 +69,7 @@
                   </v-col>
                   <v-col cols="auto">
                     <v-icon
+                      :aria-label="$t('actions.close')"
                       icon="mdi-close"
                       @click="menu = false"
                     />
@@ -159,6 +160,7 @@
               <template v-if="i == 'i-sys'">
                 <v-icon
                   v-tooltip:top="$t('actions.update')"
+                  :aria-label="$t('actions.update')"
                   icon="mdi-update"
                   color="primary"
                   size="small"
@@ -262,6 +264,7 @@
                   </v-col>
                   <v-col cols="9">
                     <v-chip
+                      v-tooltip:top="{ text: 'Sing-Box v' + tilesData.sys?.coreVersion, disabled: !tilesData.sys?.coreVersion }"
                       density="compact"
                       color="primary"
                     >
@@ -510,6 +513,8 @@ interface SysInfo {
   ipv4: string[]
   ipv6: string[]
   appVersion: string
+  // The linked sing-box module; absent from a binary built without module info
+  coreVersion?: string
   bootTime: number
 }
 
@@ -587,18 +592,29 @@ const reloadSys = async () => {
   }
 }
 
-let intervalId: ReturnType<typeof setInterval> | null = null
+// The next poll is scheduled only once the previous one has answered. A fixed
+// interval fired again while a slow api/status was still in flight, and the
+// duplicate cancelled it. The generation stops a poll that was in flight
+// across stopTimer/startTimer from starting a second chain.
+let timerId: ReturnType<typeof setTimeout> | null = null
+let pollGen = 0
 
 const startTimer = () => {
-  intervalId = setInterval(() => {
-    reloadData()
-  }, 2000)
+  const gen = ++pollGen
+  const tick = () => {
+    timerId = setTimeout(async () => {
+      await reloadData()
+      if (gen === pollGen) tick()
+    }, 2000)
+  }
+  tick()
 }
 
 const stopTimer = () => {
-  if (intervalId) {
-    clearInterval(intervalId)
-    intervalId = null
+  pollGen++
+  if (timerId) {
+    clearTimeout(timerId)
+    timerId = null
   }
 }
 

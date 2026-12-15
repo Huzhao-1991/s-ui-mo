@@ -1,10 +1,10 @@
 import api from './api'
-import axios from 'axios'
 import { i18n } from '@/locales'
 import router from '@/router'
 import { push } from 'notivue'
 import { clearAuthenticated } from './auth'
 import Data from '@/store/modules/data'
+import axios from 'axios'
 import type { AxiosRequestConfig } from 'axios'
 
 // The envelope every endpoint answers with. What rides in `obj` depends on the
@@ -105,13 +105,8 @@ const HttpUtils = {
         const resp = await api.get(url, { params: data, ...options })
         msg = _respToMsg<T>(resp)
     } catch (e: unknown) {
-        // A request cancelled by the duplicate-request interceptor is
-        // superseded, not failed -- a newer call with the same key is already
-        // on the wire and will answer for it. Reporting it as an error pops a
-        // spurious "failed" toast (e.g. "CanceledError: Duplicate request
-        // cancelled") while nothing actually went wrong. success=false keeps
-        // batch loops honest (the cancelled item really did not happen), and
-        // the empty msg keeps _handleMsg quiet.
+        // Superseded by a newer identical request (see api.ts). Nothing went
+        // wrong, so there is nothing to tell the user.
         if (axios.isCancel(e)) {
             return _objectlessMsg<T>(false, "")
         }
