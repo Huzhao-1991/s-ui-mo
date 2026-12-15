@@ -3,6 +3,7 @@ package service
 import (
 	"encoding/json"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -101,6 +102,12 @@ func (s *ConfigService) GetConfig(data string) (*[]byte, error) {
 	}
 	if err = ensureDefaultHTTPClient(&singboxConfig); err != nil {
 		return nil, err
+	}
+	// sing-box will not build a box whose route names a missing outbound, and
+	// one stale rule would keep the core down for good. Skip such rules here
+	// instead, on every path that produces a config for the core.
+	if dropped := sanitizeRouteReferences(&singboxConfig); len(dropped) != 0 {
+		logger.Warning("route: skipped rules referencing missing outbound: ", strings.Join(dropped, ", "))
 	}
 	rawConfig, err := json.MarshalIndent(singboxConfig, "", "  ")
 	if err != nil {
@@ -246,7 +253,7 @@ func (s *ConfigService) startCoreLocked(bypassCooldown bool) error {
 		return nil
 	}
 	if !bypassCooldown && coolingDown() {
-		logger.Info("start core cooldown ", startCooldown/time.Second, " seconds")
+		logger.Info("start core cooldown ", int(startCooldown/time.Second), " seconds")
 		return nil
 	}
 

@@ -149,8 +149,8 @@ diff -ruN
  LABEL org.opencontainers.image.authors="alireza7@gmail.com"
 diff -ruN
 --- a/README-mo.md	1970-01-01 08:00:00.000000000 +0800
-+++ b/README-mo.md	2026-12-15 22:52:28.156003700 +0800
-@@ -0,0 +1,706 @@
++++ b/README-mo.md	2026-12-16 00:28:46.459815400 +0800
+@@ -0,0 +1,741 @@
 +# S-UI 1.6.10 魔改版
 +
 +基于 [alireza0/s-ui](https://github.com/alireza0/s-ui) **v1.6.10**（当前上游最新）的二次开发版本。
@@ -566,6 +566,39 @@ diff -ruN
 +合并方式：完整上游 v1.6.10 为新基线 + 重放 mo13 补丁。补丁在干净上游上重出，
 +`patch --dry-run` 零冲突；前端 162 单测、后端 build/vet、vue-tsc 全部通过。
 +
++### 2.14 1.6.10-mo2 修复
++
++- **一键升级 checksum_unusable**：上游 1.6.10 `build-release.sh` 的 `sha256sum ./*.tar.gz`
++  生成的条目带 `./` 前缀（`*./s-ui-linux-amd64.tar.gz`），与 install.sh 的 fail-closed 校验
++  （只认 `name` / `*name`）不匹配导致升级中止。已改为 `sha256sum *.tar.gz`，并修正 mo1 Release
++  的 SHA256SUMS 附件。
++- **中转管理只保留自动建站**：移除 `attach`（接入已有入站）模式，创建中转一律新建专属的
++  `<base>-in` 入站、`<base>`/`<base>-N` 用户、`<base>-out` 出站；不允许借用现有入站/用户。
++  删除单个/全部中转时按 `relayCleanup.ts` 判定专属资源并级联清理（规则→用户→入站→出站），
++  历史遗留的 attach 中转不误删入站/用户。修复 1.14.7 下悬空 route 引用导致核心起不来的问题。
++- **VLESS+Reality 自动选域名严格对齐 rainbowgag/Reality-**：候选域名表逐字核对（11 组 47 个，
++  与 reality.sh `get_sni_candidates` 完全一致）；修正 OTHER 兜底域名为 `sony.com`、`inet.ws`；
++  IP 归属国检测补齐 4 个接口（ipinfo → ipapi.co → ipwho.is → ip-api.com）。
++- 质量：前端 vue-tsc 零错误、174 单测全过（新增 relayCleanup 12 条）；后端 util 单测通过；
++  补丁在干净上游零冲突。
++
++### 2.15 1.6.10-mo3 修复
++
++- **启动核心时自动跳过悬空 route 引用**：生成配置的最后一步（`service/route_sanitize.go`，
++  `GetConfig` 内调用）检查 `route.rules` 与 `route.final` 指向的 outbound/endpoint（端点）标签是否真的存在，
++  不存在的引用（例如出站被删后残留的 `{"action":"route","outbound":"relay-xxxx"}`）在交给 sing-box
++  前被剔除并打一条 `WARNING route: skipped rules referencing missing outbound: route.rules[N] -> tag`，
++  核心不再因为一条死规则长期停在 cooldown。只影响送给核心的配置，库里那条规则原样保留：
++  在面板路由页仍能看到、可手工删除，日后同名出站再建也会重新生效。
++  - 判定范围与删除守卫 `checkRouteReferences` 一致：仅 `action` 为 `""`/`route`/`bypass` 的顶层规则，
++    逻辑规则的子规则不参与；端点标签（wireguard/openvpn 等）与出站标签同等有效。
++  - `route.final` 指向不存在的标签同样会卡死启动，一并剔除（交给 sing-box 用默认 final）。
++  - 无悬空引用时 route 字节级原样透传；读不懂的 route 不动，交给 sing-box 自己判断。
++- **cooldown 日志文案**：`start core cooldown 15ns seconds` 改为 `start core cooldown 15 seconds`
++  （`time.Duration` 除以 `time.Second` 直接打印会显示成纳秒数）。
++- 质量：新增 `service/route_sanitize_test.go` 11 条单测（悬空规则/全部悬空/final/非路由 action/
++  端点标签/逻辑规则子规则/健康配置原样透传/不可读 route 等），补丁在干净上游零冲突。
++
 +## 3. 相对原魔改版实现上的改进
 +
 +
@@ -805,7 +838,9 @@ diff -ruN
 +| `database/model/server.go` | 新增：Server 模型（name/url/token/remark） |
 +| `service/serverlist.go` | 新增：ServerListService（GetAll/GetById/Save） |
 +| `database/schema.go` | 注册 `servers` 表 → 自动迁移 + 纳入备份 |
-+| `service/config.go` | ConfigService 接入 ServerListService；Save 分发 `servers` |
++| `service/config.go` | ConfigService 接入 ServerListService；Save 分发 `servers`；mo3：`GetConfig` 末尾调用 `sanitizeRouteReferences` 并打 WARNING，cooldown 日志文案 `15 seconds` 修正 |
++| `service/route_sanitize.go` | 新增（mo3）：启动核心前剔除 `route.rules` / `route.final` 里指向不存在 outbound/endpoint 的悬空引用（判据与 `route_refs.go` 一致），只改送给核心的配置、不动库里存的 route；配套 `service/route_sanitize_test.go` 11 条单测 |
++
 +| `api/remote.go` | 新增：中转中间件、转发、地址校验、在线探测 |
 +| `api/apiService.go` | 接入 ServerListService；`servers` 局部刷新；updateInfo/updatePanel |
 +| `api/apiHandler.go` | 注册中转中间件与新路由 |
@@ -818,7 +853,7 @@ diff -ruN
 +| `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
 +| `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选）；mo11 注册 `api/dnsCheck`（GET，参数 domain） |
 +| `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-+| `config/version` | `1.6.10-mo1` |
++| `config/version` | `1.6.10-mo3` |
 +
 +前端：
 +
@@ -1635,11 +1670,11 @@ diff -ruN
  }
 diff -ruN
 --- a/config/version	2026-12-15 22:34:54.525825700 +0800
-+++ b/config/version	2026-12-16 00:16:46.087848600 +0800
++++ b/config/version	2026-12-16 00:24:39.970796300 +0800
 @@ -1 +1 @@
 -1.6.10
 \ No newline at end of file
-+1.6.10-mo2
++1.6.10-mo3
 \ No newline at end of file
 diff -ruN
 --- a/database/model/server.go	1970-01-01 08:00:00.000000000 +0800
@@ -2137,8 +2172,16 @@ diff -ruN
      esac
 diff -ruN
 --- a/service/config.go	2026-12-15 22:57:45.226139400 +0800
-+++ b/service/config.go	2026-12-15 22:35:44.017411400 +0800
-@@ -35,6 +35,7 @@
++++ b/service/config.go	2026-12-16 00:23:37.521093700 +0800
+@@ -3,6 +3,7 @@
+ import (
+ 	"encoding/json"
+ 	"strconv"
++	"strings"
+ 	"sync"
+ 	"time"
+ 
+@@ -35,6 +36,7 @@
  	OutboundService
  	ServicesService
  	EndpointService
@@ -2146,7 +2189,29 @@ diff -ruN
  }
  
  // SingBoxConfig is the shape GetConfig decodes the stored base config into
-@@ -437,6 +438,11 @@
+@@ -101,6 +103,12 @@
+ 	if err = ensureDefaultHTTPClient(&singboxConfig); err != nil {
+ 		return nil, err
+ 	}
++	// sing-box will not build a box whose route names a missing outbound, and
++	// one stale rule would keep the core down for good. Skip such rules here
++	// instead, on every path that produces a config for the core.
++	if dropped := sanitizeRouteReferences(&singboxConfig); len(dropped) != 0 {
++		logger.Warning("route: skipped rules referencing missing outbound: ", strings.Join(dropped, ", "))
++	}
+ 	rawConfig, err := json.MarshalIndent(singboxConfig, "", "  ")
+ 	if err != nil {
+ 		return nil, err
+@@ -245,7 +253,7 @@
+ 		return nil
+ 	}
+ 	if !bypassCooldown && coolingDown() {
+-		logger.Info("start core cooldown ", startCooldown/time.Second, " seconds")
++		logger.Info("start core cooldown ", int(startCooldown/time.Second), " seconds")
+ 		return nil
+ 	}
+ 
+@@ -437,6 +445,11 @@
  		err = s.ServicesService.Save(tx, act, data)
  	case "endpoints":
  		err = s.EndpointService.Save(tx, act, data)
@@ -2424,6 +2489,410 @@ diff -ruN
 +// that launches the updater.
 +func shellQuote(value string) string {
 +	return "'" + strings.ReplaceAll(value, "'", `'\''`) + "'"
++}
+diff -ruN
+--- a/service/route_sanitize.go	1970-01-01 08:00:00.000000000 +0800
++++ b/service/route_sanitize.go	2026-12-16 00:23:30.116044500 +0800
+@@ -0,0 +1,139 @@
++package service
++
++import (
++	"encoding/json"
++	"strconv"
++)
++
++// routeRuleTarget reports the outbound tag a routing rule sends traffic to and
++// whether the rule is a routing rule at all. Only the top-level rule carries
++// the action: the sub-rules of a logical rule are pure matchers. The action set
++// mirrors routeReferences, so a rule the deletion guard considers a reference
++// is exactly a rule the sanitiser considers a target.
++func routeRuleTarget(raw json.RawMessage) (string, bool) {
++	var rule struct {
++		Action   string `json:"action"`
++		Outbound string `json:"outbound"`
++	}
++	if json.Unmarshal(raw, &rule) != nil {
++		return "", false
++	}
++	switch rule.Action {
++	case "", "route", "bypass":
++		return rule.Outbound, true
++	}
++	return "", false
++}
++
++// routeTargetTags collects every tag a rule may legitimately name: outbounds
++// and endpoints. An endpoint is dialable from a rule just like an outbound.
++func routeTargetTags(config *SingBoxConfig) map[string]struct{} {
++	tags := make(map[string]struct{}, len(config.Outbounds)+len(config.Endpoints))
++	for _, list := range [][]json.RawMessage{config.Outbounds, config.Endpoints} {
++		for _, item := range list {
++			var fields struct {
++				Tag string `json:"tag"`
++			}
++			if json.Unmarshal(item, &fields) == nil && fields.Tag != "" {
++				tags[fields.Tag] = struct{}{}
++			}
++		}
++	}
++	return tags
++}
++
++// sanitizeRouteReferences drops route rules, and a route final, that send
++// traffic to a tag no outbound or endpoint answers to. sing-box refuses to
++// build a box in that state ("outbound not found: ..."), which left the panel
++// stuck in its start-core cooldown for as long as the stale rule stayed: an
++// outbound removed before 1.6.10 could leave such a rule behind, and deletes
++// are now refused while a reference exists.
++//
++// The stored config is left untouched. This only shapes the config handed to
++// the core, so a rule filtered out here is still visible in the panel and comes
++// back should an outbound with that tag be created again.
++//
++// It returns one "<where> -> <tag>" line per dropped reference, ordered as the
++// route declares them; the slice is empty when nothing was dangling.
++func sanitizeRouteReferences(config *SingBoxConfig) []string {
++	if len(config.Route) == 0 {
++		return nil
++	}
++	var route map[string]json.RawMessage
++	if err := json.Unmarshal(config.Route, &route); err != nil {
++		// A route the panel cannot read is left for sing-box to judge.
++		return nil
++	}
++	known := routeTargetTags(config)
++
++	var dropped []string
++
++	_, dropFinal := route["final"]
++	if dropFinal {
++		var final string
++		if json.Unmarshal(route["final"], &final) != nil || final == "" {
++			dropFinal = false
++		} else if _, exists := known[final]; exists {
++			dropFinal = false
++		} else {
++			dropped = append(dropped, "route.final -> "+final)
++		}
++	}
++
++	var rules []json.RawMessage
++	dropRules := false
++	if raw, ok := route["rules"]; ok {
++		if json.Unmarshal(raw, &rules) != nil {
++			// Unreadable rules list: leave it alone.
++			rules = nil
++		} else {
++			for i, rawRule := range rules {
++				target, isRoute := routeRuleTarget(rawRule)
++				if !isRoute || target == "" {
++					continue
++				}
++				if _, exists := known[target]; !exists {
++					dropped = append(dropped, "route.rules["+strconv.Itoa(i)+"] -> "+target)
++					dropRules = true
++				}
++			}
++		}
++	}
++
++	if len(dropped) == 0 {
++		return nil
++	}
++
++	// Build the new values before touching the route, so a marshal failure
++	// cannot leave it half rewritten.
++	var keptRules json.RawMessage
++	if dropRules {
++		kept := make([]json.RawMessage, 0, len(rules))
++		for _, rawRule := range rules {
++			target, isRoute := routeRuleTarget(rawRule)
++			if isRoute && target != "" {
++				if _, exists := known[target]; !exists {
++					continue
++				}
++			}
++			kept = append(kept, rawRule)
++		}
++		encoded, err := json.Marshal(kept)
++		if err != nil {
++			return nil
++		}
++		keptRules = encoded
++	}
++	if dropFinal {
++		delete(route, "final")
++	}
++	if dropRules {
++		route["rules"] = keptRules
++	}
++	encodedRoute, err := json.Marshal(route)
++	if err != nil {
++		return nil
++	}
++	config.Route = encodedRoute
++	return dropped
++}
+diff -ruN
+--- a/service/route_sanitize_test.go	1970-01-01 08:00:00.000000000 +0800
++++ b/service/route_sanitize_test.go	2026-12-16 00:30:28.395653700 +0800
+@@ -0,0 +1,257 @@
++package service
++
++import (
++	"encoding/json"
++	"reflect"
++	"strings"
++	"testing"
++)
++
++func sanitizeInput(t *testing.T, raw string) (SingBoxConfig, []string) {
++	t.Helper()
++	var config SingBoxConfig
++	if err := json.Unmarshal([]byte(raw), &config); err != nil {
++		t.Fatal(err)
++	}
++	dropped := sanitizeRouteReferences(&config)
++	return config, dropped
++}
++
++func rulesOf(t *testing.T, config SingBoxConfig) []map[string]json.RawMessage {
++	t.Helper()
++	route := routeOf(t, config)
++	raw, ok := route["rules"]
++	if !ok {
++		t.Fatalf("route has no rules key: %s", config.Route)
++	}
++	list, ok := raw.([]any)
++	if !ok {
++		t.Fatalf("rules is not an array: %s", config.Route)
++	}
++	rules := make([]map[string]json.RawMessage, 0, len(list))
++	encoded, err := json.Marshal(list)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := json.Unmarshal(encoded, &rules); err != nil {
++		t.Fatal(err)
++	}
++	return rules
++}
++
++// The incident this guards against: a route rule left behind by a deleted
++// outbound kept sing-box from starting, and the panel retried it once per
++// cooldown forever.
++func TestSanitizeRouteDropsMissingOutboundRule(t *testing.T) {
++	config, dropped := sanitizeInput(t, `{
++		"outbounds": [{"type": "direct", "tag": "direct"}],
++		"route": {"rules": [
++			{"inbound": ["anytls-De01"], "auth_user": ["De001"], "action": "route", "outbound": "relay-zuboa9"},
++			{"domain": ["example.com"], "outbound": "direct"}
++		]}
++	}`)
++
++	want := []string{"route.rules[0] -> relay-zuboa9"}
++	if !reflect.DeepEqual(dropped, want) {
++		t.Fatalf("dropped = %v, want %v", dropped, want)
++	}
++	rules := rulesOf(t, config)
++	if len(rules) != 1 {
++		t.Fatalf("expected one rule to survive, got %s", config.Route)
++	}
++	if string(rules[0]["outbound"]) != `"direct"` {
++		t.Errorf("wrong rule survived: %v", rules[0])
++	}
++}
++
++// A dangling rule in the middle must not disturb the order or the content of
++// the rules around it.
++func TestSanitizeRoutePreservesKeptRulesVerbatim(t *testing.T) {
++	config, dropped := sanitizeInput(t, `{
++		"outbounds": [{"type": "direct", "tag": "direct"}],
++		"route": {"rules": [
++			{"inbound": ["in-a"], "outbound": "direct"},
++			{"domain_suffix": ["gone.test"], "action": "route", "outbound": "gone"},
++			{"type": "logical", "mode": "and", "rules": [{"port": 443}, {"network": "tcp"}], "action": "route", "outbound": "direct"}
++		]}
++	}`)
++
++	if !reflect.DeepEqual(dropped, []string{"route.rules[1] -> gone"}) {
++		t.Fatalf("dropped = %v", dropped)
++	}
++	rules := rulesOf(t, config)
++	if len(rules) != 2 {
++		t.Fatalf("expected two rules to survive, got %s", config.Route)
++	}
++	if string(rules[0]["inbound"]) != `["in-a"]` {
++		t.Errorf("first rule changed: %v", rules[0])
++	}
++	if string(rules[1]["type"]) != `"logical"` || string(rules[1]["mode"]) != `"and"` {
++		t.Errorf("logical rule changed: %v", rules[1])
++	}
++}
++
++// When everything is dangling the rules key must stay an empty array, not
++// become null, which sing-box would reject.
++func TestSanitizeRouteDropsEveryRule(t *testing.T) {
++	config, dropped := sanitizeInput(t, `{
++		"outbounds": [{"type": "direct", "tag": "direct"}],
++		"route": {"rules": [{"outbound": "gone-a"}, {"outbound": "gone-b"}]}
++	}`)
++
++	want := []string{"route.rules[0] -> gone-a", "route.rules[1] -> gone-b"}
++	if !reflect.DeepEqual(dropped, want) {
++		t.Fatalf("dropped = %v, want %v", dropped, want)
++	}
++	if !strings.Contains(string(config.Route), `"rules":[]`) {
++		t.Errorf("expected an empty rules array, got %s", config.Route)
++	}
++}
++
++// A final that names a missing outbound fails the start just as surely as a
++// rule does.
++func TestSanitizeRouteDropsMissingFinal(t *testing.T) {
++	config, dropped := sanitizeInput(t, `{
++		"outbounds": [{"type": "direct", "tag": "direct"}],
++		"route": {
++			"final": "gone",
++			"default_domain_resolver": "local",
++			"rules": [{"outbound": "direct"}]
++		}
++	}`)
++
++	if !reflect.DeepEqual(dropped, []string{"route.final -> gone"}) {
++		t.Fatalf("dropped = %v", dropped)
++	}
++	route := routeOf(t, config)
++	if _, exists := route["final"]; exists {
++		t.Errorf("final must be removed: %s", config.Route)
++	}
++	if route["default_domain_resolver"] != "local" {
++		t.Errorf("other route keys must survive: %s", config.Route)
++	}
++	if len(rulesOf(t, config)) != 1 {
++		t.Errorf("rules must survive: %s", config.Route)
++	}
++}
++
++// Actions other than routing carry an outbound of their own or none at all;
++// they must be left alone even if the tag looks missing.
++func TestSanitizeRouteLeavesNonRoutingActionsAlone(t *testing.T) {
++	raw := `{
++		"outbounds": [{"type": "direct", "tag": "direct"}],
++		"route": {"rules": [
++			{"domain": ["ads.test"], "action": "reject"},
++			{"port": 53, "action": "hijack-dns"},
++			{"sniffer": ["http"], "action": "sniff"},
++			{"outbound": "direct"}
++		]}
++	}`
++	config, dropped := sanitizeInput(t, raw)
++
++	if len(dropped) != 0 {
++		t.Fatalf("nothing should be dropped, got %v", dropped)
++	}
++	if len(rulesOf(t, config)) != 4 {
++		t.Errorf("rules changed: %s", config.Route)
++	}
++}
++
++// Without a dangling reference the route is handed on untouched, byte for
++// byte, so untouched configs cannot drift through the sanitiser.
++func TestSanitizeRouteLeavesHealthyRouteUntouched(t *testing.T) {
++	const route = `{"final":"direct","rules":[{"inbound":["in-a"],"action":"route","outbound":"out-block"},{"domain":["example.com"],"outbound":"direct"}]}`
++	raw := `{
++		"outbounds": [{"type": "direct", "tag": "direct"}, {"type": "block", "tag": "out-block"}],
++		"route": ` + route + `
++	}`
++	config, dropped := sanitizeInput(t, raw)
++	if len(dropped) != 0 {
++		t.Fatalf("nothing should be dropped, got %v", dropped)
++	}
++	if string(config.Route) != route {
++		t.Errorf("healthy route was rewritten: %s", config.Route)
++	}
++}
++
++// Rules may target an endpoint (wireguard, openvpn) as well as an outbound.
++func TestSanitizeRouteAcceptsEndpointTags(t *testing.T) {
++	config, dropped := sanitizeInput(t, `{
++		"outbounds": [{"type": "direct", "tag": "direct"}],
++		"endpoints": [{"type": "wireguard", "tag": "wg-home"}],
++		"route": {"rules": [{"outbound": "wg-home"}], "final": "wg-home"}
++	}`)
++
++	if len(dropped) != 0 {
++		t.Fatalf("endpoint tag must count as known, got %v", dropped)
++	}
++	route := routeOf(t, config)
++	if route["final"] != "wg-home" {
++		t.Errorf("final changed: %s", config.Route)
++	}
++}
++
++// Only the top-level rule carries the action; the sub-rules of a logical rule
++// are pure matchers and never hold an outbound of their own.
++func TestSanitizeRouteIgnoresLogicalSubRules(t *testing.T) {
++	config, dropped := sanitizeInput(t, `{
++		"outbounds": [{"type": "direct", "tag": "direct"}],
++		"route": {"rules": [
++			{"type": "logical", "mode": "or", "rules": [{"port": 22}, {"protocol": "ssh"}], "action": "route", "outbound": "direct"}
++		]}
++	}`)
++
++	if len(dropped) != 0 {
++		t.Fatalf("nothing should be dropped, got %v", dropped)
++	}
++	if len(rulesOf(t, config)) != 1 {
++		t.Errorf("logical rule changed: %s", config.Route)
++	}
++}
++
++// A rule that names no outbound at all is not a dangling reference.
++func TestSanitizeRouteKeepsOutboundlessRules(t *testing.T) {
++	config, dropped := sanitizeInput(t, `{
++		"outbounds": [{"type": "direct", "tag": "direct"}],
++		"route": {"rules": [{"domain": ["example.com"]}, {"action": "route", "outbound": "direct"}]}
++	}`)
++
++	if len(dropped) != 0 {
++		t.Fatalf("nothing should be dropped, got %v", dropped)
++	}
++	if len(rulesOf(t, config)) != 2 {
++		t.Errorf("rules changed: %s", config.Route)
++	}
++}
++
++// A route the panel cannot read is sing-box's problem, not ours.
++func TestSanitizeRouteLeavesUnreadableRouteAlone(t *testing.T) {
++	for name, route := range map[string]string{
++		"not an object":   `[]`,
++		"rules not array": `{"rules": {"outbound": "gone"}}`,
++	} {
++		t.Run(name, func(t *testing.T) {
++			var config SingBoxConfig
++			if err := json.Unmarshal([]byte(`{"outbounds": [{"type": "direct", "tag": "direct"}]}`), &config); err != nil {
++				t.Fatal(err)
++			}
++			config.Route = json.RawMessage(route)
++			if dropped := sanitizeRouteReferences(&config); len(dropped) != 0 {
++				t.Fatalf("nothing should be dropped, got %v", dropped)
++			}
++			if string(config.Route) != route {
++				t.Errorf("unreadable route was rewritten: %s", config.Route)
++			}
++		})
++	}
++}
++
++func TestSanitizeRouteWithoutRouteKey(t *testing.T) {
++	var config SingBoxConfig
++	if err := json.Unmarshal([]byte(`{"outbounds": [{"type": "direct", "tag": "direct"}]}`), &config); err != nil {
++		t.Fatal(err)
++	}
++	if dropped := sanitizeRouteReferences(&config); len(dropped) != 0 {
++		t.Fatalf("nothing should be dropped, got %v", dropped)
++	}
 +}
 diff -ruN
 --- a/service/serverlist.go	1970-01-01 08:00:00.000000000 +0800

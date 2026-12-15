@@ -429,6 +429,23 @@ SUI_AUTO=1 bash <(curl -Ls https://raw.githubusercontent.com/<你的仓库>/main
 - 质量：前端 vue-tsc 零错误、174 单测全过（新增 relayCleanup 12 条）；后端 util 单测通过；
   补丁在干净上游零冲突。
 
+### 2.15 1.6.10-mo3 修复
+
+- **启动核心时自动跳过悬空 route 引用**：生成配置的最后一步（`service/route_sanitize.go`，
+  `GetConfig` 内调用）检查 `route.rules` 与 `route.final` 指向的 outbound/endpoint（端点）标签是否真的存在，
+  不存在的引用（例如出站被删后残留的 `{"action":"route","outbound":"relay-xxxx"}`）在交给 sing-box
+  前被剔除并打一条 `WARNING route: skipped rules referencing missing outbound: route.rules[N] -> tag`，
+  核心不再因为一条死规则长期停在 cooldown。只影响送给核心的配置，库里那条规则原样保留：
+  在面板路由页仍能看到、可手工删除，日后同名出站再建也会重新生效。
+  - 判定范围与删除守卫 `checkRouteReferences` 一致：仅 `action` 为 `""`/`route`/`bypass` 的顶层规则，
+    逻辑规则的子规则不参与；端点标签（wireguard/openvpn 等）与出站标签同等有效。
+  - `route.final` 指向不存在的标签同样会卡死启动，一并剔除（交给 sing-box 用默认 final）。
+  - 无悬空引用时 route 字节级原样透传；读不懂的 route 不动，交给 sing-box 自己判断。
+- **cooldown 日志文案**：`start core cooldown 15ns seconds` 改为 `start core cooldown 15 seconds`
+  （`time.Duration` 除以 `time.Second` 直接打印会显示成纳秒数）。
+- 质量：新增 `service/route_sanitize_test.go` 11 条单测（悬空规则/全部悬空/final/非路由 action/
+  端点标签/逻辑规则子规则/健康配置原样透传/不可读 route 等），补丁在干净上游零冲突。
+
 ## 3. 相对原魔改版实现上的改进
 
 
@@ -668,7 +685,9 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `database/model/server.go` | 新增：Server 模型（name/url/token/remark） |
 | `service/serverlist.go` | 新增：ServerListService（GetAll/GetById/Save） |
 | `database/schema.go` | 注册 `servers` 表 → 自动迁移 + 纳入备份 |
-| `service/config.go` | ConfigService 接入 ServerListService；Save 分发 `servers` |
+| `service/config.go` | ConfigService 接入 ServerListService；Save 分发 `servers`；mo3：`GetConfig` 末尾调用 `sanitizeRouteReferences` 并打 WARNING，cooldown 日志文案 `15 seconds` 修正 |
+| `service/route_sanitize.go` | 新增（mo3）：启动核心前剔除 `route.rules` / `route.final` 里指向不存在 outbound/endpoint 的悬空引用（判据与 `route_refs.go` 一致），只改送给核心的配置、不动库里存的 route；配套 `service/route_sanitize_test.go` 11 条单测 |
+
 | `api/remote.go` | 新增：中转中间件、转发、地址校验、在线探测 |
 | `api/apiService.go` | 接入 ServerListService；`servers` 局部刷新；updateInfo/updatePanel |
 | `api/apiHandler.go` | 注册中转中间件与新路由 |
@@ -681,7 +700,7 @@ rm -rf web/html && mkdir -p web/html && cp -r frontend/dist/* web/html/
 | `util/genLink.go` | VLESS 链接补 `encryption=none/spx/headerType=none`；short_id 优先挑非空值；裸 TCP（`raw`）入站也写 `flow=xtls-rprx-vision` |
 | `api/apiHandler.go` / `api/apiService.go` | 注册 `api/realitySni`（GET，参数 ip 可选）；mo11 注册 `api/dnsCheck`（GET，参数 domain） |
 | `config/config.go` | `PanelRepo` / `GetPanelRepo` |
-| `config/version` | `1.6.10-mo2` |
+| `config/version` | `1.6.10-mo3` |
 
 前端：
 
